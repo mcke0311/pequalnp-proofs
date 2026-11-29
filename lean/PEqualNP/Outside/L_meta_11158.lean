@@ -14,38 +14,38 @@ namespace PEqualNP.Outside.L_meta_11158
 section
 open PEqualNP.CircuitLowerBounds
 
-def layout (C : Circuit) : Prop :=
-  ∀ j (g : Gate), C.gates[j]? = some g → (g.op = .and ∨ g.op = .or) ∧
-    ∃ a b : ℕ, g.inputs = [a,b] ∧ a ≠ b ∧ a < 14+j ∧ b < 14+j
+def layout (C:Circuit):Prop:=
+ ∀ j (g:Gate),C.gates[j]? = some g→(g.op = .and∨g.op = .or) ∧
+  ∃ a b:ℕ,g.inputs=[a,b]∧a≠b∧a<14+j∧b<14+j
 def weightRules (C : Circuit) (w : ℕ → ℕ) : Prop :=
-  ∀ j (g : Gate) a b, C.gates[j]? = some g → g.inputs = [a,b] →
-    (g.op = .and → w (14+j) ≤ w a + w b) ∧ (g.op = .or → w (14+j) ≤ min (w a) (w b))
-def zeroInput (s : Bool) : ℕ := if s then 0 else 7
-def oneInput (s : Bool) : ℕ := if s then 7 else 0
-def incidence (x : Fin 14 → Bool) : Prop := ∃ p l : Fin 7,
-  (p=l ∨ p=l+1 ∨ p=l+3) ∧ x (Fin.castAdd 7 p) = true ∧ x (Fin.natAdd 7 l) = true
-def computes (C : Circuit) : Prop :=
-  ∀ x : Fin 14 → Bool, C.eval (List.ofFn x) = true ↔ incidence x
-theorem wireLength (C : Circuit) (x : List Bool) : (C.wires x).length = x.length + C.size := by
+ ∀ j (g : Gate) a b, C.gates[j]? = some g → g.inputs = [a,b] →
+  (g.op = .and → w (14+j) ≤ w a + w b) ∧ (g.op = .or → w (14+j) ≤ min (w a) (w b))
+def zeroInput (s:Bool):ℕ:=if s then 0 else 7
+def oneInput (s:Bool):ℕ:=if s then 7 else 0
+def incidence (x:Fin 14→Bool):Prop:=∃ p l:Fin 7,
+ (p=l∨p=l+1∨p=l+3)∧x (Fin.castAdd 7 p)=true∧x (Fin.natAdd 7 l)=true
+def computes (C:Circuit):Prop:=
+ ∀ x:Fin 14→Bool,C.eval (List.ofFn x)=true↔incidence x
+theorem wireLength (C:Circuit)(x:List Bool):(C.wires x).length=x.length+C.size:=by
  unfold Circuit.wires Circuit.size
- generalize C.gates = gs
+ generalize C.gates=gs
  induction gs generalizing x with
- | nil => simp
- | cons g gs ih => rw [List.foldl_cons, ih]; simp; omega
-theorem boundedOutput {C : Circuit} (hc : computes C) : C.output < 14+C.size := by
- have yes := (hc (fun _ => true)).mpr ⟨0,0,Or.inl rfl,rfl,rfl⟩
+ | nil=>simp
+ | cons g gs ih=>rw [List.foldl_cons,ih]; simp; omega
+theorem boundedOutput {C:Circuit}(hc:computes C):C.output<14+C.size:=by
+ have yes:=(hc (fun _=>true)).mpr ⟨0,0,Or.inl rfl,rfl,rfl⟩
  by_contra! h
- change (C.wires (List.ofFn (fun _ : Fin 14 => true))).getD C.output false = true at yes
+ change (C.wires (List.ofFn (fun _:Fin 14=>true))).getD C.output false=true at yes
  rw [List.getD_eq_default _ _ (by simpa [wireLength] using h)] at yes
  contradiction
 namespace GateLowerBound
+section
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
 open Finset
 abbrev O:=Fin 14
 abbrev o:=Finset O
 abbrev _d:=Bool
 abbrev _F:=List
-lemma V{p:Prop}[Decidable p](h:decide p=true:=by decide):p:=of_decide_eq_true h
 abbrev _ep:=@Equiv.Perm
 abbrev _of{α:Type u_1}{n:Nat}(f:Fin n->α):=List.ofFn f
 lemma _mg{α:Type u_1}{β:Type u_2}[DecidableEq β]{f:α->β}{s:Finset α}{b:β}:b∈s.image f<->∃a∈s,f a=b:=mem_image
@@ -55,7 +55,6 @@ lemma _mf{α:Type u_1}{p:α->Prop}[DecidablePred p]{s:Finset α}{a:α}:a∈s.fil
 lemma _cl{α:Type u_1}{s t:Finset α}(h:s⊆t):s.card<=t.card:=card_le_card h
 lemma _cp{α:Type u_1}{s:Finset α}:0<s.card<->s.Nonempty:=card_pos
 lemma _c1{α:Type u_1}{s:Finset α}:s.card=1<->∃a,s={a}:=card_eq_one
-lemma _eqc{α:Type u_1}{s t:Finset α}(h1:s⊆t)(h2:t.card<=s.card):s=t:=eq_of_subset_of_card_le h1 h2
 lemma _mu{α:Type u_1}[DecidableEq α]{s t:Finset α}{a:α}:a∈s∪t<->a∈s\/a∈t:=mem_union
 lemma _mn{α:Type u_1}[DecidableEq α]{a:α}{s t:Finset α}:a∈s∩t<->a∈s/\a∈t:=mem_inter
 lemma _md{α:Type u_1}[DecidableEq α]{s t:Finset α}{a:α}:a∈s\t<->a∈s/\a∉t:=mem_sdiff
@@ -72,62 +71,62 @@ def kF:_d->_d->_d->_d
 @[simp] lemma gop_true (a b:_d):kF true a b=(a&&b):=rfl
 @[simp] lemma gop_false (a b:_d):kF false a b=(a||b):=rfl
 abbrev Dag:=_F (_d×ℕ×ℕ)
-def cR (D:Dag) (j:ℕ):_d:=(D.getD j (false,0,0)).1
-def cj (D:Dag) (j:ℕ):ℕ:=(D.getD j (false,0,0)).2.1
-def ck (D:Dag) (j:ℕ):ℕ:=(D.getD j (false,0,0)).2.2
+def cR (D:Dag)(j:ℕ):_d:=(D.getD j (false,0,0)).1
+def cj (D:Dag)(j:ℕ):ℕ:=(D.getD j (false,0,0)).2.1
+def ck (D:Dag)(j:ℕ):ℕ:=(D.getD j (false,0,0)).2.2
 def gl (w:_F _d) (g:_d×ℕ×ℕ):_F _d:=w ++ [kF g.1 (w.getD g.2.1 false) (w.getD g.2.2 false)]
-def kD (D:Dag) (w:_F _d):_F _d:=D.foldl gl w
-def val (D:Dag) {n:ℕ} (x:Fin n->_d) (w:ℕ):_d:=(kD D (_of x)).getD w false
-def au (n:ℕ) (D:Dag):Prop:=∀ j,j<D.length->cj D j<n+j/\ck D j<n+j/\cj D j≠ck D j
-def bV (D:Dag) (w:ℕ):Finset ℕ:=(range D.length).filter (fun j=>cj D j=w\/ck D j=w)
-def aF (D:Dag) (w:ℕ):ℕ:=(bV D w).card
-def o7 (n:ℕ) (D:Dag):Prop:=∀ w,w+1<n+D.length->1<=aF D w
-def ai (n:ℕ) (D:Dag):Prop:=au n D/\o7 n D/\D≠[]
-def bH (n:ℕ) (D:Dag):ℕ:=n+D.length - 1
-def cl {n:ℕ} (v:Fin n):Fin n->_d:=fun i=>decide (i=v)
-def ag (n:ℕ) (D:Dag) (w:ℕ):Finset (Fin n):=univ.filter (fun v=>val D (cl v) w=true)
-def bn (D:Dag) (K:Finset ℕ):ℕ:=∑ w∈K,(aF D w - 1)
-def cD (n:ℕ) (D:Dag):Finset ℕ:=range (n+D.length - 1)
-def ap (n:ℕ) (D:Dag):ℕ:=bn D (cD n D)
-def bd (n:ℕ) (D:Dag):ℕ:=bn D ((cD n D).filter (fun w=>(ag n D w).Nonempty))
-def bL (n:ℕ) (D:Dag):ℕ:=bn D ((cD n D).filter (fun w=>¬ (ag n D w).Nonempty))
-def m5 (n:ℕ) (D:Dag):Finset ℕ:=(range (n+D.length)).filter (fun w=>2<=aF D w)
-def al (n:ℕ) (D:Dag):Finset (Fin n):=(m5 n D).biUnion (ag n D)
-def aa (n:ℕ) (D:Dag):Finset (Fin n):=univ\al n D
-def dq (n:ℕ) (D:Dag):Finset (Σ _:ℕ,ℕ):=(cD n D).sigma (fun w=>range (aF D w - 1))
-def da (n:ℕ) (D:Dag):Finset (Σ _:ℕ,ℕ):=(dq n D).filter (fun u=>(ag n D u.1).Nonempty)
+def kD (D:Dag)(w:_F _d):_F _d:=D.foldl gl w
+def val (D:Dag){n:ℕ}(x:Fin n->_d)(w:ℕ):_d:=(kD D (_of x)).getD w false
+def au (n:ℕ)(D:Dag):Prop:=∀ j,j<D.length->cj D j<n+j/\ck D j<n+j/\cj D j≠ck D j
+def bV (D:Dag)(w:ℕ):Finset ℕ:=(range D.length).filter (fun j=>cj D j=w\/ck D j=w)
+def aF (D:Dag)(w:ℕ):ℕ:=(bV D w).card
+def o7 (n:ℕ)(D:Dag):Prop:=∀ w,w+1<n+D.length->1<=aF D w
+def ai (n:ℕ)(D:Dag):Prop:=au n D/\o7 n D/\D≠[]
+def bH (n:ℕ)(D:Dag):ℕ:=n+D.length-1
+def cl {n:ℕ}(v:Fin n):Fin n->_d:=fun i=>decide (i=v)
+def ag (n:ℕ)(D:Dag)(w:ℕ):Finset (Fin n):=univ.filter (fun v=>val D (cl v) w=true)
+def bn (D:Dag)(K:Finset ℕ):ℕ:=∑ w∈K,(aF D w-1)
+def cD (n:ℕ)(D:Dag):Finset ℕ:=range (n+D.length-1)
+def ap (n:ℕ)(D:Dag):ℕ:=bn D (cD n D)
+def bd (n:ℕ)(D:Dag):ℕ:=bn D ((cD n D).filter (fun w=>(ag n D w).Nonempty))
+def bL (n:ℕ)(D:Dag):ℕ:=bn D ((cD n D).filter (fun w=>¬ (ag n D w).Nonempty))
+def m5 (n:ℕ)(D:Dag):Finset ℕ:=(range (n+D.length)).filter (fun w=>2<=aF D w)
+def al (n:ℕ)(D:Dag):Finset (Fin n):=(m5 n D).biUnion (ag n D)
+def aa (n:ℕ)(D:Dag):Finset (Fin n):=univ\al n D
+def dq (n:ℕ)(D:Dag):Finset (Σ _:ℕ,ℕ):=(cD n D).sigma (fun w=>range (aF D w-1))
+def da (n:ℕ)(D:Dag):Finset (Σ _:ℕ,ℕ):=(dq n D).filter (fun u=>(ag n D u.1).Nonempty)
 def eK (D:Dag):Finset (ℕ×_d):=range D.length ×ˢ univ
-def aw (D:Dag) (e:ℕ×_d):ℕ:=if e.2=true then ck D e.1 else cj D e.1
-def aE (n:ℕ) (D:Dag) (K:Finset ℕ):Finset (ℕ×_d):=(eK D).filter (fun e=>aw D e∈K/\n+e.1∉K)
-def aW (n:ℕ) (D:Dag) (K:Finset ℕ):Finset ℕ:=(range D.length).filter (fun j=>n+j∈K/\cj D j∈K/\ck D j∈K)
-def gb (n:ℕ) (K:Finset ℕ):Finset ℕ:=K.filter (fun w=>w<n)
-def ao (n:ℕ) (D:Dag) (T:Finset (Fin n)):Finset ℕ:=(range (n+D.length)).filter (fun w=>(ag n D w∩T).Nonempty)
-def aM (n:ℕ) (D:Dag) (b:Fin n->ℕ):Prop:=∀ v∈al n D,2<=aF D (b v)/\ag n D (b v)={v}
-def cz (n:ℕ) (D:Dag) (b:Fin n->ℕ):Finset (Σ _:ℕ,ℕ):=(al n D).image (fun v=>(⟨b v,0⟩:Σ _:ℕ,ℕ))
-def aj (n:ℕ) (D:Dag) (b:Fin n->ℕ):Finset (Σ _:ℕ,ℕ):=da n D\cz n D b
-lemma ou (D:Dag) (j:ℕ) (h:j<D.length):cR D j=(D[j]).1:=by
+def aw (D:Dag)(e:ℕ×_d):ℕ:=if e.2=true then ck D e.1 else cj D e.1
+def aE (n:ℕ)(D:Dag)(K:Finset ℕ):Finset (ℕ×_d):=(eK D).filter (fun e=>aw D e∈K/\n+e.1∉K)
+def aW (n:ℕ)(D:Dag)(K:Finset ℕ):Finset ℕ:=(range D.length).filter (fun j=>n+j∈K/\cj D j∈K/\ck D j∈K)
+def gb (n:ℕ)(K:Finset ℕ):Finset ℕ:=K.filter (fun w=>w<n)
+def ao (n:ℕ)(D:Dag)(T:Finset (Fin n)):Finset ℕ:=(range (n+D.length)).filter (fun w=>(ag n D w∩T).Nonempty)
+def aM (n:ℕ)(D:Dag)(b:Fin n->ℕ):Prop:=∀ v∈al n D,2<=aF D (b v)/\ag n D (b v)={v}
+def cz (n:ℕ)(D:Dag)(b:Fin n->ℕ):Finset (Σ _:ℕ,ℕ):=(al n D).image (fun v=>(⟨b v,0⟩:Σ _:ℕ,ℕ))
+def aj (n:ℕ)(D:Dag)(b:Fin n->ℕ):Finset (Σ _:ℕ,ℕ):=da n D\cz n D b
+lemma ou (D:Dag)(j:ℕ)(h:j<D.length):cR D j=(D[j]).1:=by
  simp[cR,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem h]
-lemma ov (D:Dag) (j:ℕ) (h:j<D.length):cj D j=(D[j]).2.1:=by
+lemma ov (D:Dag)(j:ℕ)(h:j<D.length):cj D j=(D[j]).2.1:=by
  simp[cj,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem h]
-lemma ow (D:Dag) (j:ℕ) (h:j<D.length):ck D j=(D[j]).2.2:=by
+lemma ow (D:Dag)(j:ℕ)(h:j<D.length):ck D j=(D[j]).2.2:=by
  simp[ck,List.getD_eq_getElem?_getD,List.getElem?_eq_getElem h]
-lemma m6 (g:_d×ℕ×ℕ) (D:Dag) (w:_F _d):kD (g :: D) w=kD D (gl w g):=rfl
-lemma k4 (D E:Dag) (w:_F _d):kD (D ++ E) w=kD E (kD D w):=by
+lemma m6 (g:_d×ℕ×ℕ)(D:Dag)(w:_F _d):kD (g::D) w=kD D (gl w g):=rfl
+lemma k4 (D E:Dag)(w:_F _d):kD (D++E) w=kD E (kD D w):=by
  simp[kD,List.foldl_append]
-lemma iR (w:_F _d) (g:_d×ℕ×ℕ):(gl w g).length=w.length+1:=by
+lemma iR (w:_F _d)(g:_d×ℕ×ℕ):(gl w g).length=w.length+1:=by
  simp[gl]
 lemma jr (D:Dag):∀ w:_F _d,(kD D w).length=w.length+D.length:=by
  induction D with
  | nil=>intro w;simp[kD]
  | cons g D ih=>intro w;rw[m6,ih,iR];simp;omega
-lemma jZ (w:_F _d) (g:_d×ℕ×ℕ) (i:ℕ) (h:i<w.length):(gl w g).getD i false=w.getD i false:=by
+lemma jZ (w:_F _d)(g:_d×ℕ×ℕ)(i:ℕ)(h:i<w.length):(gl w g).getD i false=w.getD i false:=by
  simp[gl,List.getD_eq_getElem?_getD,List.getElem?_append_left h]
-lemma j3 (D:Dag):∀(w:_F _d) (i:ℕ),i<w.length ->(kD D w).getD i false=w.getD i false:=by
+lemma j3 (D:Dag):∀(w:_F _d)(i:ℕ),i<w.length ->(kD D w).getD i false=w.getD i false:=by
  induction D with
  | nil=>intro w i _;rfl
  | cons g D ih=>
-  intro w i h;rw[m6,ih _ _ (by rw[iR];omega),jZ _ _ _ h]
-lemma rm (w:_F _d) (i:ℕ) (h:w.length<=i):w.getD i false=false:=by
+ intro w i h;rw[m6,ih _ _ (by rw[iR];omega),jZ _ _ _ h]
+lemma rm (w:_F _d)(i:ℕ)(h:w.length<=i):w.getD i false=false:=by
  simp[List.getD_eq_getElem?_getD,List.getElem?_eq_none h]
 lemma jd (w:_F _d) (g:_d×ℕ×ℕ):(gl w g).getD w.length false=kF g.1 (w.getD g.2.1 false) (w.getD g.2.2 false):=by
  simp[gl,List.getD_eq_getElem?_getD]
@@ -139,11 +138,11 @@ lemma iS (D:Dag) (w:_F _d) (j i:ℕ) (c:i<w.length+j) (d:j<=D.length):(kD (D.tak
  have a:D=D.take j ++ D.drop j:=by simp
  have b:(kD (D.take j) w).length=w.length+j:=by{rw[jr,List.length_take];omega};conv_rhs=>rw[a,k4]
  rw[j3 (D.drop j) (kD (D.take j) w) i (by rw[b];exact c)]
-lemma bY (D:Dag) {n:ℕ} (x:Fin n->_d) (i:ℕ) (h:i<n):val D x i=x ⟨i,h⟩:=by
+lemma bY (D:Dag){n:ℕ}(x:Fin n->_d)(i:ℕ)(h:i<n):val D x i=x ⟨i,h⟩:=by
  unfold val;rw[j3 _ _ _ (by simpa using h)];simp[List.getD_eq_getElem?_getD,h]
-lemma fs (D:Dag) {n:ℕ} (x:Fin n->_d) (w:ℕ) (h:n+D.length<=w):val D x w=false:=by
+lemma fs (D:Dag){n:ℕ}(x:Fin n->_d)(w:ℕ)(h:n+D.length<=w):val D x w=false:=by
  unfold val;exact rm _ _ (by rw[jr];simpa using h)
-lemma oe (D:Dag) {n:ℕ} (x:Fin n->_d) (k w:ℕ) (a:w<n+k) (b:k<=D.length):val (D.take k) x w=val D x w:=by
+lemma oe (D:Dag){n:ℕ}(x:Fin n->_d)(k w:ℕ)(a:w<n+k)(b:k<=D.length):val (D.take k) x w=val D x w:=by
  unfold val;exact iS D _ k w (by simpa using a) b
 lemma cS {n:ℕ} {D:Dag} (b:au n D) (x:Fin n->_d) (j:ℕ) (a:j<D.length):val D x (n+j)=kF (cR D j) (val D x (cj D j)) (val D x (ck D j)):=by
  obtain⟨c,d,-⟩:=b j a;have h:=nK D (_of x) j a;simp only[List.length_ofFn] at h;unfold val;rw[h,iS D _ j _ (by simpa using c) a.le,iS D _ j _ (by simpa using d) a.le]
@@ -157,30 +156,30 @@ lemma iA {n:ℕ} {D:Dag} (c:au n D) (x:Fin n->_d) (f:ℕ->_d) (a:∀ i (h:i<n),f
 def dQ:GateOp->_d
  | GateOp.and=>true
  | _=>false
-lemma gM (D E:Dag) (k:ℕ) (h:k<D.length):(D ++ E).getD k (false,0,0)=D.getD k (false,0,0):=by
+lemma gM (D E:Dag)(k:ℕ)(h:k<D.length):(D++E).getD k (false,0,0)=D.getD k (false,0,0):=by
  simp[List.getD_eq_getElem?_getD,List.getElem?_append_left h]
-lemma f9 (D:Dag) (g:_d×ℕ×ℕ):(D ++ [g]).getD D.length (false,0,0)=g:=by
+lemma f9 (D:Dag)(g:_d×ℕ×ℕ):(D++[g]).getD D.length (false,0,0)=g:=by
  simp[List.getD_eq_getElem?_getD]
-lemma jG {n:ℕ} {D:Dag} (d:au n D) (t:_d) (i j:ℕ) (e:i<n+D.length) (f:j<n+D.length) (b:i≠j):au n (D ++ [(t,i,j)]):=by
+lemma jG {n:ℕ}{D:Dag}(d:au n D)(t:_d)(i j:ℕ)(e:i<n+D.length)(f:j<n+D.length)(b:i≠j):au n (D++[(t,i,j)]):=by
  intro k g;simp only[List.length_append,List.length_singleton] at g;by_cases g':k<D.length
  ·simp only[cj,ck,gM D _ k g']
   exact d k g'
  ·have c:k=D.length:=by omega
   subst c;simp only[cj,ck,f9];exact⟨e,f,b⟩
-lemma mE {n:ℕ} {D:Dag} (c:au n D) (k:ℕ):au n (D.take k):=by
+lemma mE {n:ℕ}{D:Dag}(c:au n D)(k:ℕ):au n (D.take k):=by
  intro j d;simp only[List.length_take] at d;have a:j<k:=by omega
  have b:j<D.length:=by omega
  have e:(D.take k).getD j (false,0,0)=D.getD j (false,0,0):=by{simp[List.getD_eq_getElem?_getD,a]};simp only[cj,ck,e];exact c j b
-lemma iU {D:Dag} {w:ℕ} (h:aF D w=0) (j:ℕ) (a:j<D.length):cj D j≠w/\ck D j≠w:=by
+lemma iU {D:Dag}{w:ℕ}(h:aF D w=0)(j:ℕ)(a:j<D.length):cj D j≠w/\ck D j≠w:=by
  unfold aF bV at h;rw[card_eq_zero,filter_eq_empty_iff] at h;have:=h (mem_range.mpr a);tauto
-def jt (c a:ℕ):ℕ:=if c<a then a - 1 else a
+def jt (c a:ℕ):ℕ:=if c<a then a-1 else a
 def cX (c w:ℕ):ℕ:=if w<c then w else w+1
-def eL (n j:ℕ) (D:Dag):Dag:=(D.eraseIdx j).map (fun g=>(g.1,jt (n+j) g.2.1,jt (n+j) g.2.2))
-lemma fE (n j:ℕ) (D:Dag) (a:j<D.length):(eL n j D).length=D.length - 1:=by
+def eL (n j:ℕ)(D:Dag):Dag:=(D.eraseIdx j).map (fun g=>(g.1,jt (n+j) g.2.1,jt (n+j) g.2.2))
+lemma fE (n j:ℕ)(D:Dag)(a:j<D.length):(eL n j D).length=D.length-1:=by
  simp[eL,List.length_eraseIdx,a]
 lemma ms (n j:ℕ) (D:Dag) (k:ℕ) (a:cX j k<D.length):cR (eL n j D) k=cR D (cX j k) /\cj (eL n j D) k=jt (n+j) (cj D (cX j k)) /\ck (eL n j D) k=jt (n+j) (ck D (cX j k)):=by
  have e:(eL n j D).getD k (false,0,0)=((D.getD (cX j k) (false,0,0)).1,jt (n+j) (D.getD (cX j k) (false,0,0)).2.1,jt (n+j) (D.getD (cX j k) (false,0,0)).2.2):=by{simp only[eL,List.getD_eq_getElem?_getD,List.getElem?_map,List.getElem?_eraseIdx];unfold cX at a⊢;split_ifs at a⊢<;> simp[List.getElem?_eq_getElem a]};unfold cR cj ck;rw[e];exact⟨rfl,rfl,rfl⟩
-lemma j5 {n:ℕ} {D:Dag} (d:au n D) (j:ℕ) (e:j<D.length) (f:aF D (n+j)=0):au n (eL n j D):=by
+lemma j5 {n:ℕ}{D:Dag}(d:au n D)(j:ℕ)(e:j<D.length)(f:aF D (n+j)=0):au n (eL n j D):=by
  intro k g;rw[fE n j D e] at g;have g':cX j k<D.length:=by unfold cX;split_ifs <;> omega
  have h:(k<j/\cX j k=k)\/(j<=k/\cX j k=k+1):=by{unfold cX;split_ifs <;> omega};obtain⟨l,m,i⟩:=d _ g';obtain⟨ra,rb⟩:=iU f _ g';obtain⟨-,ea,eb⟩:=ms n j D k g';rw[ea,eb];generalize cX j k=k' at *
  generalize cj D k'=a at *
@@ -195,47 +194,47 @@ lemma o_ {n:ℕ} {D:Dag} (d:au n D) (j:ℕ) (c:j<D.length) (f:aF D (n+j)=0) (x:F
   obtain⟨et,ea,eb⟩:=ms n j D k m';obtain⟨ra,rb⟩:=iU f _ m';have p:cX (n+j) (n+k)=n+cX j k:=by unfold cX;split_ifs <;> omega
   have h:∀ a,a≠n+j->cX (n+j) (jt (n+j) a)=a:=by{intro a q;unfold cX jt;split_ifs <;> omega};show val D x (cX (n+j) (n+k))=kF (cR (eL n j D) k) (val D x (cX (n+j) (cj (eL n j D) k))) (val D x (cX (n+j) (ck (eL n j D) k)));rw[p,et,ea,eb,h _ ra,h _ rb];exact cS d x _ m'
 section SurplusFlow
-variable {n : ℕ} {D : Dag}
+variable {n:ℕ}{D:Dag}
 lemma bP {w:ℕ}:w∈cD n D↔w+1<n+D.length:=by
  unfold cD;rw[mem_range];omega
 lemma aX (j:ℕ):aw D (j,false)=cj D j:=by simp[aw]
 lemma bh (j:ℕ):aw D (j,true)=ck D j:=by simp[aw]
-lemma d0 (b:au n D) (w:ℕ) (h:n+D.length<=w+1):aF D w=0:=by
+lemma d0 (b:au n D)(w:ℕ)(h:n+D.length<=w+1):aF D w=0:=by
  unfold aF bV;rw[card_eq_zero,filter_eq_empty_iff];intro j c;have a:=mem_range.mp c;have:=b j a;omega
-lemma dc (a:au n D) {w:ℕ} (h:1<=aF D w):w+1<n+D.length:=by
+lemma dc (a:au n D){w:ℕ}(h:1<=aF D w):w+1<n+D.length:=by
  by_contra b;have:=d0 a w (by omega);omega
-lemma d8 (P:ℕ×_d->Prop) [DecidablePred P]:((eK D).filter P).card=∑ j∈range D.length,((if P (j,false) then 1 else 0)+(if P (j,true) then 1 else 0)):=by
+lemma d8 (P:ℕ×_d->Prop)[DecidablePred P]:((eK D).filter P).card=∑ j∈range D.length,((if P (j,false) then 1 else 0)+(if P (j,true) then 1 else 0)):=by
  rw[card_filter,eK,sum_product];refine sum_congr rfl (fun j _=>?_);rw[Fintype.sum_bool,add_comm]
 lemma nN:(eK D).card=2*D.length:=by
  simp[eK,card_product,Nat.mul_comm]
-lemma pV (a:au n D) (e:ℕ×_d) (b:e∈eK D):aw D e+1<n+D.length:=by
+lemma pV (a:au n D)(e:ℕ×_d)(b:e∈eK D):aw D e+1<n+D.length:=by
  obtain⟨j,c⟩:=e;have d:j<D.length:=by simpa[eK] using b
  have:=a j d;cases c;{rw[aX];omega};{rw[bh];omega}
-lemma mF (a:au n D) (w:ℕ):aF D w=((eK D).filter (fun e=>aw D e=w)).card:=by
+lemma mF (a:au n D)(w:ℕ):aF D w=((eK D).filter (fun e=>aw D e=w)).card:=by
  rw[d8,aF,bV,card_filter];refine sum_congr rfl (fun j b=>?_);have:=(a j (mem_range.mp b)).2.2;rw[aX,bh];split_ifs <;> omega
 lemma fF (b:au n D) (K:Finset ℕ):∑ w∈K,aF D w=((eK D).filter (fun e=>aw D e∈K)).card:=by
  rw[card_eq_sum_card_fiberwise (f:=aw D) (s:=(eK D).filter (fun e=>aw D e∈K)) (t:=K) (fun e a=>mem_coe.mpr (_mf.mp (mem_coe.mp a)).2)];refine sum_congr rfl (fun w c=>?_);rw[mF b,filter_filter];congr 1;ext e;simp only[_mf];constructor;{rintro⟨a,rfl⟩;exact⟨a,c,rfl⟩};{rintro⟨a,-,h⟩;exact⟨a,h⟩}
-lemma eQ {K:Finset ℕ} (a:∀ w∈K,1<=aF D w):bn D K+K.card=∑ w∈K,aF D w:=by
+lemma eQ {K:Finset ℕ}(a:∀ w∈K,1<=aF D w):bn D K+K.card=∑ w∈K,aF D w:=by
  rw[bn,card_eq_sum_ones,<-sum_add_distrib];exact sum_congr rfl (fun w b=>Nat.sub_add_cancel (a w b))
 lemma iC (h:ai n D):ap n D+n=D.length+1:=by
- obtain⟨b,d,a⟩:=h;have c:0<D.length:=List.length_pos_iff.mpr a;have i:bn D (cD n D)+(cD n D).card=∑ w∈cD n D,aF D w:=eQ (fun w f=>d w (bP.mp f));have j:∑ w∈cD n D,aF D w=2*D.length:=by{rw[fF b,filter_true_of_mem,nN];intro e g;exact bP.mpr (pV b e g)};have k:(cD n D).card=n+D.length - 1:=card_range _;unfold ap;omega
-lemma ee {v:Fin n} {w:ℕ}:v∈ag n D w↔val D (cl v) w=true:=by
+ obtain⟨b,d,a⟩:=h;have c:0<D.length:=List.length_pos_iff.mpr a;have i:bn D (cD n D)+(cD n D).card=∑ w∈cD n D,aF D w:=eQ (fun w f=>d w (bP.mp f));have j:∑ w∈cD n D,aF D w=2*D.length:=by{rw[fF b,filter_true_of_mem,nN];intro e g;exact bP.mpr (pV b e g)};have k:(cD n D).card=n+D.length-1:=card_range _;unfold ap;omega
+lemma ee {v:Fin n}{w:ℕ}:v∈ag n D w↔val D (cl v) w=true:=by
  simp[ag]
-lemma gJ (a:au n D) (x y:Fin n->_d) (b:∀ i,x i=true->y i=true) (w:ℕ):val D x w=true->val D y w=true:=by
+lemma gJ (a:au n D)(x y:Fin n->_d)(b:∀ i,x i=true->y i=true)(w:ℕ):val D x w=true->val D y w=true:=by
  induction w using Nat.strong_induction_on with
  | _ w ih=>
  by_cases d:w<n;{rw[bY D x w d,bY D y w d];exact b _}
  ·by_cases g:w<n+D.length
-  ·obtain⟨j,rfl⟩:∃ j,w=n+j:=⟨w - n,by omega⟩
+  ·obtain⟨j,rfl⟩:∃ j,w=n+j:=⟨w-n,by omega⟩
    have c:j<D.length:=by omega
    obtain⟨e,f,-⟩:=a j c;rw[cS a x j c,cS a y j c];have h:=ih _ e;have k:=ih _ f;cases cR D j <;>
     simp only[gop_true,gop_false,Bool.and_eq_true,Bool.or_eq_true]<;> tauto
   ·rw[fs D x w (by omega)];simp
-lemma dr (D:Dag) (i:Fin n):ag n D i.val={i}:=by
+lemma dr (D:Dag)(i:Fin n):ag n D i.val={i}:=by
  ext v;rw[ee,bY D (cl v) i.val i.isLt];simp[cl,eq_comm]
-lemma pc (D:Dag) (w:ℕ) (h:n+D.length<=w):ag n D w=∅:=by
+lemma pc (D:Dag)(w:ℕ)(h:n+D.length<=w):ag n D w=∅:=by
  ext v;simp[ee,fs D (cl v) w h]
-lemma fY (a:au n D) (j:ℕ) (b:j<D.length):ag n D (n+j)=if cR D j=true then ag n D (cj D j)∩ag n D (ck D j)
+lemma fY (a:au n D)(j:ℕ)(b:j<D.length):ag n D (n+j)=if cR D j=true then ag n D (cj D j)∩ag n D (ck D j)
  else ag n D (cj D j)∪ag n D (ck D j):=by
  ext v;rw[ee,cS a _ j b];cases cR D j <;> simp[ee]
 lemma kN (h:ai n D) (K:Finset ℕ) (g:K⊆cD n D) (b:∀ j,j<D.length->n+j∈K->cj D j∈K\/ck D j∈K):(aE n D K).card+(aW n D K).card=(gb n K).card+bn D K:=by
@@ -251,10 +250,10 @@ lemma kN (h:ai n D) (K:Finset ℕ) (g:K⊆cD n D) (b:∀ j,j<D.length->n+j∈K->
      exact⟨f,by omega⟩
   rw[d,_cii _ (add_right_injective n)]
  unfold aE;omega
-lemma lU (T:Finset (Fin n)) (a:ag n D (bH n D)∩T=∅):ao n D T⊆cD n D:=by
+lemma lU (T:Finset (Fin n))(a:ag n D (bH n D)∩T=∅):ao n D T⊆cD n D:=by
  intro w b;simp only[ao,_mf,mem_range] at b;rw[bP];by_contra d;have c:w=bH n D:=by unfold bH;omega
  rw[c,a] at b;exact not_nonempty_empty b.2
-lemma j6 (D:Dag) (T:Finset (Fin n)):(gb n (ao n D T)).card=T.card:=by
+lemma j6 (D:Dag)(T:Finset (Fin n)):(gb n (ao n D T)).card=T.card:=by
  have a:gb n (ao n D T)=T.image (fun v:Fin n=>v.val):=by
   ext w;simp only[gb,ao,_mf,mem_range,_mg];constructor
   · rintro⟨⟨-,v,b⟩,c⟩
@@ -270,12 +269,12 @@ lemma co (h:ai n D) (T:Finset (Fin n)) (b:ag n D (bH n D)∩T=∅):(aE n D (ao n
   rcases a.1 with c|c;{exact Or.inl ⟨by omega,v,_mn.mpr ⟨c,a.2⟩⟩};{exact Or.inr ⟨by omega,v,_mn.mpr ⟨c,a.2⟩⟩}
 lemma dW {u:Σ _:ℕ,ℕ}:u∈dq n D↔u.1∈cD n D/\u.2+1<aF D u.1:=by
  rw[dq,mem_sigma,mem_range];constructor <;> rintro⟨a,b⟩<;> exact⟨a,by omega⟩
-lemma eI (n:ℕ) (D:Dag) (p:ℕ->Prop) [DecidablePred p]:((dq n D).filter (fun u=>p u.1)).card=bn D ((cD n D).filter p):=by
- have a:(dq n D).filter (fun u=>p u.1)=((cD n D).filter p).sigma (fun w=>range (aF D w - 1)):=by{ext u;simp only[dq,_mf,mem_sigma];tauto};rw[a,card_sigma,bn];simp
+lemma eI (n:ℕ)(D:Dag)(p:ℕ->Prop)[DecidablePred p]:((dq n D).filter (fun u=>p u.1)).card=bn D ((cD n D).filter p):=by
+ have a:(dq n D).filter (fun u=>p u.1)=((cD n D).filter p).sigma (fun w=>range (aF D w-1)):=by{ext u;simp only[dq,_mf,mem_sigma];tauto};rw[a,card_sigma,bn];simp
 lemma eX {v:Fin n}:v∈al n D↔∃ w,2<=aF D w/\v∈ag n D w:=by
  simp only[al,m5,mem_biUnion,_mf,mem_range];constructor;{rintro⟨w,⟨-,b⟩,a⟩;exact⟨w,b,a⟩}
- · rintro⟨w,b,a⟩
-   refine⟨w,⟨?_,b⟩,a⟩;by_contra c;rw[pc D w (by omega)] at a;exact notMem_empty v a
+ ·rintro⟨w,b,a⟩
+  refine⟨w,⟨?_,b⟩,a⟩;by_contra c;rw[pc D w (by omega)] at a;exact notMem_empty v a
 lemma fG {v:Fin n}:v∈aa n D↔∀ w,v∈ag n D w->aF D w<=1:=by
  rw[aa,_md,eX];constructor
  ·rintro⟨-,h⟩ w a
@@ -284,42 +283,42 @@ lemma fG {v:Fin n}:v∈aa n D↔∀ w,v∈ag n D w->aF D w<=1:=by
   refine⟨_mv v,?_⟩;rintro⟨w,a,b⟩;have:=h w b;omega
 lemma je (b:Fin n->ℕ) (d:aM n D b):Set.InjOn (fun v=>(⟨b v,0⟩:Σ _:ℕ,ℕ)) (al n D:Set (Fin n)):=by
  intro v g e a h;have c:b v=b e:=congrArg Sigma.fst h;have f:=(d v g).2;rw[c,(d e a).2] at f;exact(singleton_injective f).symm
-lemma eY (a:au n D) (b:Fin n->ℕ) (c:aM n D b):cz n D b⊆da n D:=by
+lemma eY (a:au n D)(b:Fin n->ℕ)(c:aM n D b):cz n D b⊆da n D:=by
  intro u d;obtain⟨v,e,rfl⟩:=_mg.mp d;obtain⟨h,f⟩:=c v e;have g:1<=aF D (b v):=by omega
  rw[da,_mf,dW];refine⟨⟨bP.mpr (dc a g),?_⟩,?_⟩
  ·show 0+1<aF D (b v)
   omega
  ·show(ag n D (b v)).Nonempty
   rw[f];exact singleton_nonempty v
-lemma j7 (b:Fin n->ℕ) (a:aM n D b):(cz n D b).card=(al n D).card:=
+lemma j7 (b:Fin n->ℕ)(a:aM n D b):(cz n D b).card=(al n D).card:=
  _cij (je b a)
 end SurplusFlow
-def cG {n:ℕ} (σ:_ep (Fin n)) (w:ℕ):ℕ:=if h:w<n then (σ ⟨w,h⟩).val else w
-def bo {n:ℕ} (σ:_ep (Fin n)) (D:Dag):Dag:=D.map (fun g=>(g.1,cG σ g.2.1,cG σ g.2.2))
-lemma gA {n:ℕ} (σ:_ep (Fin n)) {w:ℕ} (h:w<n):cG σ w=(σ ⟨w,h⟩).val:=by
+def cG {n:ℕ}(σ:_ep (Fin n))(w:ℕ):ℕ:=if h:w<n then (σ ⟨w,h⟩).val else w
+def bo {n:ℕ}(σ:_ep (Fin n))(D:Dag):Dag:=D.map (fun g=>(g.1,cG σ g.2.1,cG σ g.2.2))
+lemma gA {n:ℕ}(σ:_ep (Fin n)){w:ℕ}(h:w<n):cG σ w=(σ ⟨w,h⟩).val:=by
  simp[cG,h]
-lemma en {n:ℕ} (σ:_ep (Fin n)) {w:ℕ} (h:n<=w):cG σ w=w:=by
+lemma en {n:ℕ}(σ:_ep (Fin n)){w:ℕ}(h:n<=w):cG σ w=w:=by
  simp[cG,Nat.not_lt.mpr h]
-lemma c9 {n:ℕ} (σ:_ep (Fin n)) {m:ℕ} (a:n<=m) (w:ℕ):cG σ w<m↔w<m:=by
+lemma c9 {n:ℕ}(σ:_ep (Fin n)){m:ℕ}(a:n<=m)(w:ℕ):cG σ w<m↔w<m:=by
  by_cases h:w<n
- · rw[gA σ h]
-   have:=(σ ⟨w,h⟩).isLt;constructor <;> intro <;> omega
- · rw[en σ (Nat.not_lt.mp h)]
-lemma fx {n:ℕ} (σ:_ep (Fin n)) (w:ℕ):cG σ⁻¹ (cG σ w)=w:=by
+ ·rw[gA σ h]
+  have:=(σ ⟨w,h⟩).isLt;constructor <;> intro <;> omega
+ ·rw[en σ (Nat.not_lt.mp h)]
+lemma fx {n:ℕ}(σ:_ep (Fin n))(w:ℕ):cG σ⁻¹ (cG σ w)=w:=by
  by_cases h:w<n;{rw[gA σ h,gA σ⁻¹ (σ ⟨w,h⟩).isLt];simp};{rw[en σ (Nat.not_lt.mp h),en σ⁻¹ (Nat.not_lt.mp h)]}
-lemma tr_liftP_inv' {n:ℕ} (σ:_ep (Fin n)) (w:ℕ):cG σ (cG σ⁻¹ w)=w:=by
+lemma tr_liftP_inv' {n:ℕ}(σ:_ep (Fin n))(w:ℕ):cG σ (cG σ⁻¹ w)=w:=by
  simpa using fx σ⁻¹ w
-lemma iV {n:ℕ} (σ:_ep (Fin n)) {a b:ℕ}:cG σ a=cG σ b↔a=b:=by
+lemma iV {n:ℕ}(σ:_ep (Fin n)){a b:ℕ}:cG σ a=cG σ b↔a=b:=by
  refine⟨fun h=>?_,congrArg _⟩;have:=congrArg (cG σ⁻¹) h;rwa[fx,fx] at this
-lemma cc {n:ℕ} (σ:_ep (Fin n)) (D:Dag):(bo σ D).length=D.length:=by
+lemma cc {n:ℕ}(σ:_ep (Fin n))(D:Dag):(bo σ D).length=D.length:=by
  simp[bo]
-lemma sg {n:ℕ} (σ:_ep (Fin n)) (D:Dag) (j:ℕ) (a:j<D.length):cR (bo σ D) j=cR D j:=by
+lemma sg {n:ℕ}(σ:_ep (Fin n))(D:Dag)(j:ℕ)(a:j<D.length):cR (bo σ D) j=cR D j:=by
  rw[ou _ j (by rw[cc];exact a),ou D j a];simp[bo]
-lemma oA {n:ℕ} (σ:_ep (Fin n)) (D:Dag) (j:ℕ) (a:j<D.length):cj (bo σ D) j=cG σ (cj D j):=by
+lemma oA {n:ℕ}(σ:_ep (Fin n))(D:Dag)(j:ℕ)(a:j<D.length):cj (bo σ D) j=cG σ (cj D j):=by
  rw[ov _ j (by rw[cc];exact a),ov D j a];simp[bo]
-lemma oB {n:ℕ} (σ:_ep (Fin n)) (D:Dag) (j:ℕ) (a:j<D.length):ck (bo σ D) j=cG σ (ck D j):=by
+lemma oB {n:ℕ}(σ:_ep (Fin n))(D:Dag)(j:ℕ)(a:j<D.length):ck (bo σ D) j=cG σ (ck D j):=by
  rw[ow _ j (by rw[cc];exact a),ow D j a];simp[bo]
-lemma jI {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (c:au n D):au n (bo σ D):=by
+lemma jI {n:ℕ}(σ:_ep (Fin n)){D:Dag}(c:au n D):au n (bo σ D):=by
  intro j a;rw[cc] at a;obtain⟨d,e,b⟩:=c j a;rw[oA σ D j a,oB σ D j a];exact⟨(c9 σ (Nat.le_add_right n j) _).mpr d,(c9 σ (Nat.le_add_right n j) _).mpr e,fun h=>b ((iV σ).mp h)⟩
 lemma lj {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (d:au n D) (x:Fin n->_d) (w:ℕ):val (bo σ D) x (cG σ w)=val D (fun i=>x (σ i)) w:=by
  by_cases e:w<n+D.length
@@ -335,17 +334,17 @@ lemma lj {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (d:au n D) (x:Fin n->_d) (w:ℕ):val (
   rw[en σ (le_trans (Nat.le_add_right _ _) e'),fs _ _ _ (by rw[cc];exact e'),fs _ _ _ e']
 lemma ft {n:ℕ} (σ:_ep (Fin n)) (D:Dag) (w:ℕ):aF (bo σ D) (cG σ w)=aF D w:=by
  unfold aF bV;rw[cc];congr 1;apply filter_congr;intro j b;have b':=mem_range.mp b;rw[oA σ D j b',oB σ D j b',iV,iV]
-lemma nO {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (d:o7 n D):o7 n (bo σ D):=by
+lemma nO {n:ℕ}(σ:_ep (Fin n)){D:Dag}(d:o7 n D):o7 n (bo σ D):=by
  rcases eq_or_ne D [] with rfl|b;{exact d}
  ·intro w' hw'
   rw[cc] at hw';have e:=List.length_pos_iff.mpr b;rw[<- tr_liftP_inv' σ w',ft];apply d;by_cases h:w'<n
   ·have:=(c9 σ⁻¹ le_rfl w').mpr h
    omega
   ·rw[en σ⁻¹ (Nat.not_lt.mp h)];exact hw'
-lemma fd {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (h:ai n D):ai n (bo σ D):=⟨jI σ h.1,nO σ h.2.1,by simpa[bo] using h.2.2⟩
+lemma fd {n:ℕ}(σ:_ep (Fin n)){D:Dag}(h:ai n D):ai n (bo σ D):=⟨jI σ h.1,nO σ h.2.1,by simpa[bo] using h.2.2⟩
 lemma fI {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (c:au n D) (a:D≠[]) (x:Fin n->_d):val (bo σ D) x (bH n (bo σ D))=val D (fun i=>x (σ i)) (bH n D):=by
  have b:=List.length_pos_iff.mpr a;have e:bH n (bo σ D)=cG σ (bH n D):=by{rw[en σ (by unfold bH;omega)];simp[bH,cc]};rw[e,lj σ c]
-lemma mG {n:ℕ} (σ:_ep (Fin n)) (v:Fin n):(fun i=>cl v (σ i))=cl (σ⁻¹ v):=by
+lemma mG {n:ℕ}(σ:_ep (Fin n))(v:Fin n):(fun i=>cl v (σ i))=cl (σ⁻¹ v):=by
  funext i;simp only[cl,decide_eq_decide];constructor;{intro h;rw[<- h];simp};{intro h;rw[h];simp}
 lemma fh {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (b:au n D) (w:ℕ):ag n (bo σ D) (cG σ w)=(ag n D w).image σ:=by
  ext v;simp only[ag,_mf,_mv,true_and,_mg];rw[lj σ b,mG];constructor;{intro h;exact⟨σ⁻¹ v,h,by simp⟩};{rintro⟨a,c,rfl⟩;simpa using c}
@@ -360,20 +359,20 @@ lemma nP {n:ℕ} (σ:_ep (Fin n)) {m:ℕ} (c:n<=m) (P:ℕ->Prop) [DecidablePred 
  ·intro a _;rfl
 lemma eo {n:ℕ} (σ:_ep (Fin n)) (D:Dag) (P Q:ℕ->Prop) [DecidablePred P] [DecidablePred Q] (a:∀ w,Q (cG σ w)↔P w):bn (bo σ D) ((cD n (bo σ D)).filter Q)=bn D ((cD n D).filter P):=by
  rcases eq_or_ne D [] with rfl|b;{simp[bn,bo,aF,bV]}
- · have c:=List.length_pos_iff.mpr b
-   have d:n<=n+D.length - 1:=by omega
-   unfold bn cD;rw[cc];exact(nP σ d Q (fun w=>aF (bo σ D) w - 1)).symm.trans (sum_congr (filter_congr fun w _=>a w) fun w _=>by rw[ft])
+ ·have c:=List.length_pos_iff.mpr b
+  have d:n<=n+D.length - 1:=by omega
+  unfold bn cD;rw[cc];exact(nP σ d Q (fun w=>aF (bo σ D) w - 1)).symm.trans (sum_congr (filter_congr fun w _=>a w) fun w _=>by rw[ft])
 lemma eJ {n:ℕ} (σ:_ep (Fin n)) (D:Dag):ap n (bo σ D)=ap n D:=by
  simpa[ap] using eo σ D (fun _=>True) (fun _=>True) (fun _=>Iff.rfl)
-lemma j8 {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (a:au n D):bd n (bo σ D)=bd n D:=eo σ D _ _ (fun w=>by rw[fh σ a];simp)
-lemma j9 {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (a:au n D):bL n (bo σ D)=bL n D:=eo σ D _ _ (fun w=>by rw[fh σ a];simp)
-lemma fZ {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (e:au n D):al n (bo σ D)=(al n D).image σ:=by
+lemma j8 {n:ℕ}(σ:_ep (Fin n)){D:Dag}(a:au n D):bd n (bo σ D)=bd n D:=eo σ D _ _ (fun w=>by rw[fh σ a];simp)
+lemma j9 {n:ℕ}(σ:_ep (Fin n)){D:Dag}(a:au n D):bL n (bo σ D)=bL n D:=eo σ D _ _ (fun w=>by rw[fh σ a];simp)
+lemma fZ {n:ℕ}(σ:_ep (Fin n)){D:Dag}(e:au n D):al n (bo σ D)=(al n D).image σ:=by
  ext v;simp only[al,mem_biUnion,_mg,m5,_mf,mem_range];constructor
  ·rintro⟨w',⟨g',c⟩,f⟩
   obtain⟨w,rfl⟩:∃ w,w'=cG σ w:=⟨cG σ⁻¹ w',(tr_liftP_inv' σ w').symm⟩;rw[fh σ e,_mg] at f;obtain⟨a,d,rfl⟩:=f;rw[ft] at c;rw[cc,c9 σ (Nat.le_add_right _ _)] at g';exact⟨a,⟨w,⟨g',c⟩,d⟩,rfl⟩
  ·rintro⟨a,⟨w,⟨g,c⟩,d⟩,rfl⟩
   refine⟨cG σ w,⟨?_,?_⟩,?_⟩;{rw[cc];exact(c9 σ (Nat.le_add_right _ _) w).mpr g};{rw[ft];exact c};{rw[fh σ e];exact mem_image_of_mem _ d}
-lemma ep {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (d:au n D):aa n (bo σ D)=(aa n D).image σ:=by
+lemma ep {n:ℕ}(σ:_ep (Fin n)){D:Dag}(d:au n D):aa n (bo σ D)=(aa n D).image σ:=by
  ext v
  simp only[aa,fZ σ d,_md,_mv,true_and,
  _mg]
@@ -382,61 +381,61 @@ lemma ep {n:ℕ} (σ:_ep (Fin n)) {D:Dag} (d:au n D):aa n (bo σ D)=(aa n D).ima
   exact⟨σ⁻¹ v,fun e=>h ⟨σ⁻¹ v,e,by simp⟩,by simp⟩
  ·rintro⟨a,f,rfl⟩ ⟨b,g,c⟩
   exact f (σ.injective c▸g)
-lemma aV (n:ℕ) (D:Dag):(aa n D).card+(al n D).card=n:=by
+lemma aV (n:ℕ)(D:Dag):(aa n D).card+(al n D).card=n:=by
  have h:=card_sdiff_add_card_eq_card (subset_univ (al n D));rw[card_univ,Fintype.card_fin] at h;exact h
-def cN {n:ℕ} (G:Fin n->Fin n->Prop) (x:Fin n->_d):Prop:=∃ u v:Fin n,G u v/\x u=true/\x v=true
-def bJ {n:ℕ} (G:Fin n->Fin n->Prop):Prop:=(∀ u v,G u v->G v u)/\(∀ u,¬ G u u)/\(∀ v w,v≠w->∃ z,G v z/\¬ G w z) /\(∀ u v,∃ a,G u a/\a≠v)
-def bk (n:ℕ) (D:Dag) (a b:ℕ):Prop:=b<n+D.length/\n<=b/\(cj D (b - n)=a\/ck D (b - n)=a)
-def b4 {n:ℕ} (u z:Fin n):Fin n->_d:=fun i=>decide (i=u)||decide (i=z)
+def cN {n:ℕ}(G:Fin n->Fin n->Prop)(x:Fin n->_d):Prop:=∃ u v:Fin n,G u v/\x u=true/\x v=true
+def bJ {n:ℕ}(G:Fin n->Fin n->Prop):Prop:=(∀ u v,G u v->G v u)/\(∀ u,¬ G u u)/\(∀ v w,v≠w->∃ z,G v z/\¬ G w z) /\(∀ u v,∃ a,G u a/\a≠v)
+def bk (n:ℕ)(D:Dag)(a b:ℕ):Prop:=b<n+D.length/\n<=b/\(cj D (b-n)=a\/ck D (b-n)=a)
+def b4 {n:ℕ}(u z:Fin n):Fin n->_d:=fun i=>decide (i=u)||decide (i=z)
 def sem_Env (n:ℕ) (G H:Fin n->Fin n->Prop) (D:Dag):Prop:=bJ H/\(∀ u v,G u v->H u v) /\(∀ x:Fin n->_d,cN G x->val D x (bH n D)=true) /\(∀ x:Fin n->_d,val D x (bH n D)=true->cN H x) /\(∀ u v:Fin n,¬ G u v->val D (b4 u v) (bH n D)=false)
-abbrev dg (n:ℕ) (G:Fin n->Fin n->Prop) (D:Dag):Prop:=sem_Env n G G D
-lemma ju {n:ℕ} {G:Fin n->Fin n->Prop} {D:Dag} (d:bJ G) (h:∀ x:Fin n->_d,val D x (bH n D)=true↔cN G x):dg n G D:=⟨d,fun _ _ k=>k,fun x e=>(h x).2 e,fun x e=>(h x).1 e,fun u v f=>by
+abbrev dg (n:ℕ)(G:Fin n->Fin n->Prop)(D:Dag):Prop:=sem_Env n G G D
+lemma ju {n:ℕ}{G:Fin n->Fin n->Prop}{D:Dag}(d:bJ G)(h:∀ x:Fin n->_d,val D x (bH n D)=true↔cN G x):dg n G D:=⟨d,fun _ _ k=>k,fun x e=>(h x).2 e,fun x e=>(h x).1 e,fun u v f=>by
  by_contra g;rw[_nf] at g;obtain⟨a,b,c,i,j⟩:=(h _).1 g;simp only[b4,Bool.or_eq_true,decide_eq_true_eq] at i j;rcases i with rfl|rfl <;> rcases j with rfl|rfl;{exact d.2.1 _ c};{exact f c};{exact f (d.1 _ _ c)}
- · exact d.2.1 _ c⟩
-def bB {n:ℕ} (v:Fin n) (x:Fin n->_d):Fin n->_d:=fun i=>decide (i=v)||x i
-def bM {n:ℕ} (A:Finset (Fin n)):Fin n->_d:=fun i=>decide (i∈A)
-lemma eG {α:Type} {r p:α->α->Prop} (h:∀ a b,r a b->p a b) {a b:α} (c:Relation.ReflTransGen r a b):Relation.ReflTransGen p a b:=by
+ ·exact d.2.1 _ c⟩
+def bB {n:ℕ}(v:Fin n)(x:Fin n->_d):Fin n->_d:=fun i=>decide (i=v)||x i
+def bM {n:ℕ}(A:Finset (Fin n)):Fin n->_d:=fun i=>decide (i∈A)
+lemma eG {α:Type}{r p:α->α->Prop}(h:∀ a b,r a b->p a b){a b:α}(c:Relation.ReflTransGen r a b):Relation.ReflTransGen p a b:=by
  induction c with
  | refl=>exact Relation.ReflTransGen.refl
  | tail _ d ih=>exact Relation.ReflTransGen.tail ih (h _ _ d)
 section SemCore
-variable {n : ℕ} {G H : Fin n → Fin n → Prop} {D : Dag}
-lemma dd (v:Fin n) (x:Fin n->_d):∀ k,k≠v->x k=bB v x k:=by
+variable {n:ℕ}{G H:Fin n→Fin n→Prop}{D:Dag}
+lemma dd (v:Fin n)(x:Fin n->_d):∀ k,k≠v->x k=bB v x k:=by
  intro k a;simp[bB,a]
-lemma dm (v:Fin n) (x:Fin n->_d):bB v x v=true:=by simp[bB]
-lemma m7 {x:Fin n->_d} {u:Fin n} (b:x u=true):∀ i,cl u i=true->x i=true:=by
+lemma dm (v:Fin n)(x:Fin n->_d):bB v x v=true:=by simp[bB]
+lemma m7 {x:Fin n->_d}{u:Fin n}(b:x u=true):∀ i,cl u i=true->x i=true:=by
  intro i a;simp only[cl,decide_eq_true_eq] at a;rw[a];exact b
-lemma cO (a:au n D) {u:Fin n} {w:ℕ} (b:u∈ag n D w) {x:Fin n->_d} (c:x u=true):val D x w=true:=gJ a (cl u) x (m7 c) w (ee.mp b)
-lemma cP {v:Fin n} {w:ℕ} (a:v∈ag n D w):w<n+D.length:=by
+lemma cO (a:au n D){u:Fin n}{w:ℕ}(b:u∈ag n D w){x:Fin n->_d}(c:x u=true):val D x w=true:=gJ a (cl u) x (m7 c) w (ee.mp b)
+lemma cP {v:Fin n}{w:ℕ}(a:v∈ag n D w):w<n+D.length:=by
  by_contra b;rw[pc D w (by omega)] at a;exact notMem_empty v a
-lemma cB (a:au n D) {j:ℕ} (b:j<D.length) (c:cR D j=true):ag n D (n+j)=ag n D (cj D j)∩ag n D (ck D j):=by
+lemma cB (a:au n D){j:ℕ}(b:j<D.length)(c:cR D j=true):ag n D (n+j)=ag n D (cj D j)∩ag n D (ck D j):=by
  rw[fY a j b];simp[c]
-lemma de (a:au n D) {j:ℕ} (b:j<D.length) (c:cR D j=false):ag n D (n+j)=ag n D (cj D j)∪ag n D (ck D j):=by
+lemma de (a:au n D){j:ℕ}(b:j<D.length)(c:cR D j=false):ag n D (n+j)=ag n D (cj D j)∪ag n D (ck D j):=by
  rw[fY a j b];simp[c]
-lemma cr (a:au n D) {j:ℕ} (b:j<D.length) (c:cR D j=true) (s:_d):ag n D (n+j)⊆ag n D (aw D (j,s)):=by
+lemma cr (a:au n D){j:ℕ}(b:j<D.length)(c:cR D j=true)(s:_d):ag n D (n+j)⊆ag n D (aw D (j,s)):=by
  rw[cB a b c];cases s;{rw[aX];exact inter_subset_left};{rw[bh];exact inter_subset_right}
-lemma dh (a:au n D) {j:ℕ} (b:j<D.length) (s:_d):aw D (j,s)<n+j:=by
+lemma dh (a:au n D){j:ℕ}(b:j<D.length)(s:_d):aw D (j,s)<n+j:=by
  obtain⟨c,d,-⟩:=a j b;cases s;{rw[aX];exact c};{rw[bh];exact d}
-lemma pd (b:au n D) {j:ℕ} (c:j<D.length) (s:_d):aw D (j,s)≠aw D (j,!s):=by
+lemma pd (b:au n D){j:ℕ}(c:j<D.length)(s:_d):aw D (j,s)≠aw D (j,!s):=by
  obtain⟨-,-,a⟩:=b j c;cases s;{simpa[aw] using a};{simpa[aw] using a.symm}
 lemma cM {j:ℕ} (a:j<D.length) (s:_d):bk n D (aw D (j,s)) (n+j):=by
  refine⟨by omega,by omega,?_⟩;rw[Nat.add_sub_cancel_left];cases s;{exact Or.inl (aX j).symm};{exact Or.inr (bh j).symm}
 lemma jv (c:au n D) {a b:ℕ} (h:bk n D a b):a<b:=by
  obtain⟨d,e,f⟩:=h;have:=c (b - n) (by omega);omega
-lemma dR {a c:ℕ} (h:bk n D a c):c - n∈bV D a:=by
+lemma dR {a c:ℕ}(h:bk n D a c):c-n∈bV D a:=by
  unfold bV;rw[_mf,mem_range];exact⟨by have:=h.1;have:=h.2.1;omega,h.2.2⟩
-lemma ef {a c:ℕ} (h:bk n D a c):1<=aF D a:=
+lemma ef {a c:ℕ}(h:bk n D a c):1<=aF D a:=
  _cp.mpr ⟨_,dR h⟩
-lemma dS {a c c':ℕ} (b:bk n D a c) (d:bk n D a c') (e:aF D a=1):c=c':=by
+lemma dS {a c c':ℕ}(b:bk n D a c)(d:bk n D a c')(e:aF D a=1):c=c':=by
  have f:=dR b;have g:=dR d;obtain⟨r,h⟩:=_c1.mp (show(bV D a).card=1 from e);rw[h,_ms] at f g;have:=b.2.1;have:=d.2.1;omega
-lemma d_ (e:au n D) (x y:Fin n->_d) (v:Fin n) (f:∀ k,k≠v->x k=y k) (w:ℕ) (c:val D x w≠val D y w):Relation.ReflTransGen (fun a b=>bk n D a b/\val D x b≠val D y b) v.val w:=by
+lemma d_ (e:au n D)(x y:Fin n->_d)(v:Fin n)(f:∀ k,k≠v->x k=y k)(w:ℕ)(c:val D x w≠val D y w):Relation.ReflTransGen (fun a b=>bk n D a b/\val D x b≠val D y b) v.val w:=by
  induction w using Nat.strong_induction_on with
  | _ w ih=>
  by_cases g:w<n
  ·rw[bY D x w g,bY D y w g] at c
   have h:(⟨w,g⟩:Fin n)=v:=by{by_contra q;exact c (f _ q)};rw[<- h]
  ·by_cases d:w<n+D.length
-  ·obtain⟨j,rfl⟩:∃ j,w=n+j:=⟨w - n,by omega⟩
+  ·obtain⟨j,rfl⟩:∃ j,w=n+j:=⟨w-n,by omega⟩
    have i:j<D.length:=by omega
    obtain⟨r,s,-⟩:=e j i;have m:=c;rw[cS e x j i,cS e y j i] at m;by_cases p:val D x (cj D j)=val D y (cj D j)
    ·have l:val D x (ck D j)≠val D y (ck D j):=by
@@ -444,14 +443,14 @@ lemma d_ (e:au n D) (x y:Fin n->_d) (v:Fin n) (f:∀ k,k≠v->x k=y k) (w:ℕ) (
     exact Relation.ReflTransGen.tail (ih _ s l) ⟨⟨d,by omega,Or.inr (by rw[Nat.add_sub_cancel_left])⟩,c⟩
    ·exact Relation.ReflTransGen.tail (ih _ r p) ⟨⟨d,by omega,Or.inl (by rw[Nat.add_sub_cancel_left])⟩,c⟩
   ·exfalso;apply c;rw[fs D x w (by omega),fs D y w (by omega)]
-def j_ (n:ℕ) (D:Dag) (b v:ℕ):Prop:=b=v\/¬ Relation.ReflTransGen (fun a c=>bk n D a c/\c≠b) v (bH n D)
+def j_ (n:ℕ)(D:Dag)(b v:ℕ):Prop:=b=v\/¬ Relation.ReflTransGen (fun a c=>bk n D a c/\c≠b) v (bH n D)
 lemma mw (l:au n D) (x y:Fin n->_d) (v:Fin n) (e:∀ k,k≠v->x k=y k) (b:ℕ) (d:j_ n D b v.val) (i:val D x b=val D y b):val D x (bH n D)=val D y (bH n D):=by
  by_contra f;rcases d with rfl|d
- · rw[bY D x _ v.isLt,bY D y _ v.isLt] at i
-   have g:x=y:=by{funext k;by_cases j:k=v;{rw[j];exact i};{exact e k j}};exact f (by rw[g])
- · exact d (eG (fun a c h=>⟨h.1,fun m=>h.2 (by rw[m];exact i)⟩) (d_ l x y v e _ f))
-def bz (n:ℕ) (D:Dag) (a b:ℕ):Prop:=Relation.ReflTransGen (fun a c=>bk n D a c/\aF D a=1) a b
-lemma ds (k:au n D) {v b:ℕ} (h:bz n D v b):j_ n D b v:=by
+ ·rw[bY D x _ v.isLt,bY D y _ v.isLt] at i
+  have g:x=y:=by{funext k;by_cases j:k=v;{rw[j];exact i};{exact e k j}};exact f (by rw[g])
+ ·exact d (eG (fun a c h=>⟨h.1,fun m=>h.2 (by rw[m];exact i)⟩) (d_ l x y v e _ f))
+def bz (n:ℕ)(D:Dag)(a b:ℕ):Prop:=Relation.ReflTransGen (fun a c=>bk n D a c/\aF D a=1) a b
+lemma ds (k:au n D){v b:ℕ}(h:bz n D v b):j_ n D b v:=by
  induction h using Relation.ReflTransGen.head_induction_on with
  | refl=>exact Or.inl rfl
  | @head a c d _ ih=>
@@ -474,26 +473,26 @@ lemma fy (i:au n D) (v:Fin n):∀ w,v∈ag n D w ->(∀ u,u<w->v∈ag n D u->aF 
   ·rcases _mu.mp d with g|g
    ·exact e false (by rw[aX];exact g)
    ·exact e true (by rw[bh];exact g)
-lemma dF (f:bJ G) (v:Fin n):¬ cN G (cl v):=by
+lemma dF (f:bJ G)(v:Fin n):¬ cN G (cl v):=by
  rintro⟨a,c,b,d,e⟩;simp only[cl,decide_eq_true_eq] at d e;rw[d,e] at b;exact f.2.1 _ b
-lemma nQ {u v:Fin n} (a:G u v):cN G (b4 u v):=⟨u,v,a,by simp[b4],by simp[b4]⟩
-lemma cs (c:bJ G) (a:sem_Env n G H D):ag n D (bH n D)=∅:=eq_empty_iff_forall_notMem.2 (fun v b=>dF a.1 v (a.2.2.2.1 _ (ee.1 b)))
-lemma fk (r:bJ G) (e:au n D) (k:sem_Env n G H D) (v:Fin n) (b:ℕ) (a:j_ n D b v.val):ag n D b⊆{v}:=by
+lemma nQ {u v:Fin n}(a:G u v):cN G (b4 u v):=⟨u,v,a,by simp[b4],by simp[b4]⟩
+lemma cs (c:bJ G)(a:sem_Env n G H D):ag n D (bH n D)=∅:=eq_empty_iff_forall_notMem.2 (fun v b=>dF a.1 v (a.2.2.2.1 _ (ee.1 b)))
+lemma fk (r:bJ G)(e:au n D)(k:sem_Env n G H D)(v:Fin n)(b:ℕ)(a:j_ n D b v.val):ag n D b⊆{v}:=by
  intro u l;rw[_ms];by_contra f;obtain⟨m,p,c,-⟩:=r;obtain⟨z,g,h⟩:=c v u (Ne.symm f);have i:val D (b4 u z) b=true:=cO e l (by simp[b4]);have j:val D (bB v (b4 u z)) b=true:=cO e l (by simp[bB,b4]);have d:=mw e _ _ v (dd v (b4 u z)) b a (by rw[i,j]);have s:cN G (bB v (b4 u z)):=⟨v,z,g,dm v _,by simp[bB,b4]⟩;have q:=k.2.2.1 _ s;rw[<- d,k.2.2.2.2 u z h] at q;exact _fnt q
 lemma aN {v:Fin n}:v∈aa n D↔v∉al n D:=by
  simp[aa]
-lemma iF (a:au n D) {v:Fin n} (b:v∈aa n D) {w:ℕ} (c:v∈ag n D w):bz n D v.val w:=fy a v w c (fun u _ d=>fG.mp b u d)
+lemma iF (a:au n D){v:Fin n}(b:v∈aa n D){w:ℕ}(c:v∈ag n D w):bz n D v.val w:=fy a v w c (fun u _ d=>fG.mp b u d)
 lemma jh (c:bJ G) (a:au n D) (d:sem_Env n G H D) {v:Fin n} (e:v∈aa n D) {w:ℕ} (b:v∈ag n D w):ag n D w={v}:=Subset.antisymm (fk c a d v w (ds a (iF a e b))) (singleton_subset_iff.mpr b)
-lemma b7 {v:Fin n} {w:ℕ}:w∈ao n D {v}↔v∈ag n D w:=by
+lemma b7 {v:Fin n}{w:ℕ}:w∈ao n D {v}↔v∈ag n D w:=by
  simp only[ao,_mf,mem_range];constructor
  ·rintro⟨-,u,a⟩
   rw[_mn,_ms] at a;exact a.2▸a.1
  ·intro h
   exact⟨cP h,v,_mn.mpr ⟨h,_mss v⟩⟩
-lemma df {v:Fin n} {e:ℕ×_d}:e∈aE n D (ao n D {v})↔ e.1<D.length/\v∈ag n D (aw D e)/\v∉ag n D (n+e.1):=by
+lemma df {v:Fin n}{e:ℕ×_d}:e∈aE n D (ao n D {v})↔ e.1<D.length/\v∈ag n D (aw D e)/\v∉ag n D (n+e.1):=by
  simp only[aE,eK,_mf,mem_product,mem_range,
-  _mv,and_true,b7]
-lemma kG {v:Fin n} (a:v∈aa n D):bn D (ao n D {v})=0:=by
+ _mv,and_true,b7]
+lemma kG {v:Fin n}(a:v∈aa n D):bn D (ao n D {v})=0:=by
  unfold bn;refine sum_eq_zero (fun w b=>?_);have:=fG.mp a w (b7.mp b);omega
 lemma eq (I:bJ G) (y:au n D) (B:sem_Env n G H D) {u v:Fin n} (C:G u v):∃ j,j<D.length/\cR D j=true/\val D (b4 u v) (n+j)=true /\u∉ag n D (n+j)/\v∉ag n D (n+j) /\∃ s:_d,u∈ag n D (aw D (j,s))/\v∉ag n D (aw D (j,s)) /\v∈ag n D (aw D (j,!s))/\u∉ag n D (aw D (j,!s)):=by
  classical
@@ -522,14 +521,14 @@ lemma ci (r:bJ G) (h:ai n D) (t:sem_Env n G H D) {v:Fin n} (B:v∈aa n D):∃ e:
   have q:=cr u i k s0 E;rw[c,_ms] at q;exact p (q▸E)
  ·intro a d
   obtain⟨j,s,-,-,A,K⟩:=b a d;rw[m,_ms] at A;rw[Prod.mk.injEq] at A;obtain⟨rfl,rfl⟩:=A;exact K
-lemma fu (b:bJ G) (h:ai n D) (c:sem_Env n G H D) {u v:Fin n} (d:G u v):u∈al n D\/v∈al n D:=by
+lemma fu (b:bJ G)(h:ai n D)(c:sem_Env n G H D){u v:Fin n}(d:G u v):u∈al n D\/v∈al n D:=by
  by_contra e;rw[not_or] at e;obtain⟨eu,-,-,-,-,f,g,-⟩:=ci b h c (aN.mpr e.1);obtain⟨ev,-,-,i,-,-,k,-⟩:=ci b h c (aN.mpr e.2);obtain⟨j,r,-,-,l,m,s,y,-,z,-⟩:=eq b h.1 c d;have t:(j,s)∈aE n D (ao n D {u}):=df.mpr ⟨r,y,l⟩;have w:(j,!s)∈aE n D (ao n D {v}):=df.mpr ⟨r,z,m⟩;rw[g,_ms] at t;rw[k,_ms] at w;subst t;subst w;obtain⟨a,p,q⟩:=b.2.2.2 u v;have x:a∈ag n D (aw D (j,!s)):=f a p;rw[i,_ms] at x;exact q x
-lemma ew (q:au n D) (T M:Finset (Fin n)) (G:2<=M.card) (w:ℕ) (z:ag n D w∩T=M):∃ j,j<D.length/\n+j<=w/\ag n D (n+j)∩T=M /\j∈aW n D (ao n D T)/\(∀ u,u<n+j->ag n D u∩T≠M) /\((cR D j=true/\M ⊂ ag n D (cj D j)∩T/\M ⊂ ag n D (ck D j)∩T) \/(cR D j=false/\ag n D (cj D j)∩T ⊂ M/\ag n D (ck D j)∩T ⊂ M /\(ag n D (cj D j)∩T)∪(ag n D (ck D j)∩T)=M /\(ag n D (cj D j)∩T).Nonempty/\(ag n D (ck D j)∩T).Nonempty)):=by
+lemma ew (q:au n D)(T M:Finset (Fin n))(G:2<=M.card)(w:ℕ)(z:ag n D w∩T=M):∃ j,j<D.length/\n+j<=w/\ag n D (n+j)∩T=M /\j∈aW n D (ao n D T)/\(∀ u,u<n+j->ag n D u∩T≠M) /\((cR D j=true/\M ⊂ ag n D (cj D j)∩T/\M ⊂ ag n D (ck D j)∩T) \/(cR D j=false/\ag n D (cj D j)∩T ⊂ M/\ag n D (ck D j)∩T ⊂ M /\(ag n D (cj D j)∩T)∪(ag n D (ck D j)∩T)=M /\(ag n D (cj D j)∩T).Nonempty/\(ag n D (ck D j)∩T).Nonempty)):=by
  classical
  have d:∃ u,ag n D u∩T=M:=⟨w,z⟩;have r:Nat.find d<=w:=Nat.find_min' d z;have c:∀ u,u<Nat.find d->ag n D u∩T≠M:=fun u y=>Nat.find_min d y;have a:=Nat.find_spec d;generalize Nat.find d=f at r c a;have e:M.Nonempty:=_cp.mp (by omega);have g:∀ {u:ℕ},(ag n D u∩T).Nonempty->u∈ao n D T:=by{intro u y;obtain⟨v,b⟩:=y;exact _mf.mpr ⟨mem_range.mpr (cP (_mn.mp b).1),v,b⟩};have A:f<n+D.length:=by{obtain⟨v,b⟩:=e;rw[<- a] at b;exact cP (_mn.mp b).1};have B:n<=f:=by
   by_contra H;have H':f<n:=by omega
   have C:ag n D f={⟨f,H'⟩}:=dr D ⟨f,H'⟩;have I:M.card<=1:=by{rw[<- a,C];exact(_cl inter_subset_left).trans (by simp)};omega
- obtain⟨j,rfl⟩:∃ j,f=n+j:=⟨f - n,by omega⟩;have k:j<D.length:=by omega
+ obtain⟨j,rfl⟩:∃ j,f=n+j:=⟨f-n,by omega⟩;have k:j<D.length:=by omega
  obtain⟨E,F,-⟩:=q j k;have h:=c _ E;have i:=c _ F;refine⟨j,k,r,a,?_,c,?_⟩
  · have t:(ag n D (cj D j)∩T).Nonempty/\(ag n D (ck D j)∩T).Nonempty:=by
     cases x:cR D j
@@ -554,10 +553,10 @@ lemma ew (q:au n D) (T M:Finset (Fin n)) (G:2<=M.card) (w:ℕ) (z:ag n D w∩T=M
    · left
      rw[cB q k x] at a;have m:M⊆ag n D (cj D j)∩T:=by{rw[<- a];intro v b;simp only[_mn] at b⊢;exact⟨b.1.1,b.2⟩};have p:M⊆ag n D (ck D j)∩T:=by{rw[<- a];intro v b;simp only[_mn] at b⊢;exact⟨b.1.2,b.2⟩};exact⟨rfl,Finset.ssubset_iff_subset_ne.mpr ⟨m,Ne.symm h⟩,Finset.ssubset_iff_subset_ne.mpr ⟨p,Ne.symm i⟩⟩
 end SemCore
-def cU (n:ℕ) (D:Dag) (b:Fin n->ℕ):Prop:=∀ v∈al n D,2<=aF D (b v)/\ag n D (b v)={v}/\bz n D v.val (b v) /\∀ w,2<=aF D w->v∈ag n D w->b v<=w
+def cU (n:ℕ)(D:Dag)(b:Fin n->ℕ):Prop:=∀ v∈al n D,2<=aF D (b v)/\ag n D (b v)={v}/\bz n D v.val (b v) /\∀ w,2<=aF D w->v∈ag n D w->b v<=w
 section SemArms
-variable {n : ℕ} {G H : Fin n → Fin n → Prop} {D : Dag}
-lemma dt (d:au n D) {R:ℕ->ℕ->Prop} (e:∀ a b,R a b->bk n D a b) {a b:ℕ} (h:Relation.ReflTransGen R a b):a<=b:=by
+variable {n:ℕ}{G H:Fin n→Fin n→Prop}{D:Dag}
+lemma dt (d:au n D){R:ℕ->ℕ->Prop}(e:∀ a b,R a b->bk n D a b){a b:ℕ}(h:Relation.ReflTransGen R a b):a<=b:=by
  induction h with
  | refl=>exact le_refl _
  | tail _ c ih=>exact le_trans ih (le_of_lt (jv d (e _ _ c)))
@@ -575,8 +574,8 @@ lemma b_ (k:bJ G) (e:au n D) (l:sem_Env n G H D):∃ b:Fin n->ℕ,cU n D b:=by
  choose b q using h;exact⟨b,fun v d=>q v d⟩
 end SemArms
 section SemPaths
-variable {n : ℕ} {G H : Fin n → Fin n → Prop} {D : Dag}
-lemma mH (j:au n D) {a c q:ℕ} (k:bz n D a c) (f:Relation.ReflTransGen (bk n D) a q):Relation.ReflTransGen (bk n D) c q\/(bz n D q c/\q≠c):=by
+variable {n:ℕ}{G H:Fin n→Fin n→Prop}{D:Dag}
+lemma mH (j:au n D){a c q:ℕ}(k:bz n D a c)(f:Relation.ReflTransGen (bk n D) a q):Relation.ReflTransGen (bk n D) c q\/(bz n D q c/\q≠c):=by
  revert f;induction k using Relation.ReflTransGen.head_induction_on with
  | refl=>exact fun f=>Or.inl f
  | @head a a' b d ih=>
@@ -595,9 +594,9 @@ lemma gR (d:au n D) (v:Fin n) {j:ℕ} (g:j<D.length) (s:_d) (l:bz n D v.val (aw 
   ·exact z e
   ·have f:n+j=q':=dS c i.1 i.2
    subst f;have:=dt d (fun _ _ h=>h.1) a;omega
-lemma eM (g:bJ G) (d:au n D) (h:sem_Env n G H D) {i:Fin n} (j:i∈aa n D) {b:ℕ} (c:bz n D i.val b) (k:2<=aF D b):ag n D b=∅:=by
+lemma eM (g:bJ G)(d:au n D)(h:sem_Env n G H D){i:Fin n}(j:i∈aa n D){b:ℕ}(c:bz n D i.val b)(k:2<=aF D b):ag n D b=∅:=by
  have a:=fk g d h i b (ds d c);refine eq_empty_of_forall_notMem (fun x e=>?_);have f:=a e;rw[_ms] at f;have l:=fG.mp j b (f▸e);omega
-lemma jK {a t:ℕ} (f:Relation.ReflTransGen (bk n D) a t):bz n D a t\/∃ b,bz n D a b/\2<=aF D b:=by
+lemma jK {a t:ℕ}(f:Relation.ReflTransGen (bk n D) a t):bz n D a t\/∃ b,bz n D a b/\2<=aF D b:=by
  induction f using Relation.ReflTransGen.head_induction_on with
  | refl=>exact Or.inl Relation.ReflTransGen.refl
  | @head a a' c _ ih=>
@@ -611,31 +610,21 @@ lemma ke (a:au n D) {b:ℕ} (d:2<=aF D b) (c:ag n D b=∅):b∈(cD n D).filter (
  _mf.mpr ⟨bP.mpr (dc a (w:=b) (by omega)),by rw[c];exact not_nonempty_empty⟩
 lemma fJ (d:au n D) (c:bL n D=0) {b:ℕ} (e:2<=aF D b):(ag n D b).Nonempty:=by
  by_contra a;rw[not_nonempty_iff_eq_empty] at a;have g:aF D b - 1<=∑ w∈(cD n D).filter (fun w=>¬ (ag n D w).Nonempty),(aF D w - 1):=single_le_sum (f:=fun w=>aF D w - 1) (fun _ _=>Nat.zero_le _) (ke d e a);unfold bL bn at c;omega
-lemma gr (f:bJ G) (h:ai n D) (g:sem_Env n G H D) (a:bL n D=0) {i:Fin n} (j:i∈aa n D) {w:ℕ} (k:Relation.ReflTransGen (bk n D) i.val w):bz n D i.val w:=by
+lemma gr (f:bJ G)(h:ai n D)(g:sem_Env n G H D)(a:bL n D=0){i:Fin n}(j:i∈aa n D){w:ℕ}(k:Relation.ReflTransGen (bk n D) i.val w):bz n D i.val w:=by
  rcases jK k with c|⟨b,c,d⟩;{exact c}
- · have e:=fJ h.1 a d
-   rw[eM f h.1 g j c d] at e;exact absurd e not_nonempty_empty
+ ·have e:=fJ h.1 a d
+  rw[eM f h.1 g j c d] at e;exact absurd e not_nonempty_empty
 end SemPaths
 section K4Generic
-variable {n : ℕ} {G H : Fin n → Fin n → Prop} {D : Dag}
-lemma eH (a:au n D) (T:Finset (Fin n)) (w:ℕ) (b:2<=(ag n D w∩T).card):∃ j∈aW n D (ao n D T),ag n D (n+j)∩T=ag n D w∩T:=by
+variable {n:ℕ}{G H:Fin n→Fin n→Prop}{D:Dag}
+lemma eH (a:au n D)(T:Finset (Fin n))(w:ℕ)(b:2<=(ag n D w∩T).card):∃ j∈aW n D (ao n D T),ag n D (n+j)∩T=ag n D w∩T:=by
  obtain⟨j,-,-,c,d,-,-⟩:=ew a T _ b w rfl;exact⟨j,d,c⟩
-lemma eA (r:au n D) {T:Finset (Fin n)} (G:T.card=3) {a b c:Fin n} (H:a∈T) (J:b∈T) (K:c∈T) (h:a≠b) (i:a≠c) (s:b≠c) {w1 w2:ℕ} (t:a∈ag n D w1) (u:b∈ag n D w1) (v:a∈ag n D w2) (x:c∈ag n D w2):2<=(aW n D (ao n D T)).card:=by
- have k:a∈ag n D w1∩T:=_mn.mpr ⟨t,H⟩;have l:b∈ag n D w1∩T:=_mn.mpr ⟨u,J⟩;have y:a∈ag n D w2∩T:=_mn.mpr ⟨v,H⟩;have m:c∈ag n D w2∩T:=_mn.mpr ⟨x,K⟩;have L:2<=(ag n D w1∩T).card:=one_lt_card.mpr ⟨a,k,b,l,h⟩;have M:2<=(ag n D w2∩T).card:=one_lt_card.mpr ⟨a,y,c,m,i⟩;obtain⟨j1,z,e1⟩:=eH r T w1 L;by_cases p:ag n D w1∩T=ag n D w2∩T
- · have d:ag n D w1∩T=T:=by
-    refine _eqc inter_subset_right ?_;rw[G];exact two_lt_card.mpr ⟨a,k,b,l,c,by rw[p];exact m,h,i,s⟩
-   obtain⟨j,-,-,I,N,-,e⟩:=ew r T T (by omega) w1 d;rcases e with ⟨-,A,-⟩|⟨-,A,P,Q,-,-⟩;{exact absurd rfl (Finset.ssubset_of_ssubset_of_subset A inter_subset_right).ne}
-   · have B:3<=(ag n D (cj D j)∩T).card+(ag n D (ck D j)∩T).card:=by
-      have:=card_union_le (ag n D (cj D j)∩T) (ag n D (ck D j)∩T);rw[Q,G] at this;exact this
-     have q:∀ w,ag n D w∩T ⊂ T->2<=(ag n D w∩T).card ->2<=(aW n D (ao n D T)).card:=by{intro w C f;obtain⟨j',hj',e'⟩:=eH r T w f;refine one_lt_card.mpr ⟨j,N,j',hj',fun g=>?_⟩;rw[g,e'] at I;exact C.ne I};by_cases f:2<=(ag n D (cj D j)∩T).card;{exact q _ A f};{exact q _ P (by omega)}
- · obtain⟨j2,F,e2⟩:=eH r T w2 M
-   exact one_lt_card.mpr ⟨j1,z,j2,F,fun g=>p (by rw[<- e1,<-e2,g])⟩
 end K4Generic
 namespace _B
 def e8:_F (ℕ×ℕ):=[(0,7),(0,8),(0,10),(1,7),(1,9),(1,13),(2,8),(2,12),(2,13),(3,7),(3,11),(3,12),(4,10),(4,11),(4,13),(5,9),(5,10),(5,12),(6,8),(6,9),(6,11)]
 def bw (x:O->_d):Prop:=∃ u v:O,(u.val,v.val)∈e8/\x u=true/\x v=true
 abbrev aO (u v:O):Prop:=(u.val,v.val)∈e8\/(v.val,u.val)∈e8
-def ab (u v:O):_d:=(([1408,8832,12544,6272,11264,5632,2816,11,69,98,49,88,44,22]:_F ℕ).getD u.val 0).testBit v.val
+def ab (u v:O):_d:=(0x5802c01600310188045002cb005802c0062031008a00580:Nat).testBit (14*u.val+v.val)
 lemma ad:∀ u v:O,ab u v=true↔aO u v:=by decide +kernel
 lemma bl {u v:O}:aO u v->aO v u:=Or.symm
 lemma dv (u:O):¬ aO u u:=by revert u;decide +kernel
@@ -645,7 +634,7 @@ lemma ce (x:O->_d):bw x↔∃ u v:O,aO u v/\x u=true/\x v=true:=by
   ·exact⟨u,v,h,a,b⟩
   ·exact⟨v,u,h,b,a⟩
 lemma oC:∀ v w:O,v≠w ->∃ z,ab v z=true/\ab w z=false:=by decide +kernel
-lemma dT (v w:O) (h:v≠w):∃ z,aO v z/\¬ aO w z:=by
+lemma dT (v w:O)(h:v≠w):∃ z,aO v z/\¬ aO w z:=by
  obtain⟨z,b,c⟩:=oC v w h;refine⟨z,(ad v z).mp b,fun a=>?_⟩;rw[<- ad,c] at a;exact _fnt a
 def eB (S:o):Prop:=∀ u v:O,aO u v->u∈S\/v∈S
 def dH (I:o):Prop:=∀ u∈I,∀ v∈I,¬ aO u v
@@ -668,20 +657,20 @@ lemma lt {σ:_ep (O)} (h:∀ u v:O,ab (σ u) (σ v)=ab u v):cI σ:=fun u v=>by
  rw[<- ad,<-ad u v,h]
 lemma p6:cI 1:=fun _ _=>Iff.rfl
 lemma p7 {σ τ:_ep (O)} (hσ:cI σ) (hτ:cI τ):cI (σ*τ):=fun u v=>(hσ (τ u) (τ v)).trans (hτ u v)
-lemma lZ (σ:_ep (O)) (hσ:cI σ) (x:O->_d):bw (fun i=>x (σ i))↔bw x:=by
+lemma lZ (σ:_ep (O))(hσ:cI σ)(x:O->_d):bw (fun i=>x (σ i))↔bw x:=by
  rw[ce,ce];constructor;{rintro⟨u,v,h,a,b⟩;exact⟨σ u,σ v,(hσ u v).mpr h,a,b⟩}
- · rintro⟨u,v,h,a,b⟩
-   refine⟨σ.symm u,σ.symm v,?_,by simpa using a,by simpa using b⟩;rw[<- hσ,Equiv.apply_symm_apply,Equiv.apply_symm_apply];exact h
-lemma l5 {σ:_ep (O)} (hσ:cI σ) {I:o} (c:dH I):dH (I.image σ):=by
+ ·rintro⟨u,v,h,a,b⟩
+  refine⟨σ.symm u,σ.symm v,?_,by simpa using a,by simpa using b⟩;rw[<- hσ,Equiv.apply_symm_apply,Equiv.apply_symm_apply];exact h
+lemma l5 {σ:_ep (O)}(hσ:cI σ){I:o}(c:dH I):dH (I.image σ):=by
  intro u d v e;obtain⟨a,f,rfl⟩:=_mg.mp d;obtain⟨b,g,rfl⟩:=_mg.mp e;rw[hσ a b];exact c a f b g
 def d3:_F (o):=[{0,1,2,3,4,5,6},{0,1,2,3,4,5},{0,1,2,3,4},{0,1,2,5,11},{0,1,2,3},{0,1,2,5},{0,1,2,11},{0,1,11,12},{0,1,2},{0,1,3},{0,1,11},{0,1},{0,9},{0}]
-def bT (n:Fin 15):o:=((∅:o):: d3).getD n.val ∅
-lemma fM {R:o} (h:R∈d3):∃ n:Fin 15,n≠0/\bT n=R:=by
- obtain⟨i,a,rfl⟩:=List.mem_iff_getElem.mp h;have a':i<14:=a;refine⟨⟨i+1,by omega⟩,by simp[Fin.ext_iff],?_⟩;show((∅:o):: d3).getD (i+1) ∅=d3[i];rw[List.getD_cons_succ];exact _lge _ _ a
+def bT (n:Fin 15):o:=((∅:o)::d3).getD n.val ∅
+lemma fM {R:o}(h:R∈d3):∃ n:Fin 15,n≠0/\bT n=R:=by
+ obtain⟨i,a,rfl⟩:=List.mem_iff_getElem.mp h;have a':i<14:=a;refine⟨⟨i+1,by omega⟩,by simp[Fin.ext_iff],?_⟩;show((∅:o)::d3).getD (i+1) ∅=d3[i];rw[List.getD_cons_succ];exact _lge _ _ a
 abbrev qz (I:o):Prop:=∀ u∈I,∀ v∈I,ab u v=false
 lemma pl {I:o}:qz I↔dH I:=by
  refine forall₂_congr fun u _=>forall₂_congr fun v _=>?_;rw[<- ad,Bool.not_eq_true]
-lemma mN (R:o) (h:R∈d3):(R.card=7/\R={0,1,2,3,4,5,6})\/(R.card=6/\R={0,1,2,3,4,5}) \/(R.card=5/\(R={0,1,2,3,4}\/R={0,1,2,5,11})) \/(R.card=4/\(R={0,1,2,3}\/R={0,1,2,5}\/R={0,1,2,11} \/R={0,1,11,12})) \/(R.card=3/\(R={0,1,2}\/R={0,1,3}\/R={0,1,11})) \/(R.card=2/\(R={0,1}\/R={0,9}))\/(R.card=1/\R={0}):=by
+lemma mN (R:o)(h:R∈d3):(R.card=7/\R={0,1,2,3,4,5,6})\/(R.card=6/\R={0,1,2,3,4,5}) \/(R.card=5/\(R={0,1,2,3,4}\/R={0,1,2,5,11})) \/(R.card=4/\(R={0,1,2,3}\/R={0,1,2,5}\/R={0,1,2,11} \/R={0,1,11,12})) \/(R.card=3/\(R={0,1,2}\/R={0,1,3}\/R={0,1,11})) \/(R.card=2/\(R={0,1}\/R={0,9}))\/(R.card=1/\R={0}):=by
  obtain⟨n,a,rfl⟩:=fM h;revert n;decide +kernel
 def kg (k:Fin 20)(v:O):O:=Fin.ofNat 14 (((0x1456320cb9ad781530462ba7c9d81356402ab9c7d803546129bac78d79bcad84536102cba987d06543211256043a89cd7b2506134798acdb205316497ca8db8ca7bd943052618acdb793425061cab789d6034521ca8db976420531cb9ad781456320db97ca85316420d9bac7835461209cb8da74263510cd9ab876451230abc98d72653401dcba9876543210:Nat) >>> (4*(14*k.val+v.val))) &&& 15)
 lemma p8:∀ k:Fin 20,∀ a b:O,kg k a=kg k b->a=b:=by
@@ -691,7 +680,7 @@ lemma p_ (k:Fin 20):∃ τ:_ep (O),cI τ/\⇑τ=kg k:=by
  have c:Function.Injective (kg k):=fun a b h=>p8 k a b h;exact⟨Equiv.ofBijective (kg k) ⟨c,Finite.injective_iff_surjective.mp c⟩,lt fun u v=>p9 k u v,rfl⟩
 def qA (n:Fin 15)(w:O):Fin 20:=Fin.ofNat 20 (((0x641000001905110006ad8000000028490000100000004650000000000000001800000000000000046700000000000000403c00000000000000000000000000000000000000000000000018051000000000000011000000000000000000000000000000000100000000000000000000000000000000000000000020b649b19b90a3a420:Nat) >>> (5*(14*n.val+w.val))) &&& 31)
 lemma qP:∀ n:Fin 15,∀ w:O,w∉bT n ->qz (insert w (bT n)) ->(insert w (bT n)).image (kg (qA n w))∈d3:=by decide +kernel
-lemma rp (R:o) (a:R=∅\/R∈d3) (w:O) (b:w∉R) (c:dH (insert w R)):∃ τ:_ep (O),cI τ/\(insert w R).image τ∈d3:=by
+lemma rp (R:o)(a:R=∅\/R∈d3)(w:O)(b:w∉R)(c:dH (insert w R)):∃ τ:_ep (O),cI τ/\(insert w R).image τ∈d3:=by
  obtain⟨n,rfl⟩:∃ n:Fin 15,bT n=R:=by{rcases a with rfl|a;{exact⟨0,rfl⟩};{obtain⟨n,-,h⟩:=fM a;exact⟨n,h⟩}};obtain⟨τ,hτ,d⟩:=p_ (qA n w);exact⟨τ,hτ,by rw[d];exact qP n w b (pl.mpr c)⟩
 lemma qQ (I:o):dH I ->I=∅\/∃ σ:_ep (O),cI σ/\I.image σ∈d3:=by
  induction I using Finset.induction_on with
@@ -703,33 +692,33 @@ lemma qQ (I:o):dH I ->I=∅\/∃ σ:_ep (O),cI σ/\I.image σ∈d3:=by
  have k:σ v∉R:=by rw[<- a];simpa using e
  have l:dH (insert (σ v) R):=by rw[<- d];exact l5 hσ c
  obtain⟨τ,hτ,b⟩:=rp R j (σ v) k l;refine Or.inr ⟨τ*σ,p7 hτ hσ,?_⟩;rw[Equiv.Perm.coe_mul,<-image_image,d];exact b
-lemma jW (I:o) (b:dH I) (a:I.Nonempty):∃ σ:_ep (O),cI σ/\I.image σ∈d3:=by
+lemma jW (I:o)(b:dH I)(a:I.Nonempty):∃ σ:_ep (O),cI σ/\I.image σ∈d3:=by
  rcases qQ I b with h|h;{exact absurd h a.ne_empty};{exact h}
 lemma fe (v:O):¬ bw (fun i=>decide (i=v)):=by
  rw[ce];rintro⟨a,b,c,d,e⟩;simp only[decide_eq_true_eq] at d e;subst d;subst e;exact dv _ c
 lemma iL (u v:O):bw (fun i=>decide (i=u)||decide (i=v))↔aO u v:=by
  rw[ce];constructor
- · rintro⟨a,b,c,d,e⟩
-   simp only[Bool.or_eq_true,decide_eq_true_eq] at d e;rcases d with rfl|rfl <;> rcases e with rfl|rfl;{exact absurd c (dv _)};{exact c};{exact bl c};{exact absurd c (dv _)}
- · intro h;exact⟨u,v,h,by simp,by simp⟩
-lemma fn {u v:O} (h:aO u v):bw (fun i=>decide (i=u)||decide (i=v)):=(iL u v).mpr h
+ ·rintro⟨a,b,c,d,e⟩
+  simp only[Bool.or_eq_true,decide_eq_true_eq] at d e;rcases d with rfl|rfl <;> rcases e with rfl|rfl;{exact absurd c (dv _)};{exact c};{exact bl c};{exact absurd c (dv _)}
+ ·intro h;exact⟨u,v,h,by simp,by simp⟩
+lemma fn {u v:O}(h:aO u v):bw (fun i=>decide (i=u)||decide (i=v)):=(iL u v).mpr h
 lemma k9 (i:O):∃ x y:O->_d,(∀ k,k≠i->x k=y k)/\¬ bw x/\bw y:=by
  refine⟨fun k=>decide (k=cp i),fun k=>decide (k=i)||decide (k=cp i),?_,fe _,fn (iZ.2 i).1⟩;intro k a;simp[a]
 def aq (D:Dag):Prop:=∀ x:O->_d,val D x (bH 14 D)=true↔bw x
-lemma jj (σ:_ep (O)) (hσ:cI σ) {D:Dag} (h:ai 14 D) (a:aq D):ai 14 (bo σ D)/\aq (bo σ D) /\(bo σ D).length=D.length /\ap 14 (bo σ D)=ap 14 D /\bd 14 (bo σ D)=bd 14 D/\bL 14 (bo σ D)=bL 14 D /\al 14 (bo σ D)=(al 14 D).image σ /\aa 14 (bo σ D)=(aa 14 D).image σ:=by
+lemma jj (σ:_ep (O))(hσ:cI σ){D:Dag}(h:ai 14 D)(a:aq D):ai 14 (bo σ D)/\aq (bo σ D) /\(bo σ D).length=D.length /\ap 14 (bo σ D)=ap 14 D /\bd 14 (bo σ D)=bd 14 D/\bL 14 (bo σ D)=bL 14 D /\al 14 (bo σ D)=(al 14 D).image σ /\aa 14 (bo σ D)=(aa 14 D).image σ:=by
  refine⟨fd σ h,fun x=>?_,cc σ D,eJ σ D,j8 σ h.1,j9 σ h.1,fZ σ h.1,ep σ h.1⟩;rw[fI σ h.1 h.2.2 x,a];exact lZ σ hσ x
 lemma i6 (D:Dag):eB (al 14 D)↔dH (aa 14 D):=by
  have h:univ\aa 14 D=al 14 D:=by simp[aa]
  rw[jy,h]
-lemma nV {D:Dag} (h:ai 14 D) (d:aq D) (e:dH (aa 14 D)) (c:(aa 14 D).Nonempty):∃ D':Dag,ai 14 D'/\aq D'/\D'.length=D.length /\ap 14 D'=ap 14 D/\bd 14 D'=bd 14 D /\bL 14 D'=bL 14 D/\(al 14 D').card=(al 14 D).card /\aa 14 D'∈d3:=by
+lemma nV {D:Dag}(h:ai 14 D)(d:aq D)(e:dH (aa 14 D))(c:(aa 14 D).Nonempty):∃ D':Dag,ai 14 D'/\aq D'/\D'.length=D.length /\ap 14 D'=ap 14 D/\bd 14 D'=bd 14 D /\bL 14 D'=bL 14 D/\(al 14 D').card=(al 14 D).card /\aa 14 D'∈d3:=by
  obtain⟨σ,hσ,b⟩:=jW _ e c;obtain⟨f,g,i,j,k,l,m,n⟩:=jj σ hσ h d;refine⟨bo σ D,f,g,i,j,k,l,?_,?_⟩;{rw[m,_cii _ σ.injective]};{rw[n];exact b}
 lemma nc:∀ u v:O,∃ a,ab u a=true/\a≠v:=by decide +kernel
 lemma aK:bJ (fun u v:O=>aO u v):=⟨fun _ _=>bl,dv,dT,fun u v=>by
  obtain⟨a,b,c⟩:=nc u v
  exact⟨a,(ad u a).mp b,c⟩⟩
-lemma aC {D:Dag} (a:aq D):dg 14 (fun u v:O=>aO u v) D:=ju aK (fun x=>(a x).trans (ce x))
-lemma fo {D:Dag} (h:ai 14 D) (b:aq D):eB (al 14 D):=fun _ _ a=>fu aK h (aC b) a
-lemma oi (E:Dag) (g:_d×ℕ×ℕ):cj (E ++ [g]) E.length=g.2.1/\ck (E ++ [g]) E.length=g.2.2 /\cR (E ++ [g]) E.length=g.1 /\∀ i,i<E.length->cj (E ++ [g]) i=cj E i/\ck (E ++ [g]) i=ck E i:=by
+lemma aC {D:Dag}(a:aq D):dg 14 (fun u v:O=>aO u v) D:=ju aK (fun x=>(a x).trans (ce x))
+lemma fo {D:Dag}(h:ai 14 D)(b:aq D):eB (al 14 D):=fun _ _ a=>fu aK h (aC b) a
+lemma oi (E:Dag)(g:_d×ℕ×ℕ):cj (E++[g]) E.length=g.2.1/\ck (E++[g]) E.length=g.2.2 /\cR (E++[g]) E.length=g.1 /\∀ i,i<E.length->cj (E++[g]) i=cj E i/\ck (E++[g]) i=ck E i:=by
  refine⟨?_,?_,?_,fun i a=>?_⟩;{unfold cj;rw[f9]};{unfold ck;rw[f9]};{unfold cR;rw[f9]};{unfold cj ck;rw[gM E [g] i a];exact⟨rfl,rfl⟩}
 lemma kU {m:ℕ} {E:Dag} {g:_d×ℕ×ℕ} (c:au m (E ++ [g])) (y:Fin m->_d):(∀ w,w<m+E.length->val (E ++ [g]) y w=val E y w) /\val (E ++ [g]) y (m+E.length)=kF g.1 (val E y g.2.1) (val E y g.2.2):=by
  have a:∀ w,w<m+E.length->val (E ++ [g]) y w=val E y w:=by{intro w f;have h:=oe (E ++ [g]) y E.length w f (by simp);rw[<- h];simp};refine⟨a,?_⟩;have b:E.length<(E ++ [g]).length:=by simp
@@ -737,24 +726,24 @@ lemma kU {m:ℕ} {E:Dag} {g:_d×ℕ×ℕ} (c:au m (E ++ [g])) (y:Fin m->_d):(∀
 lemma po {D:Dag} (h:ai 14 D) (c:aq D) (a:bL 14 D=0) {i:O} (d:i∈aa 14 D):∀ w,Relation.ReflTransGen (bk 14 D) i.val w->aF D w<=1:=by
  intro w f;by_contra j;have g:=eM aK h.1 (aC c) d (gr aK h (aC c) a d f) (by omega);have e:=fJ h.1 a (b:=w) (by omega);rw[g] at e;exact not_nonempty_empty e
 end _B
-def pm14 : Fin 14 → Fin 14 := fun i => ([0, 1, 2, 3, 4, 5, 6, 7, 13, 12, 11, 10, 9, 8] : List (Fin 14)).getD i.val 0
-def mp14 (i : ℕ) : ℕ := if h : i < 14 then (pm14 ⟨i, h⟩).val else i
-def stp14 (w : List Bool) (g : Gate) : List Bool := w ++ [g.op.eval (g.inputs.map fun i => w.getD i false)]
-theorem mp14_ge {i : ℕ} (h : 14 ≤ i) : mp14 i = i := by simp [mp14, Nat.not_lt.mpr h]
-theorem mp14_lt {i : ℕ} (h : i < 14) : mp14 i < 14 := by rw [mp14, dif_pos h]; exact (pm14 ⟨i, h⟩).isLt
-theorem fold14 (gs : List Gate) : ∀ w w' : List Bool, w.length = w'.length → 14 ≤ w.length →
-  (∀ i, w'.getD (mp14 i) false = w.getD i false) →
-  ∀ i, ((gs.map fun g => (⟨g.op, g.inputs.map mp14⟩ : Gate)).foldl stp14 w').getD (mp14 i) false = (gs.foldl stp14 w).getD i false := by
+def pm14:Fin 14→Fin 14:=fun i=>([0,1,2,3,4,5,6,7,13,12,11,10,9,8]:List (Fin 14)).getD i.val 0
+def mp14 (i:ℕ):ℕ:=if h:i<14 then (pm14 ⟨i,h⟩).val else i
+def stp14 (w:List Bool)(g:Gate):List Bool:=w++[g.op.eval (g.inputs.map fun i=>w.getD i false)]
+theorem mp14_ge {i:ℕ}(h:14 ≤ i):mp14 i = i:=by simp [mp14,Nat.not_lt.mpr h]
+theorem mp14_lt {i:ℕ}(h:i<14):mp14 i<14:=by rw [mp14,dif_pos h]; exact (pm14 ⟨i,h⟩).isLt
+theorem fold14 (gs:List Gate): ∀ w w' :List Bool,w.length=w'.length→14≤w.length →
+  (∀ i,w'.getD (mp14 i) false=w.getD i false) →
+  ∀ i,((gs.map fun g=>(⟨g.op,g.inputs.map mp14⟩ :Gate)).foldl stp14 w').getD (mp14 i) false=(gs.foldl stp14 w).getD i false:=by
  induction gs with
- | nil => intro w w' _ _ h i; exact h i
+ | nil=>intro w w' _ _ h i; exact h i
  | cons g gs ih =>
   intro w w' hl h9 h i
-  simp only [List.map_cons, List.foldl_cons]
+  simp only [List.map_cons,List.foldl_cons]
   apply ih
-  ·simp [stp14, hl]
+  ·simp [stp14,hl]
   ·simp [stp14]; omega
   ·intro j
-   have hv : g.op.eval ((g.inputs.map mp14).map fun i => w'.getD i false) = g.op.eval (g.inputs.map fun i => w.getD i false) := by
+   have hv:g.op.eval ((g.inputs.map mp14).map fun i=>w'.getD i false)=g.op.eval (g.inputs.map fun i=>w.getD i false):=by
     rw [List.map_map]
     congr 1
     apply List.map_congr_left
@@ -763,27 +752,27 @@ theorem fold14 (gs : List Gate) : ∀ w w' : List Bool, w.length = w'.length →
    simp only [stp14]
    rw [hv]
    rcases Nat.lt_trichotomy j w.length with hj | hj | hj
-   ·have hj' : mp14 j < w'.length := by
-     by_cases h' : j < 14
-     ·have := mp14_lt h'; omega
+   ·have hj' :mp14 j<w'.length:=by
+     by_cases h' :j<14
+     ·have:=mp14_lt h'; omega
      ·rw [mp14_ge (by omega)]; omega
-    have e := h j
+    have e:=h j
     simp only [List.getD_eq_getElem?_getD] at e ⊢
-    rw [List.getElem?_append_left hj', List.getElem?_append_left hj]
+    rw [List.getElem?_append_left hj',List.getElem?_append_left hj]
     exact e
    ·subst hj
     rw [mp14_ge h9]
-    simp [List.getD_eq_getElem?_getD, hl]
+    simp [List.getD_eq_getElem?_getD,hl]
    ·rw [mp14_ge (by omega)]
-    rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by simp; omega)]
-theorem geo1 : ∀ a b : Fin 7, (a = b ∨ a = b + 1 ∨ a = b + 3) → ((pm14 (Fin.castAdd 7 a)).val, (pm14 (Fin.natAdd 7 b)).val) ∈ ([(0, 7), (0, 8), (0, 10), (1, 7), (1, 9), (1, 13), (2, 8), (2, 12), (2, 13), (3, 7), (3, 11), (3, 12), (4, 10), (4, 11), (4, 13), (5, 9), (5, 10), (5, 12), (6, 8), (6, 9), (6, 11)] : List (ℕ × ℕ)) := by decide +kernel
-theorem geo2 : ∀ u v : Fin 14, (u.val, v.val) ∈ ([(0, 7), (0, 8), (0, 10), (1, 7), (1, 9), (1, 13), (2, 8), (2, 12), (2, 13), (3, 7), (3, 11), (3, 12), (4, 10), (4, 11), (4, 13), (5, 9), (5, 10), (5, 12), (6, 8), (6, 9), (6, 11)] : List (ℕ × ℕ)) → ∃ a b : Fin 7, (a = b ∨ a = b + 1 ∨ a = b + 3) ∧ pm14 (Fin.castAdd 7 a) = u ∧ pm14 (Fin.natAdd 7 b) = v := by decide +kernel
-end GateLowerBound
-namespace GateLowerBound
+    rw [List.getD_eq_default _ _ (by simp; omega),List.getD_eq_default _ _ (by simp; omega)]
+theorem geo1: ∀ a b:Fin 7,(a=b∨a=b+1∨a=b+3)→((pm14 (Fin.castAdd 7 a)).val,(pm14 (Fin.natAdd 7 b)).val)∈_B.e8:=by decide +kernel
+theorem geo2: ∀ u v:Fin 14,(u.val,v.val)∈_B.e8 → ∃ a b:Fin 7,(a=b∨a=b+1∨a=b+3)∧pm14 (Fin.castAdd 7 a)=u∧pm14 (Fin.natAdd 7 b)=v:=by decide +kernel
+end
+section
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity
-def packedGate (g : Bool × ℕ × ℕ) : Gate :=
-  ⟨if g.1 then .and else .or, [g.2.1, g.2.2]⟩
-def packedCircuit (D : Dag) (o : ℕ) : Circuit := ⟨D.map packedGate, o⟩
+def packedGate (g:Bool × ℕ × ℕ):Gate:=
+ ⟨if g.1 then .and else .or,[g.2.1,g.2.2]⟩
+def packedCircuit (D:Dag)(o:ℕ):Circuit:=⟨D.map packedGate,o⟩
 theorem packedCircuit_eval (D : Dag) (o : ℕ) (x : O → Bool) :
   (packedCircuit D o).eval (List.ofFn x) = val D x o := by
  have eq : ∀ (gs : Dag) (w : List Bool), (gs.map packedGate).foldl stp14 w = kD gs w := by
@@ -797,29 +786,29 @@ theorem packedCircuit_eval (D : Dag) (o : ℕ) (x : O → Bool) :
    ·simpa [packedGate, stp14, GateOp.eval, m6, gl] using ih (gl w (false,a,b))
    ·simpa [packedGate, stp14, GateOp.eval, m6, gl] using ih (gl w (true,a,b))
  exact congrArg (fun w : List Bool => w.getD o false) (eq D (List.ofFn x))
-def originalGate (g : Gate) : Bool × ℕ × ℕ :=
-  (dQ g.op, mp14 (g.inputs.getD 0 0), mp14 (g.inputs.getD 1 0))
-def originalDag (C : Circuit) : Dag := C.gates.map originalGate
+def originalGate (g:Gate):Bool × ℕ × ℕ:=
+ (dQ g.op,mp14 (g.inputs.getD 0 0),mp14 (g.inputs.getD 1 0))
+def originalDag (C:Circuit):Dag:=C.gates.map originalGate
 theorem mp14_twice (i : ℕ) : mp14 (mp14 i) = i := by
  by_cases h : i < 14
  ·interval_cases i <;> rfl
  ·have he := mp14_ge (i := i) (by omega)
   simp [he]
-theorem originalDag_ops {C : Circuit} (j : ℕ) (g : Gate) (hj : C.gates[j]? = some g)
-  {a b : ℕ} (hi : g.inputs = [a,b]) :
-  cR (originalDag C) j = dQ g.op ∧ cj (originalDag C) j = mp14 a ∧ ck (originalDag C) j = mp14 b := by
- simp [cR, cj, ck, originalDag, List.getD_eq_getElem?_getD, hj, originalGate, hi]
-theorem originalDag_strict {C : Circuit} (hl : layout C) : au 14 (originalDag C) := by
+theorem originalDag_ops {C:Circuit}(j:ℕ)(g:Gate)(hj:C.gates[j]? = some g)
+  {a b:ℕ}(hi:g.inputs=[a,b]):
+  cR (originalDag C) j=dQ g.op∧cj (originalDag C) j=mp14 a∧ck (originalDag C) j=mp14 b:=by
+ simp [cR,cj,ck,originalDag,List.getD_eq_getElem?_getD,hj,originalGate,hi]
+theorem originalDag_strict {C:Circuit}(hl:layout C):au 14 (originalDag C):=by
  intro j hj
- have hj' : j < C.gates.length := by simpa [originalDag] using hj
- obtain ⟨-,a,b,hi,hne,ha,hb⟩ := hl j _ (List.getElem?_eq_getElem hj')
- obtain ⟨-, ea, eb⟩ := originalDag_ops j _ (List.getElem?_eq_getElem hj') hi
- have bound (i : ℕ) (hi : i < 14+j) : mp14 i < 14+j := by
-  by_cases raw : i < 14
-  ·have := mp14_lt raw; omega
+ have hj' :j<C.gates.length:=by simpa [originalDag] using hj
+ obtain ⟨-,a,b,hi,hne,ha,hb⟩:=hl j _ (List.getElem?_eq_getElem hj')
+ obtain ⟨-,ea,eb⟩:=originalDag_ops j _ (List.getElem?_eq_getElem hj') hi
+ have bound (i:ℕ)(hi:i<14+j):mp14 i<14+j:=by
+  by_cases raw:i<14
+  ·have:=mp14_lt raw; omega
   ·rwa [mp14_ge (by omega)]
- rw [ea, eb]
- exact ⟨bound a ha, bound b hb, fun eq => hne (by simpa [mp14_twice] using congrArg mp14 eq)⟩
+ rw [ea,eb]
+ exact ⟨bound a ha,bound b hb,fun eq=>hne (by simpa [mp14_twice] using congrArg mp14 eq)⟩
 theorem originalDag_correct {C : Circuit} (hl : layout C) (hc : computes C) :
   ∀ x : O → Bool, val (originalDag C) x (mp14 C.output) = true ↔ _B.bw x := by
  intro y
@@ -864,8 +853,8 @@ theorem originalDag_weights {C : Circuit} (hl : layout C) {w : ℕ → ℕ} (hw 
  rcases hop with eq | eq
  ·simp [eq,dQ,rule.1 eq]
  ·simp [eq,dQ,rule.2 eq]
-end GateLowerBound
-namespace GateLowerBound
+end
+section
 theorem unchangedSibling {D : Dag} (hd : au 14 D) (v : O) (x y : O → Bool)
   (hxy : ∀ k, k ≠ v → x k = y k)
   (unique : ∀ t, Relation.ReflTransGen (bk 14 D) v.val t → aF D t ≤ 1)
@@ -883,77 +872,77 @@ theorem unchangedSibling {D : Dag} (hd : au 14 D) (v : O) (x y : O → Bool)
  have cap := unique _ path
  have positive : 1 ≤ aF D (cj D j) := by simpa [aX] using ef (cM (n := 14) hj false)
  exact gR hd v hj true (by simpa [aX] using ch) (by simpa [aX] using (show aF D (cj D j) = 1 by omega)) x y hxy
-theorem weightOnUniqueBranch {D : Dag} (hd : au 14 D) {w : ℕ → ℕ} (hr : dagWeightRules D w)
-  (v : O) (x y : O → Bool) (hxy : ∀ k, k ≠ v → x k = y k)
-  (hx : ∀ i : O, x i = true → w i.val = 0) (hy : ∀ i : O, y i = true → w i.val ≤ 1)
-  (unique : ∀ t, Relation.ReflTransGen (bk 14 D) v.val t → aF D t ≤ 1) :
-  ∀ t, t < 14 + D.length →
-   (val D x t = true → w t = 0) ∧ (val D y t = true → w t ≤ 1) := by
+theorem weightOnUniqueBranch {D:Dag}(hd:au 14 D){w:ℕ→ℕ}(hr:dagWeightRules D w)
+  (v:O)(x y:O→Bool)(hxy: ∀ k,k≠v→x k=y k)
+  (hx: ∀ i:O,x i=true→w i.val=0)(hy: ∀ i:O,y i=true→w i.val≤1)
+  (unique: ∀ t,Relation.ReflTransGen (bk 14 D) v.val t→aF D t≤1):
+  ∀ t,t<14+D.length →
+   (val D x t=true→w t=0)∧(val D y t=true→w t≤1):=by
  intro t
  induction t using Nat.strong_induction_on with
  | _ t ih =>
   intro ht
-  by_cases raw : t < 14
-  ·rw [bY D x t raw, bY D y t raw]
-   exact ⟨hx ⟨t,raw⟩, hy ⟨t,raw⟩⟩
-  obtain ⟨j,rfl⟩ : ∃ j, t = 14+j := ⟨t-14, by omega⟩
-  have hj : j < D.length := by omega
-  obtain ⟨ltL,ltR,-⟩ := hd j hj
-  obtain ⟨lx,ly⟩ := ih _ ltL (by omega)
-  obtain ⟨rx,ry⟩ := ih _ ltR (by omega)
-  rw [cS hd x j hj, cS hd y j hj]
-  obtain ⟨hand,hor⟩ := hr j hj
-  cases op : cR D j
-  ·simp only [gop_false, Bool.or_eq_true]
+  by_cases raw:t<14
+  ·rw [bY D x t raw,bY D y t raw]
+   exact ⟨hx ⟨t,raw⟩,hy ⟨t,raw⟩⟩
+  obtain ⟨j,rfl⟩ : ∃ j,t=14+j:=⟨t-14,by omega⟩
+  have hj:j<D.length:=by omega
+  obtain ⟨ltL,ltR,-⟩:=hd j hj
+  obtain ⟨lx,ly⟩:=ih _ ltL (by omega)
+  obtain ⟨rx,ry⟩:=ih _ ltR (by omega)
+  rw [cS hd x j hj,cS hd y j hj]
+  obtain ⟨hand,hor⟩:=hr j hj
+  cases op:cR D j
+  ·simp only [gop_false,Bool.or_eq_true]
    specialize hor op
    constructor
    ·rintro (h | h)
-    ·have := lx h; omega
-    ·have := rx h; omega
+    ·have:=lx h; omega
+    ·have:=rx h; omega
    ·rintro (h | h)
-    ·have := ly h; omega
-    ·have := ry h; omega
-  ·simp only [gop_true, Bool.and_eq_true]
+    ·have:=ly h; omega
+    ·have:=ry h; omega
+  ·simp only [gop_true,Bool.and_eq_true]
    specialize hand op
    constructor
    ·rintro ⟨ha,hb⟩
-    have := lx ha
-    have := rx hb
+    have:=lx ha
+    have:=rx hb
     omega
    ·rintro ⟨ha,hb⟩
-    obtain he | he := unchangedSibling hd v x y hxy unique j hj
-    ·have h0 := lx (he.trans ha)
-     have h1 := ry hb
+    obtain he | he:=unchangedSibling hd v x y hxy unique j hj
+    ·have h0:=lx (he.trans ha)
+     have h1:=ry hb
      omega
-    ·have h0 := rx (he.trans hb)
-     have h1 := ly ha
+    ·have h0:=rx (he.trans hb)
+     have h1:=ly ha
      omega
-theorem forcedMarkedBranch {D : Dag} (hd : ai 14 D) (hc : _B.aq D) {w : ℕ → ℕ}
-  (hr : dagWeightRules D w) (a v : O) (he : _B.aO a v) (hz : w a.val = 0)
-  (hs : w v.val ≤ 1) (hout : 2 ≤ w (bH 14 D)) :
-  ∃ t, Relation.ReflTransGen (bk 14 D) v.val t ∧ 2 ≤ aF D t := by
+theorem forcedMarkedBranch {D:Dag}(hd:ai 14 D)(hc:_B.aq D){w:ℕ→ℕ}
+  (hr:dagWeightRules D w)(a v:O)(he:_B.aO a v)(hz:w a.val=0)
+  (hs:w v.val≤1)(hout:2≤w (bH 14 D)):
+  ∃ t,Relation.ReflTransGen (bk 14 D) v.val t∧2≤aF D t:=by
  by_contra missing
- have unique : ∀ t, Relation.ReflTransGen (bk 14 D) v.val t → aF D t ≤ 1 := by
+ have unique: ∀ t,Relation.ReflTransGen (bk 14 D) v.val t→aF D t≤1:=by
   intro t ht
   by_contra hg
   exact missing ⟨t,ht,by omega⟩
- let x := fun k : O => decide (k = a)
- let y := fun k : O => decide (k = a) || decide (k = v)
- have hxy : ∀ k, k ≠ v → x k = y k := by intro k hk; simp [x,y,hk]
- have hx : ∀ k : O, x k = true → w k.val = 0 := by
+ let x:=fun k:O=>decide (k=a)
+ let y:=fun k:O=>decide (k=a) || decide (k=v)
+ have hxy: ∀ k,k≠v→x k=y k:=by intro k hk; simp [x,y,hk]
+ have hx: ∀ k:O,x k=true→w k.val=0:=by
   intro k h
-  obtain rfl : k = a := of_decide_eq_true h
+  obtain rfl:k=a:=of_decide_eq_true h
   exact hz
- have hy : ∀ k : O, y k = true → w k.val ≤ 1 := by
+ have hy: ∀ k:O,y k=true→w k.val≤1:=by
   intro k h
-  simp only [y, Bool.or_eq_true, decide_eq_true_eq] at h
+  simp only [y,Bool.or_eq_true,decide_eq_true_eq] at h
   rcases h with rfl | rfl <;> omega
- have honest := (hc y).2 ((_B.iL a v).2 he)
- have bounded := (weightOnUniqueBranch hd.1 hr v x y hxy hx hy unique (bH 14 D)
+ have honest:=(hc y).2 ((_B.iL a v).2 he)
+ have bounded:=(weightOnUniqueBranch hd.1 hr v x y hxy hx hy unique (bH 14 D)
   (by unfold bH; omega)).2 honest
  omega
-end GateLowerBound
-namespace GateLowerBound
+end
+section
 open Finset
 theorem sevenIneligibleEdge {D : Dag} (hd : ai 14 D) (hc : _B.aq D)
   (hs : (aa 14 D).card = 7) (a v : O) (edge : _B.aO a v) :
@@ -974,21 +963,22 @@ theorem sevenIneligibleEdge {D : Dag} (hd : ai 14 D) (hc : _B.aq D)
   obtain ⟨j,hj,h⟩ := Finset.mem_image.1 hi
   exact σ.injective h ▸ hj
  exact x.imp back back
+end
 end GateLowerBound
 end
 namespace GateLowerBound
 open Finset
-def marksAt (D : Dag) (o : ℕ) : Prop :=
-  ∀ s : Bool, ∃ w : ℕ → ℕ, w (zeroInput s) = 0 ∧ w (oneInput s) ≤ 1 ∧
-    2 ≤ w o ∧ dagWeightRules D w
-theorem prefixMarks {D : Dag} {o : ℕ} (h : marksAt D o) (k : ℕ) : marksAt (D.take k) o := by
+def marksAt (D:Dag)(o:ℕ):Prop:=
+ ∀ s:Bool,∃ w:ℕ→ℕ,w (zeroInput s)=0∧w (oneInput s)≤1 ∧
+  2≤w o∧dagWeightRules D w
+theorem prefixMarks {D:Dag}{o:ℕ}(h:marksAt D o)(k:ℕ):marksAt (D.take k) o:=by
  intro s
- obtain ⟨w,z,one,out,hr⟩ := h s
+ obtain ⟨w,z,one,out,hr⟩:=h s
  refine ⟨w,z,one,out,?_⟩
  intro j hj
  simp only [List.length_take] at hj
- have jk : j < k := by omega
- have eq : (D.take k).getD j (false,0,0) = D.getD j (false,0,0) := by
+ have jk:j<k:=by omega
+ have eq:(D.take k).getD j (false,0,0)=D.getD j (false,0,0):=by
   simp [List.getD_eq_getElem?_getD,jk]
  simpa only [cR,cj,ck,eq] using hr j (by omega)
 theorem eraseMarks {D : Dag} {j o : ℕ} (hj : j < D.length) (hz : aF D (14+j) = 0)
@@ -1112,63 +1102,64 @@ theorem padWeightedOnce {D : Dag} (hl : ai 14 D) (hc : _B.aq D) (hm : marksAt D 
     simp only [w',ite_eq_left rfl]
     refine ⟨fun _ => Nat.le_add_right _ _,fun op => le_min le_rfl ?_⟩
     exact (eo ▸ (rules j hj).2 op).trans (min_le_left _ _)
-theorem padWeighted {D : Dag} (hl : ai 14 D) (hc : _B.aq D) (hm : marksAt D (bH 14 D))
-  (n : ℕ) : ∃ E : Dag, ai 14 E ∧ E.length=D.length+n ∧ _B.aq E ∧ marksAt E (bH 14 E) := by
+theorem padWeighted {D:Dag}(hl:ai 14 D)(hc:_B.aq D)(hm:marksAt D (bH 14 D))
+  (n:ℕ): ∃ E:Dag,ai 14 E∧E.length=D.length+n∧_B.aq E∧marksAt E (bH 14 E):=by
  induction n with
- | zero => exact ⟨D,hl,by omega,hc,hm⟩
+ | zero=>exact ⟨D,hl,by omega,hc,hm⟩
  | succ n ih =>
-  obtain ⟨T,hT,len,ct,mt⟩ := ih
-  obtain ⟨E,hE,more,ce,me⟩ := padWeightedOnce hT ct mt
+  obtain ⟨T,hT,len,ct,mt⟩:=ih
+  obtain ⟨E,hE,more,ce,me⟩:=padWeightedOnce hT ct mt
   exact ⟨E,hE,by omega,ce,me⟩
-theorem normalizedWeightedDag {C : PEqualNP.CircuitLowerBounds.Circuit}
-  (hl : layout C) (hc : computes C) (size : C.size ≤ 27)
-  (hw : ∀ s : Bool, ∃ w : ℕ → ℕ, w (zeroInput s) = 0 ∧ w (oneInput s) ≤ 1 ∧
-   2 ≤ w C.output ∧ weightRules C w) :
-  ∃ E : Dag, ai 14 E ∧ E.length=27 ∧ _B.aq E ∧ marksAt E (bH 14 E) := by
- let D := originalDag C
- let o := mp14 C.output
- have strict : au 14 D := originalDag_strict hl
- have correct : ∀ x : O→Bool, val D x o = true ↔ _B.bw x := originalDag_correct hl hc
- have marks : marksAt D o := by
+theorem normalizedWeightedDag {C:PEqualNP.CircuitLowerBounds.Circuit}
+  (hl:layout C)(hc:computes C)(size:C.size≤27)
+  (hw: ∀ s:Bool,∃ w:ℕ→ℕ,w (zeroInput s)=0∧w (oneInput s)≤1 ∧
+   2≤w C.output∧weightRules C w):
+  ∃ E:Dag,ai 14 E∧E.length=27∧_B.aq E∧marksAt E (bH 14 E):=by
+ let D:=originalDag C
+ let o:=mp14 C.output
+ have strict:au 14 D:=originalDag_strict hl
+ have correct: ∀ x:O→Bool,val D x o=true↔_B.bw x:=originalDag_correct hl hc
+ have marks:marksAt D o:=by
   intro s
-  obtain ⟨w,z,one,out,hr⟩ := hw s
-  refine ⟨w ∘ mp14,?_,?_,?_,originalDag_weights hl hr⟩
+  obtain ⟨w,z,one,out,hr⟩:=hw s
+  refine ⟨w∘mp14,?_,?_,?_,originalDag_weights hl hr⟩
   ·cases s <;> exact z
   ·cases s <;> exact one
-  ·change 2 ≤ w (mp14 (mp14 C.output))
+  ·change 2≤w (mp14 (mp14 C.output))
    rwa [mp14_twice]
- have len : D.length=C.size := by simp [D,originalDag,PEqualNP.CircuitLowerBounds.Circuit.size]
- have ob : o<14+D.length := by
-  have := boundedOutput hc
-  by_cases raw : C.output<14
-  ·have high := mp14_lt raw; dsimp [o]; omega
+ have len:D.length=C.size:=by simp [D,originalDag,PEqualNP.CircuitLowerBounds.Circuit.size]
+ have ob:o<14+D.length:=by
+  have:=boundedOutput hc
+  by_cases raw:C.output<14
+  ·have high:=mp14_lt raw; dsimp [o]; omega
   ·dsimp [o]; rw [mp14_ge (by omega)]; omega
- have gate : 14≤o := by
+ have gate:14≤o:=by
   by_contra! raw
-  obtain ⟨v,ne⟩ := (show ∀ i:O, ∃ v:O, i≠v by decide) ⟨o,raw⟩
-  obtain ⟨x,y,agree,no,yes⟩ := _B.k9 v
-  have lit := agree ⟨o,raw⟩ ne
+  obtain ⟨v,ne⟩:=(show ∀ i:O,∃ v:O,i≠v by decide) ⟨o,raw⟩
+  obtain ⟨x,y,agree,no,yes⟩:=_B.k9 v
+  have lit:=agree ⟨o,raw⟩ ne
   exact no ((correct x).mp (by rw [bY D x o raw,lit,←bY D y o raw]; exact (correct y).mpr yes))
- let n := o-14+1
- let T := D.take n
- have take : n≤D.length := by dsimp [n]; omega
- have tl : T.length=n := by simp [T,Nat.min_eq_left take]
- have tout : bH 14 T=o := by unfold bH; dsimp [n] at tl; omega
- have cp : _B.aq T := by
+ let n:=o-14+1
+ let T:=D.take n
+ have take:n≤D.length:=by dsimp [n]; omega
+ have tl:T.length=n:=by simp [T,Nat.min_eq_left take]
+ have tout:bH 14 T=o:=by unfold bH; dsimp [n] at tl; omega
+ have cp:_B.aq T:=by
   intro x
   rw [tout,oe D x n o (by dsimp [n]; omega) take]
   exact correct x
- have tp : T ≠ [] := by intro eq; rw [eq,List.length_nil] at tl; dsimp [n] at tl; omega
- obtain ⟨P,hp,pl,pc,pm⟩ := pruneWeighted (mE strict n) tp cp (tout.symm ▸ prefixMarks marks n)
- change P.length ≤ T.length at pl
- obtain ⟨E,he,el,ce,me⟩ := padWeighted hp pc pm (27-P.length)
+ have tp:T≠[]:=by intro eq; rw [eq,List.length_nil] at tl; dsimp [n] at tl; omega
+ obtain ⟨P,hp,pl,pc,pm⟩:=pruneWeighted (mE strict n) tp cp (tout.symm ▸ prefixMarks marks n)
+ change P.length≤T.length at pl
+ obtain ⟨E,he,el,ce,me⟩:=padWeighted hp pc pm (27-P.length)
  exact ⟨E,he,by omega,ce,me⟩
 end GateLowerBound
-open PEqualNP.Outside.L_meta_11158.GateLowerBound renaming O → F0, o → S0, _ep → eP, _of → lO, kF → dm, Dag → aJ, cR → bf, cj → aZ, ck → aY, gl → ep, kD → wl, au → aV, bV → bL, aF → aS, o7 → fA, ai → a9, bH → aO, cl → single, ag → O, bn → cd, cD → bY, ap → bH, bL → bu, m5 → iQ, al → aW, aa → aN, dq → cq, da → dr, eK → bc, aw → W, aM → cn, cz → dD, ou → hV, ov → fa, ow → fg, m6 → iE, k4 → jy, iR → jf, jr → ig, jZ → nU, j3 → gR, rm → o5, jd → m7, nK → pX, iS → jw, bY → ck, fs → dS, cS → cu, iA → gS, iU → im, jt → dW, eL → dI, fE → ii, bP → cz, aX → bP, bh → bU, d0 → gY, dc → ew, d8 → jd, nN → mn, pV → oj, mF → gb, fF → k8, eQ → kb, iC → jm, ee → bD, gJ → el, dr → du, pc → kE, dW → dh, eI → iZ, eX → gq, je → ka, eY → gL, j7 → kH, cG → b3, gA → ir, aV → db, bJ → bI, b4 → aL, bB → bs, bM → bt, eG → dt, dd → eM, dm → d7, m7 → mv, cO → cf, dh → bv, pd → mz, cM → b4, jv → fG, dR → fV, dS → cY, d_ → gt, j_ → fK, mw → k5, bz → aU, ds → c9, dF → go, cU → dz, dt → bV, mH → gj, gR → kc
+open PEqualNP.Outside.L_meta_11158.GateLowerBound renaming O → F0,o → S0,_ep → eP,_of → lO,kF → dm,Dag → aJ,cR → bf,cj → aZ,ck → aY,gl → ep,kD → wl,au → aV,bV → bL,aF → aS,o7 → fA,ai → a9,bH → aO,cl → single,ag → O,bn → cd,cD → bY,ap → bH,bL → bu,m5 → iQ,al → aW,aa → aN,dq → cq,da → dr,eK → bc,aw → W,aM → cn,cz → dD,ou → hV,ov → fa,ow → fg,m6 → iE,k4 → jy,iR → jf,jr → ig,jZ → nU,j3 → gR,rm → o5,jd → m7,nK → pX,iS → jw,bY → ck,fs → dS,cS → cu,iA → gS,iU → im,jt → dW,eL → dI,fE → ii,bP → cz,aX → bP,bh → bU,d0 → gY,dc → ew,d8 → jd,nN → mn,pV → oj,mF → gb,fF → k8,eQ → kb,iC → jm,ee → bD,gJ → el,dr → du,pc → kE,dW → dh,eI → iZ,eX → gq,je → ka,eY → gL,j7 → kH,cG → b3,gA → ir,aV → db,bJ → bI,b4 → aL,bB → bs,bM → bt,eG → dt,dd → eM,dm → d7,m7 → mv,cO → cf,dh → bv,pd → mz,cM → b4,jv → fG,dR → fV,dS → cY,d_ → gt,j_ → fK,mw → k5,bz → aU,ds → c9,dF → go,cU → dz,dt → bV,mH → gj,gR → kc
 open PEqualNP.Outside.L_meta_11158.GateLowerBound (gop_true gop_false val cN bk)
-open PEqualNP.Outside.L_meta_11158.GateLowerBound._B renaming e8 → je, bw → eA, aO → aH, ab → aQ, ad → aK, bl → bh, dv → bW, ce → f5, eB → jl, dH → d5, cI → dv, lt → jr, p6 → oS, p7 → oi, l5 → pC, d3 → dw, bT → df, fM → jh, qz → ki, pl → o8, kg → eV, p8 → mJ, p9 → nL, p_ → pp, qA → kY, qP → pL, rp → pl, qQ → np, jW → pi, iL → ds, fn → jH, aq → be, aO → HG
+open PEqualNP.Outside.L_meta_11158.GateLowerBound._B renaming e8 → je,bw → eA,aO → aH,ab → aQ,ad → aK,bl → bh,dv → bW,ce → f5,eB → jl,dH → d5,cI → dv,lt → jr,p6 → oS,p7 → oi,l5 → pC,d3 → dw,bT → df,fM → jh,qz → ki,pl → o8,kg → eV,p8 → mJ,p9 → nL,p_ → pp,qA → kY,qP → pL,rp → pl,qQ → np,jW → pi,iL → ds,fn → jH,aq → be,aO → HG
 section
 namespace Fano
+section
 open PEqualNP
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity Finset Relation
 abbrev A0:=Nat×Bool
@@ -1176,46 +1167,29 @@ abbrev P0:=Σ _:Nat,Nat
 abbrev mS:=@Finset.mem_singleton
 abbrev mF:=@Finset.mem_filter
 abbrev mN:=@Finset.mem_inter
-abbrev mD:=@Finset.mem_sdiff
 abbrev mR:=@Finset.mem_range
-abbrev mG:=@Finset.mem_sigma
 abbrev cO:=@Finset.card_pos
 abbrev cZ:=@Finset.card_eq_zero
 abbrev ac:=@Finset.card_eq_one
 abbrev nE:=@Finset.notMem_empty
 abbrev sJ:=@Finset.singleton_injective
-abbrev fS:=@Finset.filter_subset
-abbrev fE:=@Finset.filter_eq_empty_iff
 abbrev bF:=@Bool.false_ne_true
 abbrev bA:=@Bool.and_eq_true
 abbrev bO:=@Bool.or_eq_true
-abbrev bT:=@Bool.not_eq_true
-abbrev bN:=@Bool.not_eq_false
-abbrev bC:=@Bool.and_comm
-abbrev bR:=@Bool.or_comm
-abbrev bK:=@Bool.not_not
 abbrev dT:=@decide_eq_true_eq
 abbrev oL:=@Or.inl
 abbrev oR:=@Or.inr
 abbrev sI:=@Nat.strong_induction_on
-abbrev lR:=@le_refl
-abbrev fI:=@Function.Injective
-abbrev rI:=@Relation.ReflTransGen.head_induction_on
 abbrev cH:=@Relation.ReflTransGen.cases_head
-abbrev cT:=@Relation.ReflTransGen.cases_tail
 abbrev rH:=@Relation.ReflTransGen.head
-abbrev rT:=@Relation.ReflTransGen.tail
 abbrev rG:=@Relation.ReflTransGen
-abbrev am:=@Nat.add_sub_cancel_left
-abbrev ar:=@Finset.mem_union_right
 abbrev au:=@Finset.card_sigma
-abbrev ax:=@List.getElem?_append_left
 lemma o {P:Prop}(h:P:=by decide):P:=h
 lemma Y {P:Prop}(h:P:=by omega):P:=h
 lemma aa {P:Prop}(h:P:=by decide +kernel):P:=h
 lemma ab {P:Prop}(h:P:=by simp):P:=h
 section SurplusFlow
-variable {n : Nat} {D : aJ}
+variable {n:Nat}{D:aJ}
 lemma md (h:a9 n D)(w:Nat)(hw:w<n+D.length):rG (λa b=>b<n+D.length/\n≤b/\(aZ D (b-n)=a\/aY D (b-n)=a)) w (aO n D):=by
  obtain ⟨r,hL,-⟩:=h;generalize hk:n+D.length-w=k;induction k using sI generalizing w with
  | _ k ih=>
@@ -1235,165 +1209,71 @@ end SurplusFlow
 def bG (n:Nat)(G:Fin n->Fin n->Prop)(D:aJ):Prop:=
  ∀x:Fin n->Bool,val D x (aO n D)=true<->cN G x
 section SemCore
-variable {n : Nat} {G : Fin n → Fin n → Prop} {D : aJ}
+variable {n:Nat}{G:Fin n→Fin n→Prop}{D:aJ}
 lemma ia (v:Fin n)(x:Fin n->Bool):∀i,x i=true->bs v x i=true:=by intro i h;simp[bs,h]
-lemma dN {a b:Nat}:bk n D a b<->∃j s,j<D.length/\b=n+j/\W D (j,s)=a:=by
- constructor
- ·rintro ⟨k,l,h|h⟩
-  ·exact ⟨b-n,false,Y,Y,by rw[bP];exact h⟩
-  ·exact ⟨b-n,true,Y,Y,by rw[bU];exact h⟩
- ·rintro ⟨j,s,m,rfl,rfl⟩;refine ⟨Y,Y,?_⟩;rw[am];cases s
-  ·exact oL (bP j).symm
-  ·exact oR (bU j).symm
 end SemCore
 lemma bl {D:aJ}(hD:be D):bG 14 (λu v:F0=>aH u v) D:=
  λx=>(hD x).trans (f5 x)
 section SemArms
-variable {n : Nat} {G : Fin n → Fin n → Prop} {D : aJ}
+variable {n:Nat}{G:Fin n→Fin n→Prop}{D:aJ}
 lemma cX {b:Fin n->Nat}(hb:dz n D b):cn n D b:=
  λv hv=>⟨(hb v hv).1,(hb v hv).2.1⟩
 end SemArms
 section SemPaths
-variable {n : Nat} {G : Fin n → Fin n → Prop} {D : aJ}
-lemma iX (a:Fin n):bt ({a}:Finset (Fin n))=single a:=by funext k;simp[bt,single]
-lemma cc (h:aV n D)(x:Fin n->Bool){j:Nat}(k:j<D.length)(s:Bool):val D x (n+j)=dm (bf D j) (val D x (W D (j,s))) (val D x (W D (j,!s))):=by
- rw[cu h x j k];cases s
- ·simp[W]
- ·cases bf D j<;>simp[W,bC,bR]
-lemma k9 (p:bI G){i:Fin n}{S:Finset (Fin n)}(h:cN G (bs i (bt S))):(∃a∈S,G i a)\/∃a∈S,∃b∈S,G a b:=by
- obtain ⟨u,v,k,l,m⟩:=h;simp only[bs,bt,bO,dT] at l m;rcases l with l|l<;>rcases m with m|m
- ·rw[l,m] at k;exact absurd k (p.2.1 i)
- ·rw[l] at k;exact oL ⟨v,m,k⟩
- ·rw[m] at k;exact oL ⟨u,l,p.1 _ _ k⟩
- ·exact oR ⟨u,l,v,m,k⟩
-lemma ip (hS:aV n D){v b t:Nat}(h:aU n D v b)(a0:b≤t):b=v\/¬rG (λa c=>bk n D a c/\c≠b) v t:=by
- induction h using rI with
- | refl=>exact oL rfl
- | @head a c hstep hrest p=>
- by_cases m:b=a
- ·exact oL m
- ·right;intro hp;rcases cH hp with a1|⟨c',r,k⟩
-  ·have h1:=fG hS hstep.1;have h2:=bV hS (λ_ _ hab=>hab.1) hrest;omega
-  ·have l:c=c':=cY hstep.1 r.1 hstep.2;subst l;rcases p with rfl|p
-   ·exact r.2 rfl
-   ·exact p k
-lemma gW (hS:aV n D)(x y:Fin n->Bool)(v:Fin n)(m:∀k,k≠v->x k=y k)(b t:Nat)(l:b=v.val\/¬rG (λa c=>bk n D a c/\c≠b) v.val t)(hb:val D x b=val D y b):val D x t=val D y t:=by
- by_contra r;rcases l with rfl|l
- ·rw[ck D x _ v.isLt,ck D y _ v.isLt] at hb;have p:x=y:=by
-   funext k;by_cases hk:k=v
-   ·rw[hk];exact hb
-   ·exact m k hk
-  exact r (by rw[p])
- ·exact l (dt (λa c h=>⟨h.1,λhc=>h.2 (by rw[hc];exact hb)⟩) (gt hS x y v m _ r))
+variable {n:Nat}{G:Fin n→Fin n→Prop}{D:aJ}
 lemma gc (r:aV n D)(p:bG n G D)(x:Fin n->Bool)(v:Fin n)(b:Nat)(k:fK n D b v.val)(h0:¬cN G x)(h1:cN G (bs v x)):val D x b=false/\val D (bs v x) b=true:=by
  have l:val D x b≠val D (bs v x) b:=(by intro m;have h2:=k5 r x _ v (eM v x) b k m;exact h0 ((p x).mp (by rw[h2];exact (p _).mpr h1)));have h:=el r x (bs v x) (ia v x) b;cases hx:val D x b
  ·refine ⟨rfl,?_⟩;cases hy:val D (bs v x) b
   ·exact absurd (hx.trans hy.symm) l
   ·rfl
  ·exact absurd (hx.trans (h hx).symm) l
-lemma ns (l:aV n D)(i:Fin n)(w:Nat)(b2:aU n D i.val w)(Bs N:Finset (Fin n))(hN:N⊆Bs)(h0:val D (bs i (bt (Bs \ N))) w=false)(h1:∀a∈N,val D (bs i (bt {a})) w=true)(hz:∀a∈N,val D (bt {a}) w=false):∃j s,j<D.length/\bf D j=true/\n+j≤w/\aU n D i.val (W D (j,!s))/\O n D (W D (j,s))∩Bs=N:=by
- have hJ:∀c,aU n D i.val c->(val D (bs i (bt (Bs \ N))) c=true\/∃j s,j<D.length/\bf D j=true/\n+j≤c/\aU n D i.val (W D (j,!s))/\aS D (W D (j,!s))=1/\val D (bt (Bs \ N)) (W D (j,s))=false):=by
-  intro c hc;induction hc with
-  | refl=>left;rw[ck D _ _ i.isLt];exact d7 i _
-  | tail hab hbc ih=>
-   obtain ⟨j,s,m,rfl,rfl⟩:=dN.mp hbc.1;have b5:=bv l m s;rcases ih with hy|⟨j',s',bm,a4,r,a7,b1,a5⟩
-   ·cases ht:bf D j
-    ·left;rw[cc l _ m s,ht,gop_false,hy];rfl
-    ·by_cases hq:val D (bs i (bt (Bs \ N))) (W D (j,!s))=true
-     ·left;rw[cc l _ m s,ht,gop_true,hy,hq];rfl
-     ·right;refine ⟨j,!s,m,ht,lR _,by rw[bK];exact hab,by rw[bK];exact hbc.2,?_⟩;by_contra h;rw[bN] at h;exact hq (el l _ _ (ia i _) _ h)
-   ·right;exact ⟨j',s',bm,a4,Y,a7,b1,a5⟩
- rcases hJ w b2 with hy|⟨j,s,m,ht,r,hc,hf,hv⟩
- ·rw[h0] at hy;exact absurd hy bF
- ·refine ⟨j,s,m,ht,r,hc,?_⟩;have a1:aU n D i.val (n+j):=rT hc ⟨b4 m (!s),hf⟩;ext a;rw[mN];constructor
-  ·rintro ⟨b0,a8⟩;by_contra k;have:=cf l b0 (x:=bt (Bs \ N))
-    (by simp[bt,a8,k])
-   rw[hv] at this;exact bF this
-  ·intro k;refine ⟨?_,hN k⟩;have a3:val D (bt {a}) (n+j)≠val D (bs i (bt {a})) (n+j):=by
-    intro a6;have h2:=gW l _ _ i (eM i (bt {a})) (n+j) w
-     (ip l a1 r) a6
-    rw[hz a k,h1 a k] at h2;exact bF h2
-   have a2:val D (bs i (bt {a})) (n+j)=true:=(by by_contra h;rw[bT] at h;apply a3;rw[h];by_contra a0;rw[bN] at a0;rw[el l _ _ (ia i _) _ a0] at h;exact Bool.noConfusion h);rw[cc l _ m s,ht,gop_true,bA] at a2;have p:=kc l i m s hc hf _ _ (eM i (bt {a}));rw[a2.1,iX] at p;exact bD.mpr p
-lemma j5 (hS:aV n D)(i:Fin n)(w:Nat)(m:aU n D i.val w)(Bs:Finset (Fin n))(h0:∀S:Finset (Fin n),S⊆Bs->(∀a∈S,¬G i a)->val D (bs i (bt S)) w=false)(p:∀a∈Bs,G i a->val D (bs i (bt {a})) w=true/\val D (bt {a}) w=false):∃j s,j<D.length/\bf D j=true/\n+j≤w/\aU n D i.val (W D (j,!s))/\∀a∈Bs,(a∈O n D (W D (j,s))<->G i a):=by
- classical
- obtain ⟨j,s,hj,r,l,hc,h⟩:=ns hS i w m Bs (Bs.filter (λa=>G i a))
-  (fS _ _)
-  (h0 _ sdiff_subset (λa ha k=>by
-   rw[mD,mF] at ha
-   exact ha.2 ⟨ha.1,k⟩))
-  (λa ha=>(p a (mF.mp ha).1 (mF.mp ha).2).1)
-  (λa ha=>(p a (mF.mp ha).1 (mF.mp ha).2).2)
- refine ⟨j,s,hj,r,l,hc,λa ha=>?_⟩;constructor
- ·intro has
-  have:a∈O n D (W D (j,s))∩Bs:=mN.mpr ⟨has,ha⟩
-  rw[h,mF] at this;exact this.2
- ·intro k
-  have:a∈Bs.filter (λa=>G i a):=mF.mpr ⟨ha,k⟩
-  rw[← h] at this;exact (mN.mp this).1
-lemma iv (hG:bI G)(hS:aV n D)(hC:bG n G D)(Bs:Finset (Fin n))(a8:∀a∈Bs,∀b∈Bs,¬G a b){i j:Fin n}{w:Nat}(r:aU n D i.val w)(a4:fK n D w j.val)(l:∃a∈Bs,G j a/\¬G i a):∃k s,k<D.length/\bf D k=true/\n+k≤w/\aU n D i.val (W D (k,!s))/\∀a∈Bs,(a∈O n D (W D (k,s))<->G i a):=by
- classical
- have a7:¬cN G (bs i (bt (Bs.filter (λa=>¬G i a)))):=by
-  intro hc;rcases k9 hG hc with ⟨a,ha,p⟩|⟨a,ha,b,hb,bm⟩
-  ·exact (mF.mp ha).2 p
-  ·exact a8 a (mF.mp ha).1 b (mF.mp hb).1 bm
- obtain ⟨a0,a3,a2,a1⟩:=l;have a5:cN G (bs j (bs i (bt (Bs.filter (λa=>¬G i a))))):=⟨j,a0,a2,d7 j _,by simp[bs,bt,a3,a1]⟩;have a6:=(gc hS hC _ j w a4 a7 a5).1;refine j5 hS i w r Bs (λS hS1 hS2=>?_) (λa _ p=>?_)
- ·by_contra hc;rw[bN] at hc;have h:=el hS (bs i (bt S))
-   (bs i (bt (Bs.filter (λa=>¬G i a)))) (λk m=>by
-    simp only[bs,bt,bO,dT] at m ⊢;rcases m with m|m
-    ·exact oL m
-    ·exact oR (mF.mpr ⟨hS1 m,hS2 k m⟩)) w hc
-  rw[a6] at h;exact bF h
- ·have h2:=gc hS hC (bt {a}) i w (c9 hS r)
-   (by rw[iX];exact go hG a)
-   ⟨i,a,p,d7 i _,by simp[bs,bt]⟩
-  exact ⟨h2.2,h2.1⟩
 end SemPaths
 local instance instDecAdj4874 (a b:F0):Decidable (aH a b):=
  decidable_of_iff (aQ a b=true) (aK a b)
-end Fano
-namespace Fano
+end
+section
 open Finset
-def clearInput (z:F0) (x:F0→Bool) : F0→Bool := fun i => if i=z then false else x i
-def critical (p l : F0) (v : F0) : Bool :=
-  (aQ v l && decide (v ≠ p)) || (aQ v p && decide (v ≠ l))
-lemma criticalFacts (p l : F0) (hp : aH p l) :
+def clearInput (z:F0)(x:F0→Bool):F0→Bool:=fun i=>if i=z then false else x i
+def critical (p l:F0)(v:F0):Bool:=
+ (aQ v l && decide (v≠p)) || (aQ v p && decide (v≠l))
+lemma criticalFacts (p l:F0)(hp:aH p l):
   (¬ cN HG (critical p l)) ∧
-  ∀ z : F0, ∃ t : F0, aH z t ∧ ∀ u : F0,
-   clearInput z (critical p l) u = true → ¬ aH u t := by
- have finite : ∀ p l : F0, aQ p l=true →
-   (∀ u v : F0, critical p l u=true → critical p l v=true → aQ u v=false) ∧
-   (∀ z : F0, ∃ t : F0, aQ z t=true ∧ ∀ u : F0,
-    clearInput z (critical p l) u=true → aQ u t=false) := by
+  ∀ z:F0,∃ t:F0,aH z t ∧ ∀ u:F0,
+   clearInput z (critical p l) u=true → ¬ aH u t:=by
+ have finite: ∀ p l:F0,aQ p l=true →
+   (∀ u v:F0,critical p l u=true→critical p l v=true→aQ u v=false) ∧
+   (∀ z:F0,∃ t:F0,aQ z t=true ∧ ∀ u:F0,
+    clearInput z (critical p l) u=true→aQ u t=false):=by
   decide +kernel
  obtain ⟨hn,hw⟩:=finite p l ((aK p l).mpr hp)
  constructor
  ·rintro ⟨u,v,huv,h1,h2⟩
-  have a := hn u v h1 h2
-  have b := (aK u v).mpr huv
+  have a:=hn u v h1 h2
+  have b:=(aK u v).mpr huv
   simp_all
  ·intro z
   obtain ⟨t,h1,h2⟩:=hw z
-  exact ⟨t,(aK z t).mp h1,fun u hu h => by
-   have k := h2 u hu
-   have k' := (aK u t).mpr h
+  exact ⟨t,(aK z t).mp h1,fun u hu h=>by
+   have k:=h2 u hu
+   have k':=(aK u t).mpr h
    simp_all⟩
-end Fano
-namespace Fano.Surplus
+end
+namespace Surplus
 open Finset
 inductive Mode where
-  | pass | label (z : F0) | extra
-  deriving DecidableEq
-def uses (D:aJ) (w:Nat) := aS D w + if w=aO 14 D then 1 else 0
-theorem wires {D:aJ} (h:a9 14 D) (f:Nat→Nat) :
+ | pass | label (z:F0) | extra
+ deriving DecidableEq
+def uses (D:aJ)(w:Nat):=aS D w+if w=aO 14 D then 1 else 0
+theorem wires {D:aJ}(h:a9 14 D)(f:Nat→Nat):
   (∑j∈range D.length,(f (aZ D j)+f (aY D j)))+f (aO 14 D) =
-   (∑w∈range 14,aS D w*f w) + ∑j∈range D.length, uses D (14+j)*f (14+j) := by
- have bounds (e:A0) (he:e∈bc D) : W D e∈range (14+D.length) := by
+   (∑w∈range 14,aS D w*f w) + ∑j∈range D.length,uses D (14+j)*f (14+j):=by
+ have bounds (e:A0)(he:e∈bc D):W D e∈range (14+D.length):=by
   have ej:=mem_range.mp (mem_product.mp he).1
   have lt:=bv h.1 ej e.2
   exact mem_range.mpr (by rcases e with ⟨j,s⟩;dsimp at *;omega)
- have grouped := sum_fiberwise_of_maps_to' bounds f
+ have grouped:=sum_fiberwise_of_maps_to' bounds f
  simp only [sum_const,nsmul_eq_mul,←gb h.1] at grouped
- have ins : (∑e∈bc D,f (W D e))=∑j∈range D.length,(f (aZ D j)+f (aY D j)) := by
+ have ins:(∑e∈bc D,f (W D e))=∑j∈range D.length,(f (aZ D j)+f (aY D j)):=by
   rw [bc,sum_product]
   apply sum_congr rfl
   intro j _
@@ -1401,69 +1281,69 @@ theorem wires {D:aJ} (h:a9 14 D) (f:Nat→Nat) :
   simp [W,add_comm]
  simp only [Nat.cast_id] at grouped
  rw [ins] at grouped
- have outIn : aO 14 D<14+D.length:=by unfold aO;omega
+ have outIn:aO 14 D<14+D.length:=by unfold aO;omega
  have all:(∑w∈range (14+D.length),uses D w*f w)=
-   (∑w∈range (14+D.length),aS D w*f w)+f (aO 14 D) := by
+   (∑w∈range (14+D.length),aS D w*f w)+f (aO 14 D):=by
   simp [uses,add_mul,ite_mul,sum_add_distrib,outIn]
- rw [←grouped,←all,Finset.sum_range_add]
- congr 1
+ rw[←grouped,←all,Finset.sum_range_add,Nat.add_right_cancel_iff]
  apply sum_congr rfl
  intro w hw
  have wl:=mem_range.mp hw
  have n:D.length≠0:=by simpa using h.2.2
  have neq:w≠aO 14 D:=by unfold aO;omega
  simp [uses,neq]
-def Named (D:aJ) (b:F0→Nat) (w:Nat) := ∃ x∈aW 14 D, b x=w
-def Residual (D:aJ) (b:F0→Nat) (w:Nat) :=
-  14≤w ∧ w<aO 14 D ∧ 2≤aS D w ∧ ¬Named D b w
-noncomputable def classify (D:aJ) (b:F0→Nat) (w:Nat) : Mode :=
+def Named (D:aJ)(b:F0→Nat)(w:Nat):=∃ x∈aW 14 D,b x=w
+def Residual (D:aJ)(b:F0→Nat)(w:Nat):=
+ 14≤w∧w<aO 14 D∧2≤aS D w ∧ ¬Named D b w
+noncomputable def classify (D:aJ)(b:F0→Nat)(w:Nat):Mode:=
  open Classical in
- if 14≤w ∧ w<aO 14 D ∧ 2≤aS D w then
+ if 14≤w∧w<aO 14 D∧2≤aS D w then
   if n:Named D b w then .label (Classical.choose n) else .extra
  else .pass
-theorem is_extra (D:aJ) (b:F0→Nat) (w:Nat) :
-  classify D b w=.extra ↔ Residual D b w := by
+theorem is_extra (D:aJ)(b:F0→Nat)(w:Nat):
+  classify D b w=.extra↔Residual D b w:=by
  classical
  unfold classify Residual
  split <;> rename_i h
  ·split <;> simp_all
  ·simp_all
-end Fano.Surplus
-namespace Fano.Holes
+end Surplus
+namespace Holes
+section
 open Finset Surplus
 inductive Term where
-  | zero | raw (x:F0) | hole (w:Nat) | gate (k:Bool) (l r:Term)
+ | zero | raw (x:F0) | hole (w:Nat) | gate (k:Bool)(l r:Term)
 def Term.eval (x:F0→Bool) (y:Nat→Bool) : Term→Bool
-  | .zero => false | .raw z => x z | .hole w => y w
-  | .gate k l r => dm k (l.eval x y) (r.eval x y)
-def Term.count (v:F0⊕Nat) : Term→Nat
-  | .zero => 0 | .raw z => if v=.inl z then 1 else 0
-  | .hole w => if v=.inr w then 1 else 0
-  | .gate _ l r => l.count v+r.count v
+ | .zero => false | .raw z => x z | .hole w => y w
+ | .gate k l r => dm k (l.eval x y) (r.eval x y)
+def Term.count (v:F0⊕Nat):Term→Nat
+ | .zero=>0 | .raw z=>if v=.inl z then 1 else 0
+ | .hole w=>if v=.inr w then 1 else 0
+ | .gate _ l r=>l.count v+r.count v
 def Term.erase (z:F0) : Term→Term
-  | .raw y => if y=z then .zero else .raw y
-  | .gate k l r => .gate k (l.erase z) (r.erase z)
-  | t => t
-theorem Term.erase_eval (t:Term) (z:F0) (x:F0→Bool) (y:Nat→Bool) :
-  (t.erase z).eval x y=t.eval (clearInput z x) y := by
+ | .raw y => if y=z then .zero else .raw y
+ | .gate k l r => .gate k (l.erase z) (r.erase z)
+ | t => t
+theorem Term.erase_eval (t:Term)(z:F0)(x:F0→Bool)(y:Nat→Bool):
+  (t.erase z).eval x y=t.eval (clearInput z x) y:=by
  induction t with
- | zero => rfl
- | hole => rfl
- | raw i => by_cases e:i=z <;> simp [Term.erase,Term.eval,clearInput,e]
- | gate _ _ _ a b => simp [Term.eval,Term.erase,a,b]
-theorem Term.erase_count (t:Term) (z:F0) (a:F0⊕Nat) :
-  (t.erase z).count a=if a=.inl z then 0 else t.count a := by
+ | zero=>rfl
+ | hole=>rfl
+ | raw i=>by_cases e:i=z <;> simp [Term.erase,Term.eval,clearInput,e]
+ | gate _ _ _ a b=>simp [Term.eval,Term.erase,a,b]
+theorem Term.erase_count (t:Term)(z:F0)(a:F0⊕Nat):
+  (t.erase z).count a=if a=.inl z then 0 else t.count a:=by
  induction t with
- | zero => simp [Term.erase,Term.count]
- | hole w => by_cases e:a=.inl z <;> simp [Term.erase,Term.count,e]
- | raw i => by_cases e:i=z <;> by_cases f:a=.inl z <;> simp_all [Term.erase,Term.count,eq_comm]
- | gate _ _ _ h j => simp only [Term.erase,Term.count,h,j]; by_cases e:a=.inl z <;> simp [e]
-def feed (w:Nat) : Mode→Term→Term
-  | .pass,t => t | .label z,_ => .raw z | .extra,_ => .hole w
-def residual : Mode→Term→Term
-  | .label z,t => t.erase z | _,_ => .zero
-def definition : Mode→Term→Term
-  | .extra,t => t | _,_ => .zero
+ | zero=>simp [Term.erase,Term.count]
+ | hole w=>by_cases e:a=.inl z <;> simp [Term.erase,Term.count,e]
+ | raw i=>by_cases e:i=z <;> by_cases f:a=.inl z <;> simp_all [Term.erase,Term.count,eq_comm]
+ | gate _ _ _ h j=>simp only [Term.erase,Term.count,h,j]; by_cases e:a=.inl z <;> simp [e]
+def feed (w:Nat):Mode→Term→Term
+ | .pass,t=>t | .label z,_ => .raw z | .extra,_ => .hole w
+def residual:Mode→Term→Term
+ | .label z,t=>t.erase z | _,_ => .zero
+def definition:Mode→Term→Term
+ | .extra,t=>t | _,_ => .zero
 def pre (D:aJ) (m:Nat→Mode) (w:Nat) : Term :=
  if isRaw:w<14 then .raw ⟨w,isRaw⟩
  else if earlier:aZ D (w-14)<w ∧ aY D (w-14)<w then
@@ -1472,25 +1352,25 @@ def pre (D:aJ) (m:Nat→Mode) (w:Nat) : Term :=
    (feed (aY D (w-14)) (m (aY D (w-14))) (pre D m (aY D (w-14))))
  else .zero
 termination_by w
-theorem pre_raw (D:aJ) (m:Nat→Mode) (x:F0) : pre D m x.val=.raw x := by
-  rw [pre];simp [x.isLt]
+theorem pre_raw (D:aJ)(m:Nat→Mode)(x:F0):pre D m x.val=.raw x:=by
+ rw [pre];simp [x.isLt]
 theorem pre_gate {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (j:Nat) (hj:j<D.length) :
   pre D m (14+j)=.gate (bf D j) (feed (aZ D j) (m (aZ D j)) (pre D m (aZ D j)))
    (feed (aY D j) (m (aY D j)) (pre D m (aY D j))) := by
  rw [pre];have a:=wf j hj
  simp [show ¬14+j<14 by omega,show 14+j-14=j by omega,a.1,a.2.1]
-def reset (m:Mode) (x:F0→Bool) (t:Bool) : Bool :=
-  match m with | .label z => x z | _ => t
-def sim (D:aJ) (m:Nat→Mode) (x:F0→Bool) (w:Nat) : Bool :=
+def reset (m:Mode)(x:F0→Bool)(t:Bool):Bool:=
+ match m with | .label z=>x z | _=>t
+def sim (D:aJ)(m:Nat→Mode)(x:F0→Bool)(w:Nat):Bool:=
  if isRaw:w<14 then x ⟨w,isRaw⟩
- else if earlier:aZ D (w-14)<w ∧ aY D (w-14)<w then
+ else if earlier:aZ D (w-14)<w∧aY D (w-14)<w then
   dm (bf D (w-14))
    (reset (m (aZ D (w-14))) x (sim D m x (aZ D (w-14))))
    (reset (m (aY D (w-14))) x (sim D m x (aY D (w-14))))
  else false
 termination_by w
-theorem sim_raw (D:aJ) (m:Nat→Mode) (x:F0→Bool) (z:F0) :
-    sim D m x z.val=x z := by rw [sim];simp [z.isLt]
+theorem sim_raw (D:aJ)(m:Nat→Mode)(x:F0→Bool)(z:F0):
+  sim D m x z.val=x z:=by rw [sim];simp [z.isLt]
 theorem sim_gate {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (x:F0→Bool) (j:Nat) (hj:j<D.length) :
   sim D m x (14+j)=dm (bf D j) (reset (m (aZ D j)) x (sim D m x (aZ D j)))
    (reset (m (aY D j)) x (sim D m x (aY D j))) := by
@@ -1550,23 +1430,23 @@ theorem earlier_branch {D:aJ} (wf:aV 14 D) {a b u:Nat} (chain:aU 14 D a b)
   ·omega
   ·have same:c=d:=cY edge hd.1 hd.2
    exact ih (same ▸ rest)
-theorem extra_independent {D:aJ} (wf:aV 14 D) {z:F0} {b w:Nat} (chain:aU 14 D z.val b)
-  (early:w<b) (split:2≤aS D w) (x:F0→Bool) :
-  val D x w=val D (clearInput z x) w := by
+theorem extra_independent {D:aJ}(wf:aV 14 D){z:F0}{b w:Nat}(chain:aU 14 D z.val b)
+  (early:w<b)(split:2≤aS D w)(x:F0→Bool):
+  val D x w=val D (clearInput z x) w:=by
  by_contra ne
  have paths:=gt wf x (clearInput z x) z (fun i iz=>by simp [clearInput,iz]) w ne
  have p:Relation.ReflTransGen (bk 14 D) z.val w:=dt (fun _ _ h=>h.1) paths
- have :=earlier_branch wf chain p early;omega
-end Fano.Holes
-namespace Fano.Holes
+ have:=earlier_branch wf chain p early;omega
+end
+section
 open Finset Surplus
-structure Legal (D:aJ) (m:Nat→Mode) : Prop where
- raw : ∀z:F0,m z.val=.pass
- out : m (aO 14 D)=.pass
- pass : ∀w<aO 14 D,14≤w→m w=.pass→aS D w≤1
- label : ∀w z,m w=.label z→O 14 D w={z} ∧ aU 14 D z.val w
- extra : ∀w,m w=.extra→2≤aS D w
-theorem usual {D:aJ} {b:F0→Nat} (hb:dz 14 D b) : Legal D (classify D b) := by
+structure Legal (D:aJ)(m:Nat→Mode):Prop where
+ raw: ∀z:F0,m z.val=.pass
+ out:m (aO 14 D)=.pass
+ pass: ∀w<aO 14 D,14≤w→m w=.pass→aS D w≤1
+ label: ∀w z,m w=.label z→O 14 D w={z}∧aU 14 D z.val w
+ extra: ∀w,m w=.extra→2≤aS D w
+theorem usual {D:aJ}{b:F0→Nat}(hb:dz 14 D b):Legal D (classify D b):=by
  classical
  constructor
  ·intro i; simp [classify,show ¬(14 ≤ i.val) by have:=i.isLt;omega]
@@ -1614,9 +1494,9 @@ theorem cleared {D:aJ} (h:a9 14 D) (hD:be D) {m:Nat→Mode} (r:Legal D m)
  ·rfl
  ·have lift:=el h.1 x (bs v x) (fun i hi=>by simp [bs,hi]) w e
   rw [off] at lift;contradiction
-theorem sim_eq {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (x:F0→Bool)
-  (same:∀w<14+D.length,∀z,m w=.label z→x z=val D x w ∨ x z=sim D m x w) :
-  ∀w<14+D.length,sim D m x w=val D x w := by
+theorem sim_eq {D:aJ}(wf:aV 14 D)(m:Nat→Mode)(x:F0→Bool)
+  (same:∀w<14+D.length,∀z,m w=.label z→x z=val D x w∨x z=sim D m x w):
+  ∀w<14+D.length,sim D m x w=val D x w:=by
  intro w
  induction w using Nat.strong_induction_on with
  | ind w ih =>
@@ -1628,10 +1508,10 @@ theorem sim_eq {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (x:F0→Bool)
    have eq:w=14+j:=by dsimp[j];omega
    have hj:j<D.length:=by dsimp[j];omega
    have a:=wf j hj
-   have get (u:Nat) (hu:u<w) : reset (m u) x (sim D m x u)=val D x u := by
+   have get (u:Nat)(hu:u<w):reset (m u) x (sim D m x u)=val D x u:=by
     cases k:m u with
-    | pass | extra => exact ih u hu (by omega)
-    | label z => exact (same u (by omega) z k).elim id (fun e=>e.trans (ih u hu (by omega)))
+    | pass | extra=>exact ih u hu (by omega)
+    | label z=>exact (same u (by omega) z k).elim id (fun e=>e.trans (ih u hu (by omega)))
    rw [eq,sim_gate wf m x j hj,cu wf x j hj,get _ (by omega),get _ (by omega)]
 theorem sim_le {D:aJ} (wf:aV 14 D) {m:Nat→Mode} (r:Legal D m) (x:F0→Bool) :
   ∀ w<14+D.length, sim D m x w=true → val D x w=true := by
@@ -1674,21 +1554,21 @@ theorem sim_downset {D:aJ} (h:a9 14 D) (hD:be D) {m:Nat→Mode} (r:Legal D m)
     have ne:i≠z:=by intro e';rw [e',e] at hi;contradiction
     simpa [clearInput,ne] using sub i hi) w real
    rw [cleared h hD r p l hp k] at high;contradiction
-def merge (a:Term) : List Term→Term
-  | [] => a | t::rest => .gate false t (merge a rest)
-theorem merge_on (a:Term) (ts:List Term) (x:F0→Bool) (y:Nat→Bool) :
-  (merge a ts).eval x y=true ↔ a.eval x y=true ∨ ∃t∈ts,t.eval x y=true := by
+def merge (a:Term):List Term→Term
+ | []=>a | t::rest => .gate false t (merge a rest)
+theorem merge_on (a:Term)(ts:List Term)(x:F0→Bool)(y:Nat→Bool):
+  (merge a ts).eval x y=true↔a.eval x y=true ∨ ∃t∈ts,t.eval x y=true:=by
  induction ts with
- | nil => simp [merge]
- | cons t ts ih => simp only [merge,Term.eval,dm,Bool.or_eq_true,ih,List.mem_cons];aesop
-theorem merge_count (a:Term) (ts:List Term) (v:F0⊕Nat) :
-  (merge a ts).count v=a.count v+(ts.map (Term.count v)).sum := by
+ | nil=>simp [merge]
+ | cons t ts ih=>simp only [merge,Term.eval,dm,Bool.or_eq_true,ih,List.mem_cons];aesop
+theorem merge_count (a:Term)(ts:List Term)(v:F0⊕Nat):
+  (merge a ts).count v=a.count v+(ts.map (Term.count v)).sum:=by
  induction ts with
- | nil => simp [merge]
- | cons t ts ih => simp only [merge,Term.count,ih,List.map_cons,List.sum_cons];omega
+ | nil=>simp [merge]
+ | cons t ts ih=>simp only [merge,Term.count,ih,List.map_cons,List.sum_cons];omega
 def main (D:aJ) (m:Nat→Mode) : Term :=
-  merge (pre D m (aO 14 D))
-    (List.ofFn (fun j:Fin D.length=>residual (m (14+j.val)) (pre D m (14+j.val))))
+ merge (pre D m (aO 14 D))
+  (List.ofFn (fun j:Fin D.length=>residual (m (14+j.val)) (pre D m (14+j.val))))
 theorem main_positive {D:aJ} (h:a9 14 D) (hD:be D) {m:Nat→Mode} (r:Legal D m)
   (p l:F0) (hp:aH p l) : (main D m).eval (aL p l) (sim D m (aL p l))=true := by
  let x:=aL p l
@@ -1745,15 +1625,15 @@ theorem main_negative {D:aJ} (h:a9 14 D) (hD:be D) {m:Nat→Mode} (r:Legal D m)
     change (pre D m w).eval x' (sim D m x)=true at yes
     rw [pre_congr h.1 m x' _ _ w bw same,definition_exact h.1 m x' w bw,matchX' w bw] at yes
     rw [cleared h hD r p l hp k] at yes;contradiction
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-theorem sim_single {D:aJ} (wf:aV 14 D) {m:Nat→Mode} (r:Legal D m) (z:F0) :
-  ∀w<14+D.length,sim D m (single z) w=val D (single z) w := by
+theorem sim_single {D:aJ}(wf:aV 14 D){m:Nat→Mode}(r:Legal D m)(z:F0):
+  ∀w<14+D.length,sim D m (single z) w=val D (single z) w:=by
  apply sim_eq wf
  intro w _ u k
  left
- have v:val D (single z) w=true ↔ z=u:=by rw [←bD,(r.label w u k).1,mem_singleton]
+ have v:val D (single z) w=true↔z=u:=by rw [←bD,(r.label w u k).1,mem_singleton]
  by_cases eq:u=z
  ·simpa [single,eq] using (v.mpr eq.symm).symm
  ·simp only [single,decide_eq_false eq]
@@ -1786,13 +1666,13 @@ theorem saved_use {D:aJ} (h:a9 14 D) {m:Nat→Mode} (r:Legal D m)
  rw [← pre_congr h.1 m (single z) (sim D m (single z)) (fun _=>false) w hw same,
   definition_exact h.1 m (single z) w hw,sim_single h.1 r z w hw,←bD,(r.label w z k).1]
  simp
-def credit (D:aJ) (m:Nat→Mode) (w:Nat) (a:F0⊕Nat) : Nat :=
+def credit (D:aJ)(m:Nat→Mode)(w:Nat)(a:F0⊕Nat):Nat:=
  match m w with
- | .pass => 0
- | .label z => if a=.inl z then uses D w-1 else 0
- | .extra => if a=.inr w then uses D w else 0
+ | .pass=>0
+ | .label z=>if a=.inl z then uses D w-1 else 0
+ | .extra=>if a=.inr w then uses D w else 0
 def total (D:aJ) (m:Nat→Mode) (a:F0⊕Nat) :=
-  (main D m).count a + ∑j∈range D.length,(definition (m (14+j)) (pre D m (14+j))).count a
+ (main D m).count a + ∑j∈range D.length,(definition (m (14+j)) (pre D m (14+j))).count a
 set_option maxHeartbeats 0 in
 theorem local_count {D:aJ} (h:a9 14 D) {m:Nat→Mode} (r:Legal D m)
   (j:Nat) (hj:j<D.length) (a:F0⊕Nat) :
@@ -1859,13 +1739,13 @@ theorem count_bound {D:aJ} (h:a9 14 D) {m:Nat→Mode} (r:Legal D m) (a:F0⊕Nat)
  simp only [Function.comp_apply]
  rw [Fin.sum_univ_eq_sum_range (fun j=>(residual (m (14+j)) (pre D m (14+j))).count a)]
  omega
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-def cap (D:aJ) (b:F0→Nat) (z:F0) : Nat :=
-  if z∈aW 14 D then aS D (b z) else aS D z.val
-theorem classified_label {D:aJ} {b:F0→Nat} {w:Nat} {z:F0} (k:classify D b w=.label z) :
-  z∈aW 14 D ∧ b z=w ∧ w<aO 14 D := by
+def cap (D:aJ)(b:F0→Nat)(z:F0):Nat:=
+ if z∈aW 14 D then aS D (b z) else aS D z.val
+theorem classified_label {D:aJ}{b:F0→Nat}{w:Nat}{z:F0}(k:classify D b w=.label z):
+  z∈aW 14 D∧b z=w∧w<aO 14 D:=by
  classical
  unfold classify at k
  split at k
@@ -1874,7 +1754,7 @@ theorem classified_label {D:aJ} {b:F0→Nat} {w:Nat} {z:F0} (k:classify D b w=.l
   ·rename_i n
    have eq:Classical.choose n=z:=Mode.label.inj k
    obtain ⟨hx,ew⟩:=Classical.choose_spec n
-   simpa [eq] using (show Classical.choose n∈aW 14 D ∧ b (Classical.choose n)=w ∧ w<aO 14 D
+   simpa [eq] using (show Classical.choose n∈aW 14 D∧b (Classical.choose n)=w∧w<aO 14 D
     from ⟨hx,ew,inner.2.1⟩)
   ·contradiction
  ·contradiction
@@ -1951,46 +1831,46 @@ theorem raw_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (z:F0) :
     have ne:z≠y:=fun e=>named (e ▸ (classified_label k).1)
     simp [ne]
   simpa only [nil,sum_const_zero,add_zero] using bound
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-def Term.Occ : Term→Type
-  | .zero => Empty | .raw _ | .hole _ => Unit
-  | .gate _ l r => l.Occ ⊕ r.Occ
-noncomputable instance (t:Term) : Fintype t.Occ := by
+def Term.Occ:Term→Type
+ | .zero=>Empty | .raw _ | .hole _=>Unit
+ | .gate _ l r=>l.Occ ⊕ r.Occ
+noncomputable instance (t:Term):Fintype t.Occ:=by
  induction t with
- | zero => exact inferInstanceAs (Fintype Empty)
- | raw | hole => exact inferInstanceAs (Fintype Unit)
- | gate _ l r il ir => exact inferInstanceAs (Fintype (l.Occ ⊕ r.Occ))
-def Term.tag : (t:Term)→t.Occ→F0⊕Nat
-  | .zero,i => nomatch i
-  | .raw z,_ => .inl z | .hole w,_ => .inr w
-  | .gate _ l r,i => Sum.elim l.tag r.tag i
-def Term.mask (b:Bool) (x:F0→Bool) (y:Nat→Bool) : (t:Term)→t.Occ→Bool
- | .zero,i => nomatch i
- | .raw z,_ => x z==b | .hole w,_ => y w==b
- | .gate k l r,.inl i => l.mask b x y i && ((b != k) || (r.eval x y==b))
- | .gate k l r,.inr i => r.mask b x y i && (l.eval x y==k)
-theorem Term.supports (t:Term) (b:Bool) (x:F0→Bool) (y:Nat→Bool) (i:t.Occ)
-  (yes:t.mask b x y i=true) : Sum.elim x y (t.tag i)=b := by
+ | zero=>exact inferInstanceAs (Fintype Empty)
+ | raw | hole=>exact inferInstanceAs (Fintype Unit)
+ | gate _ l r il ir=>exact inferInstanceAs (Fintype (l.Occ ⊕ r.Occ))
+def Term.tag:(t:Term)→t.Occ→F0⊕Nat
+ | .zero,i=>nomatch i
+ | .raw z,_ => .inl z | .hole w,_ => .inr w
+ | .gate _ l r,i=>Sum.elim l.tag r.tag i
+def Term.mask (b:Bool)(x:F0→Bool)(y:Nat→Bool):(t:Term)→t.Occ→Bool
+ | .zero,i=>nomatch i
+ | .raw z,_=>x z==b | .hole w,_=>y w==b
+ | .gate k l r,.inl i=>l.mask b x y i && ((b != k) || (r.eval x y==b))
+ | .gate k l r,.inr i=>r.mask b x y i && (l.eval x y==k)
+theorem Term.supports (t:Term)(b:Bool)(x:F0→Bool)(y:Nat→Bool)(i:t.Occ)
+  (yes:t.mask b x y i=true):Sum.elim x y (t.tag i)=b:=by
  induction t with
- | zero => exact nomatch i
- | raw _ | hole _ => exact beq_iff_eq.mp yes
+ | zero=>exact nomatch i
+ | raw _ | hole _=>exact beq_iff_eq.mp yes
  | gate k l r il ir =>
   cases i with
-  | inl i => exact il i (Bool.and_eq_true_iff.mp yes).1
-  | inr i => exact ir i (Bool.and_eq_true_iff.mp yes).1
-theorem Term.interval (t:Term) (x x':F0→Bool) (y y':Nat→Bool) :
-  (∑ i:t.Occ, if t.mask true x y i && t.mask false x' y' i then 1 else 0)=
-  (if t.eval x y && !t.eval x' y' then 1 else 0 : Nat) := by
+  | inl i=>exact il i (Bool.and_eq_true_iff.mp yes).1
+  | inr i=>exact ir i (Bool.and_eq_true_iff.mp yes).1
+theorem Term.interval (t:Term)(x x':F0→Bool)(y y':Nat→Bool):
+  (∑ i:t.Occ,if t.mask true x y i && t.mask false x' y' i then 1 else 0)=
+  (if t.eval x y && !t.eval x' y' then 1 else 0:Nat):=by
  induction t with
  | zero =>
   exact Finset.sum_empty
  | raw z =>
-  change (∑_:Unit,(if ((x z==true) && (x' z==false)) then 1 else 0 : Nat))=_
+  change (∑_:Unit,(if ((x z==true) && (x' z==false)) then 1 else 0:Nat))=_
   cases e:x z <;> cases f:x' z <;> simp [Term.eval,e,f]
  | hole z =>
-  change (∑_:Unit,(if ((y z==true) && (y' z==false)) then 1 else 0 : Nat))=_
+  change (∑_:Unit,(if ((y z==true) && (y' z==false)) then 1 else 0:Nat))=_
   cases e:y z <;> cases f:y' z <;> simp [Term.eval,e,f]
  | gate k l r il ir =>
   change (∑i:l.Occ⊕r.Occ,if (Term.gate k l r).mask true x y i && (Term.gate k l r).mask false x' y' i then 1 else 0)=_
@@ -1998,23 +1878,23 @@ theorem Term.interval (t:Term) (x x':F0→Bool) (y y':Nat→Bool) :
   cases k <;> cases a:l.eval x y <;> cases b:l.eval x' y' <;>
    cases c:r.eval x y <;> cases d:r.eval x' y' <;>
    simp_all [Term.mask,Term.eval,dm]
-theorem Term.tag_count (t:Term) (v:F0⊕Nat) :
-  (∑i:t.Occ,if t.tag i=v then 1 else 0)=t.count v := by
+theorem Term.tag_count (t:Term)(v:F0⊕Nat):
+  (∑i:t.Occ,if t.tag i=v then 1 else 0)=t.count v:=by
  induction t with
- | zero => exact Finset.sum_empty
- | raw z => change (∑_:Unit,if Sum.inl z=v then 1 else 0)=_;simp [Term.count,eq_comm]
- | hole w => change (∑_:Unit,if Sum.inr w=v then 1 else 0)=_;simp [Term.count,eq_comm]
+ | zero=>exact Finset.sum_empty
+ | raw z=>change (∑_:Unit,if Sum.inl z=v then 1 else 0)=_;simp [Term.count,eq_comm]
+ | hole w=>change (∑_:Unit,if Sum.inr w=v then 1 else 0)=_;simp [Term.count,eq_comm]
  | gate k l r il ir =>
   change (∑i:l.Occ⊕r.Occ,if (Term.gate k l r).tag i=v then 1 else 0)=_
   rw [Fintype.sum_sum_type]
   exact congrArg₂ (·+·) il ir
 def block (D:aJ) (m:Nat→Mode) (j:Nat) : Term :=
-  if j<D.length then definition (m (14+j)) (pre D m (14+j)) else main D m
-def table (D:aJ) (m:Nat→Mode) (x:F0→Bool) (j:Nat) : Bool :=
-  (block D m j).eval x (sim D m x)
+ if j<D.length then definition (m (14+j)) (pre D m (14+j)) else main D m
+def table (D:aJ)(m:Nat→Mode)(x:F0→Bool)(j:Nat):Bool:=
+ (block D m j).eval x (sim D m x)
 theorem block_extra {D:aJ} (h:a9 14 D) (m:Nat→Mode) (x:F0→Bool) (j:Nat) (hj:j<D.length)
-    (k:m (14+j)=.extra) : table D m x j=sim D m x (14+j) := by
-  simpa [table,block,hj,k,definition] using (definition_exact h.1 m x (14+j) (by omega))
+  (k:m (14+j)=.extra) : table D m x j=sim D m x (14+j) := by
+ simpa [table,block,hj,k,definition] using (definition_exact h.1 m x (14+j) (by omega))
 theorem blocks_count (D:aJ) (m:Nat→Mode) (v:F0⊕Nat) :
   (∑j∈range (D.length+1),(block D m j).count v)=total D m v := by
  rw [Finset.sum_range_succ]
@@ -2022,17 +1902,17 @@ theorem blocks_count (D:aJ) (m:Nat→Mode) (v:F0⊕Nat) :
   ∑j∈range D.length,(definition (m (14+j)) (pre D m (14+j))).count v :=
   sum_congr rfl (fun j hj=>by rw [block,ite_eq_left (mem_range.mp hj)])
  rw [eq];simp [block,total,add_comm]
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-theorem Term.tag_pos (t:Term) (i:t.Occ) : 0<t.count (t.tag i) := by
+theorem Term.tag_pos (t:Term)(i:t.Occ):0<t.count (t.tag i):=by
  induction t with
- | zero => exact nomatch i
- | raw | hole => simp [Term.count,Term.tag]
+ | zero=>exact nomatch i
+ | raw | hole=>simp [Term.count,Term.tag]
  | gate k l r il ir =>
   cases i with
-  | inl i => have :=il i;change 0<l.count (l.tag i)+r.count (l.tag i);omega
-  | inr i => have :=ir i;change 0<l.count (r.tag i)+r.count (r.tag i);omega
+  | inl i=>have:=il i;change 0<l.count (l.tag i)+r.count (l.tag i);omega
+  | inr i=>have:=ir i;change 0<l.count (r.tag i)+r.count (r.tag i);omega
 theorem pre_scope {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (a:Nat) :
   ∀w<14+D.length, (pre D m w).count (.inr a)>0 → a<w ∧ m a=.extra := by
  intro w
@@ -2101,16 +1981,16 @@ theorem block_scope {D:aJ} (h:a9 14 D) {m:Nat→Mode} (r:Legal D m) {j w:Nat}
     simp only [k,residual,Term.erase_count,reduceCtorEq,ite_false] at ii
     obtain ⟨a,b,c⟩:=lift (14+i.val) (by have:=i.isLt;omega) ii
     exact ⟨w-14,by have:=i.isLt;omega,by omega,c⟩
-def Slot (D:aJ) (m:Nat→Mode) := (j:Fin (D.length+1)) × (block D m j.val).Occ
-noncomputable instance (D:aJ) (m:Nat→Mode) : Fintype (Slot D m) :=
-  inferInstanceAs (Fintype ((j:Fin (D.length+1)) × (block D m j.val).Occ))
-def Slot.tag {D:aJ} {m:Nat→Mode} (s:Slot D m) := (block D m s.1.val).tag s.2
-def Slot.mask {D:aJ} {m:Nat→Mode} (s:Slot D m) (b:Bool) (x:F0→Bool) :=
-  (block D m s.1.val).mask b x (sim D m x) s.2
-theorem slot_count (D:aJ) (m:Nat→Mode) (v:F0⊕Nat) :
-  (∑s:Slot D m,if s.tag=v then 1 else 0)=total D m v := by
+def Slot (D:aJ)(m:Nat→Mode):=(j:Fin (D.length+1)) × (block D m j.val).Occ
+noncomputable instance (D:aJ)(m:Nat→Mode):Fintype (Slot D m):=
+ inferInstanceAs (Fintype ((j:Fin (D.length+1)) × (block D m j.val).Occ))
+def Slot.tag {D:aJ}{m:Nat→Mode}(s:Slot D m):=(block D m s.1.val).tag s.2
+def Slot.mask {D:aJ}{m:Nat→Mode}(s:Slot D m)(b:Bool)(x:F0→Bool):=
+ (block D m s.1.val).mask b x (sim D m x) s.2
+theorem slot_count (D:aJ)(m:Nat→Mode)(v:F0⊕Nat):
+  (∑s:Slot D m,if s.tag=v then 1 else 0)=total D m v:=by
  change (∑s:(j:Fin (D.length+1)) × (block D m j.val).Occ,if (block D m s.1.val).tag s.2=v then 1 else 0)=_
- rw [Fintype.sum_sigma' (fun (j:Fin (D.length+1)) (i:(block D m j.val).Occ)=>if (block D m j.val).tag i=v then 1 else 0)]
+ rw [Fintype.sum_sigma' (fun (j:Fin (D.length+1))(i:(block D m j.val).Occ)=>if (block D m j.val).tag i=v then 1 else 0)]
  simp only [Term.tag_count]
  rw [Fin.sum_univ_eq_sum_range (fun j=>(block D m j).count v),blocks_count]
 theorem ineligible_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
@@ -2123,20 +2003,20 @@ theorem ineligible_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   exact gq.mpr ⟨v.val,by omega,by rw [du];simp⟩
  omega
 set_option maxHeartbeats 0 in
-theorem all_critical_cover (t:F0) : ∃p l:F0,aH p l ∧ critical p l t=true := by
-  have data:∀t:F0,∃p l:F0,aQ p l=true ∧ critical p l t=true:=by decide +kernel
-  simpa only [aK] using data t
-end Fano.Holes
-namespace Fano.Holes
+theorem all_critical_cover (t:F0): ∃p l:F0,aH p l∧critical p l t=true:=by
+ have data:∀t:F0,∃p l:F0,aQ p l=true∧critical p l t=true:=by decide +kernel
+ simpa only [aK] using data t
+end
+section
 open Finset Surplus
-abbrev Reader (f:Nat) := Fin f ⊕ Fin (f-2)
-def sourceVersion {f:Nat} : Reader f → Nat
-  | .inl i => min i.val (f-2)
-  | .inr j => j.val
-def port {f:Nat} : Reader f → Fin 2
-  | .inl i => if i.val≤f-2 then 0 else 1
-  | .inr _ => 1
-theorem reader_injective (f:Nat) : Function.Injective (fun u:Reader f=>(sourceVersion u,port u)) := by
+abbrev Reader (f:Nat):=Fin f ⊕ Fin (f-2)
+def sourceVersion {f:Nat}:Reader f→Nat
+ | .inl i=>min i.val (f-2)
+ | .inr j=>j.val
+def port {f:Nat}:Reader f→Fin 2
+ | .inl i=>if i.val≤f-2 then 0 else 1
+ | .inr _=>1
+theorem reader_injective (f:Nat):Function.Injective (fun u:Reader f=>(sourceVersion u,port u)):=by
  intro a b eq
  have ver:=congrArg Prod.fst eq
  have side:=congrArg Prod.snd eq
@@ -2146,31 +2026,31 @@ theorem reader_injective (f:Nat) : Function.Injective (fun u:Reader f=>(sourceVe
   | inl j =>
    dsimp [sourceVersion,port] at ver side
    congr 1;apply Fin.ext
-   have :=i.isLt;have :=j.isLt
+   have:=i.isLt;have:=j.isLt
    split at side <;> split at side <;> simp_all <;> omega
   | inr j =>
    dsimp [sourceVersion,port] at ver side
-   have :=j.isLt
+   have:=j.isLt
    split at side <;> simp_all <;> omega
  | inr i =>
   cases b with
   | inl j =>
    dsimp [sourceVersion,port] at ver side
-   have :=i.isLt
+   have:=i.isLt
    split at side <;> simp_all <;> omega
-  | inr j => exact congrArg Sum.inr (Fin.ext ver)
-def tickets (D:aJ) (b:F0→Nat) : Finset P0 := cq 14 D \ dD 14 D b
-theorem ticket_count {D:aJ} (h:a9 14 D) (sz:D.length=27) {b:F0→Nat} (hb:dz 14 D b) :
-  (tickets D b).card=(aN 14 D).card := by
+  | inr j=>exact congrArg Sum.inr (Fin.ext ver)
+def tickets (D:aJ)(b:F0→Nat):Finset P0:=cq 14 D \ dD 14 D b
+theorem ticket_count {D:aJ}(h:a9 14 D)(sz:D.length=27){b:F0→Nat}(hb:dz 14 D b):
+  (tickets D b).card=(aN 14 D).card:=by
  have sub:dD 14 D b⊆cq 14 D:=fun _ i=>(Finset.mem_filter.mp (gL h.1 b (cX hb) i)).1
  have eq:=card_sdiff_add_card_eq_card sub
  rw [kH b (cX hb),jR] at eq
- have :=jm h;have :=db 14 D
+ have:=jm h;have:=db 14 D
  unfold tickets;omega
-theorem empty_tickets {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
-  ((tickets D b).filter (fun t=>¬(O 14 D t.1).Nonempty)).card=bu 14 D := by
+theorem empty_tickets {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b):
+  ((tickets D b).filter (fun t=>¬(O 14 D t.1).Nonempty)).card=bu 14 D:=by
  have eq:(tickets D b).filter (fun t=>¬(O 14 D t.1).Nonempty)=
-   (cq 14 D).filter (fun t=>¬(O 14 D t.1).Nonempty) := by
+   (cq 14 D).filter (fun t=>¬(O 14 D t.1).Nonempty):=by
   ext t
   simp only [tickets,mem_filter,mem_sdiff]
   constructor
@@ -2179,10 +2059,10 @@ theorem empty_tickets {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
    exact ⟨⟨mem,fun named=>empty (mem_filter.mp (gL h.1 b (cX hb) named)).2⟩,empty⟩
  rw [eq]
  exact iZ 14 D (fun w=>¬(O 14 D w).Nonempty)
-theorem ticket_iff (D:aJ) (b:F0→Nat) (w d:Nat) :
-  (⟨w,d⟩:P0)∈tickets D b ↔ w<aO 14 D ∧ d+1<aS D w ∧ (d≠0 ∨ ¬Named D b w) := by
+theorem ticket_iff (D:aJ)(b:F0→Nat)(w d:Nat):
+  (⟨w,d⟩:P0)∈tickets D b↔w<aO 14 D∧d+1<aS D w∧(d≠0 ∨ ¬Named D b w):=by
  classical
- have named:(⟨w,d⟩:P0)∈dD 14 D b ↔ d=0 ∧ Named D b w := by
+ have named:(⟨w,d⟩:P0)∈dD 14 D b↔d=0∧Named D b w:=by
   simp only [dD,mem_image]
   constructor
   ·rintro ⟨z,hz,eq⟩
@@ -2192,11 +2072,11 @@ theorem ticket_iff (D:aJ) (b:F0→Nat) (w d:Nat) :
   ·rintro ⟨rfl,z,hz,zw⟩
    exact ⟨z,hz,by rw [zw]⟩
  rw [tickets,mem_sdiff,dh,named]
- change (w∈range (aO 14 D) ∧ d+1<aS D w) ∧ ¬(d=0 ∧ Named D b w) ↔ _
+ change (w∈range (aO 14 D)∧d+1<aS D w) ∧ ¬(d=0∧Named D b w)↔_
  rw [mem_range];tauto
-theorem ticket_nonraw {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (w d:Nat)
-  (ht:(⟨w,d⟩:P0)∈tickets D b) (non:¬Named D b w) :
-  Residual D b w := by
+theorem ticket_nonraw {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(w d:Nat)
+  (ht:(⟨w,d⟩:P0)∈tickets D b)(non:¬Named D b w):
+  Residual D b w:=by
  have ⟨inside,fan,_⟩:=(ticket_iff _ _ _ _).mp ht
  have split:2≤aS D w:=by omega
  refine ⟨?_,inside,split,non⟩
@@ -2208,23 +2088,23 @@ theorem ticket_nonraw {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (w d:Nat)
  have lo:=bV h.1 (fun _ _ pair=>pair.1) spec.2.2.1
  have hi:=spec.2.2.2 w split ox
  exact non ⟨x,hx,Nat.le_antisymm hi lo⟩
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-abbrev Producer := F0⊕Nat
-def fuel (D:aJ) (b:F0→Nat) : Producer→Nat
-  | .inl z => cap D b z | .inr w => aS D w
-def wire (D:aJ) (b:F0→Nat) : Producer→Nat
-  | .inl z => if z∈aW 14 D then b z else z.val | .inr w => w
-def stage : Producer→Nat
-  | .inl z => z.val | .inr w => w
-def signal (D:aJ) (m:Nat→Mode) (x:F0→Bool) : Producer→Bool :=
-  Sum.elim x (sim D m x)
-abbrev Ticket (D:aJ) (b:F0→Nat) := {t:P0 // t∈tickets D b}
-noncomputable def producer (D:aJ) (b:F0→Nat) (w:Nat) : Producer :=
-  open Classical in if n:Named D b w then .inl (Classical.choose n) else .inr w
-theorem producer_wire (D:aJ) (b:F0→Nat) (w:Nat) :
-  wire D b (producer D b w)=w := by
+abbrev Producer:=F0⊕Nat
+def fuel (D:aJ)(b:F0→Nat):Producer→Nat
+ | .inl z=>cap D b z | .inr w=>aS D w
+def wire (D:aJ)(b:F0→Nat):Producer→Nat
+ | .inl z=>if z∈aW 14 D then b z else z.val | .inr w=>w
+def stage:Producer→Nat
+ | .inl z=>z.val | .inr w=>w
+def signal (D:aJ)(m:Nat→Mode)(x:F0→Bool):Producer→Bool:=
+ Sum.elim x (sim D m x)
+abbrev Ticket (D:aJ)(b:F0→Nat):={t:P0 // t∈tickets D b}
+noncomputable def producer (D:aJ)(b:F0→Nat)(w:Nat):Producer:=
+ open Classical in if n:Named D b w then .inl (Classical.choose n) else .inr w
+theorem producer_wire (D:aJ)(b:F0→Nat)(w:Nat):
+  wire D b (producer D b w)=w:=by
  classical
  unfold producer
  split
@@ -2232,46 +2112,46 @@ theorem producer_wire (D:aJ) (b:F0→Nat) (w:Nat) :
   obtain ⟨mem,eq⟩:=Classical.choose_spec n
   simp [wire,mem,eq]
  ·rfl
-theorem fuel_wire (D:aJ) (b:F0→Nat) (p:Producer) : fuel D b p=aS D (wire D b p) := by
-  cases p with
-  | inr => rfl
-  | inl z => by_cases named:z∈aW 14 D <;> simp [fuel,cap,wire,named]
-noncomputable def fiber (D:aJ) (b:F0→Nat) (p:Producer) : Finset (Slot D (classify D b)) :=
-  univ.filter (fun s=>s.tag=p)
-theorem fiber_card (D:aJ) (b:F0→Nat) (p:Producer) :
-    (fiber D b p).card=total D (classify D b) p := by rw [fiber,card_filter,slot_count]
-theorem fuel_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (p:Producer) :
-  (fiber D b p).card≤fuel D b p := by
+theorem fuel_wire (D:aJ)(b:F0→Nat)(p:Producer):fuel D b p=aS D (wire D b p):=by
+ cases p with
+ | inr=>rfl
+ | inl z=>by_cases named:z∈aW 14 D <;> simp [fuel,cap,wire,named]
+noncomputable def fiber (D:aJ)(b:F0→Nat)(p:Producer):Finset (Slot D (classify D b)):=
+ univ.filter (fun s=>s.tag=p)
+theorem fiber_card (D:aJ)(b:F0→Nat)(p:Producer):
+  (fiber D b p).card=total D (classify D b) p:=by rw [fiber,card_filter,slot_count]
+theorem fuel_cap {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(p:Producer):
+  (fiber D b p).card≤fuel D b p:=by
  rw [fiber_card]
  cases p with
- | inl z => exact raw_cap h hb z
- | inr w => exact hole_cap h hb w
-noncomputable def rankIn (D:aJ) (b:F0→Nat) (p:Producer) (s:Slot D (classify D b))
-    (e:s.tag=p) : Nat :=
-  (Fintype.equivFin (fiber D b p) ⟨s,mem_filter.mpr ⟨mem_univ _,e⟩⟩).val
-theorem rank_small {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (p:Producer) (s:Slot D (classify D b)) (e:s.tag=p) : rankIn D b p s e<fuel D b p := by
+ | inl z=>exact raw_cap h hb z
+ | inr w=>exact hole_cap h hb w
+noncomputable def rankIn (D:aJ)(b:F0→Nat)(p:Producer)(s:Slot D (classify D b))
+  (e:s.tag=p):Nat:=
+ (Fintype.equivFin (fiber D b p) ⟨s,mem_filter.mpr ⟨mem_univ _,e⟩⟩).val
+theorem rank_small {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (p:Producer)(s:Slot D (classify D b))(e:s.tag=p):rankIn D b p s e<fuel D b p:=by
  have st:=(Fintype.equivFin (fiber D b p) ⟨s,mem_filter.mpr ⟨mem_univ _,e⟩⟩).isLt
  exact lt_of_lt_of_le st (by simpa only [Fintype.card_coe] using fuel_cap h hb p)
-theorem rank_injective {D:aJ} {b:F0→Nat} (p:Producer) {s t:Slot D (classify D b)}
-    (a:s.tag=p) (c:t.tag=p) (eq:rankIn D b p s a=rankIn D b p t c) : s=t := by
-  exact congrArg Subtype.val ((Fintype.equivFin (fiber D b p)).injective (Fin.ext eq))
-inductive PSlot (D:aJ) (b:F0→Nat) where
-  | original (s:Slot D (classify D b))
-  | identity (t:Ticket D b) (deeper:0<t.val.2)
-noncomputable def PSlot.produces {D:aJ} {b:F0→Nat} : PSlot D b→Producer
-  | .original s => s.tag
-  | .identity t _ => producer D b t.val.1
-noncomputable def PSlot.reader {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (s:PSlot D b) : Reader (fuel D b s.produces) :=
+theorem rank_injective {D:aJ}{b:F0→Nat}(p:Producer){s t:Slot D (classify D b)}
+  (a:s.tag=p)(c:t.tag=p)(eq:rankIn D b p s a=rankIn D b p t c):s=t:=by
+ exact congrArg Subtype.val ((Fintype.equivFin (fiber D b p)).injective (Fin.ext eq))
+inductive PSlot (D:aJ)(b:F0→Nat) where
+ | original (s:Slot D (classify D b))
+ | identity (t:Ticket D b)(deeper:0<t.val.2)
+noncomputable def PSlot.produces {D:aJ}{b:F0→Nat}:PSlot D b→Producer
+ | .original s=>s.tag
+ | .identity t _=>producer D b t.val.1
+noncomputable def PSlot.reader {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (s:PSlot D b):Reader (fuel D b s.produces):=
  match s with
  | .original u => .inl ⟨rankIn D b u.tag u rfl,rank_small h hb u.tag u rfl⟩
  | .identity t deeper => .inr ⟨t.val.2-1,by
    have ht:=(ticket_iff D b t.val.1 t.val.2).mp t.property
    change t.val.2-1<fuel D b (producer D b t.val.1)-2
    rw [fuel_wire,producer_wire];omega⟩
-noncomputable def PSlot.token {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (s:PSlot D b) :
-    Producer×Nat := (s.produces,sourceVersion (s.reader h hb))
+noncomputable def PSlot.token {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(s:PSlot D b):
+  Producer×Nat:=(s.produces,sourceVersion (s.reader h hb))
 set_option maxHeartbeats 0 in
 theorem PSlot.reader_inj {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   {s t:PSlot D b} (ep:s.produces=t.produces)
@@ -2312,31 +2192,31 @@ theorem PSlot.reader_inj {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
    have ix:s.val.2-1=t.val.2-1:=index ep _ _ er
    have same:s=t:=Subtype.ext (Sigma.ext wireEq (heq_of_eq (by omega)))
    subst t;rfl
-theorem PSlot.two_ports {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
-  Function.Injective (fun s:PSlot D b=>(s.token h hb,port (s.reader h hb))) := by
+theorem PSlot.two_ports {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b):
+  Function.Injective (fun s:PSlot D b=>(s.token h hb,port (s.reader h hb))):=by
  intro s t e
  have tags:=congrArg (fun u:(Producer×Nat)×Fin 2=>u.1.1) e
  have vers:=congrArg (fun u:(Producer×Nat)×Fin 2=>u.1.2) e
  have slots:=congrArg Prod.snd e
- have local' {p q:Producer} (eq:p=q) (a:Reader (fuel D b p)) (c:Reader (fuel D b q))
-   (ver:sourceVersion a=sourceVersion c) (prt:port a=port c) : HEq a c := by
+ have local' {p q:Producer}(eq:p=q)(a:Reader (fuel D b p))(c:Reader (fuel D b q))
+   (ver:sourceVersion a=sourceVersion c)(prt:port a=port c):HEq a c:=by
   subst q;exact heq_of_eq (reader_injective _ (Prod.ext ver prt))
  exact PSlot.reader_inj h hb tags (local' tags _ _ vers slots)
-noncomputable def PSlot.mask {D:aJ} {b:F0→Nat} (s:PSlot D b) (bit:Bool) (x:F0→Bool) : Bool :=
-  match s with
-  | .original u=>u.mask bit x
-  | .identity t _=>signal D (classify D b) x (producer D b t.val.1)==bit
-theorem PSlot.supports {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (s:PSlot D b)
-  (bit:Bool) (x:F0→Bool) (on:s.mask bit x=true) :
-  signal D (classify D b) x (s.token h hb).1=bit := by
+noncomputable def PSlot.mask {D:aJ}{b:F0→Nat}(s:PSlot D b)(bit:Bool)(x:F0→Bool):Bool:=
+ match s with
+ | .original u=>u.mask bit x
+ | .identity t _=>signal D (classify D b) x (producer D b t.val.1)==bit
+theorem PSlot.supports {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(s:PSlot D b)
+  (bit:Bool)(x:F0→Bool)(on:s.mask bit x=true):
+  signal D (classify D b) x (s.token h hb).1=bit:=by
  cases s with
- | original s => exact Term.supports _ bit x _ _ on
- | identity t deeper => exact beq_iff_eq.mp on
-end Fano.Holes
-namespace Fano.Holes
+ | original s=>exact Term.supports _ bit x _ _ on
+ | identity t deeper=>exact beq_iff_eq.mp on
+end
+section
 open Finset Surplus
-theorem named_producer {D:aJ} {b:F0→Nat} (hb:dz 14 D b) (z:F0) (hz:z∈aW 14 D) :
-  producer D b (b z)=.inl z := by
+theorem named_producer {D:aJ}{b:F0→Nat}(hb:dz 14 D b)(z:F0)(hz:z∈aW 14 D):
+  producer D b (b z)=.inl z:=by
  classical
  have n:Named D b (b z):=⟨z,hz,rfl⟩
  unfold producer;rw [dite_eq_left n]
@@ -2346,10 +2226,10 @@ theorem named_producer {D:aJ} {b:F0→Nat} (hb:dz 14 D b) (z:F0) (hz:z∈aW 14 D
   rw [eu,(hb z hz).2.1] at one
   exact sJ one.symm
  rw [e]
-theorem residual_producer {D:aJ} {b:F0→Nat} {w:Nat} (hw:Residual D b w) :
-    producer D b w=.inr w := by simp [producer,hw.2.2.2]
-def usable (D:aJ) (b:F0→Nat) : Producer→Prop
-  | .inl _=>True | .inr w=>Residual D b w
+theorem residual_producer {D:aJ}{b:F0→Nat}{w:Nat}(hw:Residual D b w):
+  producer D b w=.inr w:=by simp [producer,hw.2.2.2]
+def usable (D:aJ)(b:F0→Nat):Producer→Prop
+ | .inl _=>True | .inr w=>Residual D b w
 theorem PSlot.usable {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   (s:PSlot D b) : usable D b s.produces := by
  cases s with
@@ -2368,19 +2248,19 @@ theorem PSlot.usable {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   split
   ·trivial
   ·rename_i no;exact ticket_nonraw h hb t.val.1 t.val.2 t.property no
-theorem small_ineligible {D:aJ} {b:F0→Nat} {z:F0} (un:z∉aW 14 D) :
-  fuel D b (.inl z)≤1 := by
+theorem small_ineligible {D:aJ}{b:F0→Nat}{z:F0}(un:z∉aW 14 D):
+  fuel D b (.inl z)≤1:=by
  simp only [fuel,cap,ite_eq_right un]
  by_contra! big;exact un (gq.mpr ⟨z.val,by omega,by rw [du];simp⟩)
-theorem ticket_source {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (p:Producer) (ok:usable D b p) (d:Nat) (small:d≤fuel D b p-2)
-  (real:0<d ∨ ∃w,p=.inr w) :
-  (⟨wire D b p,d⟩:P0)∈tickets D b ∧ producer D b (wire D b p)=p := by
+theorem ticket_source {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (p:Producer)(ok:usable D b p)(d:Nat)(small:d≤fuel D b p-2)
+  (real:0<d ∨ ∃w,p=.inr w):
+  (⟨wire D b p,d⟩:P0)∈tickets D b∧producer D b (wire D b p)=p:=by
  cases p with
  | inl z =>
   have pos:0<d:=by simpa using real
   have named:z∈aW 14 D:=by
-   by_contra un; have :=small_ineligible (b:=b) un;omega
+   by_contra un; have:=small_ineligible (b:=b) un;omega
   have fan:2≤aS D (b z):=(hb z named).1
   have inner:b z<aO 14 D:=by
    have lt:=ew h.1 (show 1≤aS D (b z) by omega);unfold aO;omega
@@ -2390,14 +2270,14 @@ theorem ticket_source {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
  | inr w =>
   change Residual D b w at ok
   change d≤aS D w-2 at small
-  change (⟨w,d⟩:P0)∈tickets D b ∧ _
+  change (⟨w,d⟩:P0)∈tickets D b∧_
   exact ⟨(ticket_iff _ _ _ _).mpr ⟨ok.2.1,by have:=ok.2.2.1;omega,Or.inr ok.2.2.2⟩,residual_producer ok⟩
-def before (a b:Nat×Nat) := a.1<b.1 ∨ (a.1=b.1 ∧ a.2<b.2)
-noncomputable def ticketKey {D:aJ} {b:F0→Nat} (t:Ticket D b) : Nat×Nat :=
-  (stage (producer D b t.val.1),t.val.2)
-noncomputable def PSlot.owner {D:aJ} {b:F0→Nat} : PSlot D b→Nat×Nat
-  | .original s => (14+s.1.val,0)
-  | .identity t _ => ticketKey t
+def before (a b:Nat×Nat):=a.1<b.1∨(a.1=b.1∧a.2<b.2)
+noncomputable def ticketKey {D:aJ}{b:F0→Nat}(t:Ticket D b):Nat×Nat:=
+ (stage (producer D b t.val.1),t.val.2)
+noncomputable def PSlot.owner {D:aJ}{b:F0→Nat}:PSlot D b→Nat×Nat
+ | .original s=>(14+s.1.val,0)
+ | .identity t _=>ticketKey t
 theorem PSlot.feature_input {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   (s:PSlot D b) : (∃z:F0,s.token h hb=(.inl z,0)) ∨
   ∃t:Ticket D b,s.token h hb=(producer D b t.val.1,t.val.2) ∧ before (ticketKey t) s.owner := by
@@ -2457,37 +2337,37 @@ theorem ticketKey_inj {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
   case inr.inl u v => have:=dec a u x;have:=v.isLt;change u=v.val at st;omega
  have we:=congrArg (wire D b) same;rw [producer_wire,producer_wire] at we
  exact Subtype.ext (Sigma.ext we (heq_of_eq depth))
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-inductive PNode (D:aJ) (b:F0→Nat) where
-  | output
-  | produced (j:Fin D.length) (k:classify D b (14+j.val)=.extra)
-  | copied (t:Ticket D b) (pos:0<t.val.2)
-noncomputable def PNode.key {D:aJ} {b:F0→Nat} : PNode D b→Nat×Nat
-  | .output=>(14+D.length,0)
-  | .produced j _=>(14+j.val,0)
-  | .copied t _=>ticketKey t
-def PNode.Occ {D:aJ} {b:F0→Nat} : PNode D b→Type
-  | .output=>(block D (classify D b) D.length).Occ
-  | .produced j _=>(block D (classify D b) j.val).Occ
-  | .copied _ _=>Unit
-noncomputable instance {D:aJ} {b:F0→Nat} (n:PNode D b) : Fintype n.Occ := by
+inductive PNode (D:aJ)(b:F0→Nat) where
+ | output
+ | produced (j:Fin D.length)(k:classify D b (14+j.val)=.extra)
+ | copied (t:Ticket D b)(pos:0<t.val.2)
+noncomputable def PNode.key {D:aJ}{b:F0→Nat}:PNode D b→Nat×Nat
+ | .output=>(14+D.length,0)
+ | .produced j _=>(14+j.val,0)
+ | .copied t _=>ticketKey t
+def PNode.Occ {D:aJ}{b:F0→Nat}:PNode D b→Type
+ | .output=>(block D (classify D b) D.length).Occ
+ | .produced j _=>(block D (classify D b) j.val).Occ
+ | .copied _ _=>Unit
+noncomputable instance {D:aJ}{b:F0→Nat}(n:PNode D b):Fintype n.Occ:=by
  cases n with
  | output=>exact inferInstanceAs (Fintype (block D (classify D b) D.length).Occ)
  | produced j _=>exact inferInstanceAs (Fintype (block D (classify D b) j.val).Occ)
  | copied _ _=>exact inferInstanceAs (Fintype Unit)
-def PNode.lift {D:aJ} {b:F0→Nat} : (n:PNode D b)→n.Occ→PSlot D b
-  | .output,i => .original ⟨⟨D.length,by omega⟩,i⟩
-  | .produced j _,i => .original ⟨⟨j.val,by have:=j.isLt;omega⟩,i⟩
-  | .copied t pos,_=> .identity t pos
-noncomputable def PNode.value {D:aJ} {b:F0→Nat} (n:PNode D b) (x:F0→Bool) : Bool :=
-  match n with
-  | .output=>table D (classify D b) x D.length
-  | .produced j _=>sim D (classify D b) x (14+j.val)
-  | .copied t _=>signal D (classify D b) x (producer D b t.val.1)
-theorem PNode.ownership {D:aJ} {b:F0→Nat} (n:PNode D b) (i:n.Occ) : (n.lift i).owner=n.key := by
-  cases n <;> rfl
+def PNode.lift {D:aJ}{b:F0→Nat}:(n:PNode D b)→n.Occ→PSlot D b
+ | .output,i => .original ⟨⟨D.length,by omega⟩,i⟩
+ | .produced j _,i => .original ⟨⟨j.val,by have:=j.isLt;omega⟩,i⟩
+ | .copied t pos,_=> .identity t pos
+noncomputable def PNode.value {D:aJ}{b:F0→Nat}(n:PNode D b)(x:F0→Bool):Bool:=
+ match n with
+ | .output=>table D (classify D b) x D.length
+ | .produced j _=>sim D (classify D b) x (14+j.val)
+ | .copied t _=>signal D (classify D b) x (producer D b t.val.1)
+theorem PNode.ownership {D:aJ}{b:F0→Nat}(n:PNode D b)(i:n.Occ):(n.lift i).owner=n.key:=by
+ cases n <;> rfl
 theorem PNode.cover {D:aJ} (h:a9 14 D) {b:F0→Nat} (n:PNode D b) (a c:F0→Bool) :
   (∑i:n.Occ,if (n.lift i).mask true a && (n.lift i).mask false c then 1 else 0)=
   (if n.value a && !n.value c then 1 else 0 : Nat) := by
@@ -2526,16 +2406,16 @@ theorem PNode.key_inj {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
   cases m with
   | output | produced =>have e:=congrArg Prod.snd eq;change t.val.2=0 at e;omega
   | copied q qpos=>have e:=ticketKey_inj h hb eq;subst q;rfl
-theorem PNode.lift_inj {D:aJ} {b:F0→Nat} (n:PNode D b) : Function.Injective n.lift := by
+theorem PNode.lift_inj {D:aJ}{b:F0→Nat}(n:PNode D b):Function.Injective n.lift:=by
  intro u v eq
  cases n with
- | copied => exact @Subsingleton.elim Unit inferInstance u v
+ | copied=>exact @Subsingleton.elim Unit inferInstance u v
  | output | produced =>
   have se:=PSlot.original.inj eq
   exact eq_of_heq (Sigma.mk.inj_iff.mp se).2
-abbrev Cell (D:aJ) (b:F0→Nat) := (n:PNode D b) × n.Occ
-theorem packed_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
-  Function.Injective (fun c:Cell D b=>((c.1.lift c.2).token h hb,port ((c.1.lift c.2).reader h hb))) := by
+abbrev Cell (D:aJ)(b:F0→Nat):=(n:PNode D b) × n.Occ
+theorem packed_cap {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b):
+  Function.Injective (fun c:Cell D b=>((c.1.lift c.2).token h hb,port ((c.1.lift c.2).reader h hb))):=by
  rintro ⟨n,i⟩ ⟨m,j⟩ eq
  have same:=PSlot.two_ports h hb eq
  have owners:=congrArg PSlot.owner same
@@ -2545,12 +2425,12 @@ theorem packed_cap {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
  subst m
  change n.lift i=n.lift j at same
  rw [PNode.lift_inj n same]
-theorem zero_is_extra {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-    (t:Ticket D b) (zero:t.val.2=0) : Residual D b t.val.1 := by
-  have ok:=(ticket_iff D b t.val.1 t.val.2).mp t.property
-  exact ticket_nonraw h hb _ _ t.property (ok.2.2.resolve_left (not_not_intro zero))
-noncomputable def ticketNode {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (t:Ticket D b) : PNode D b :=
+theorem zero_is_extra {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (t:Ticket D b)(zero:t.val.2=0):Residual D b t.val.1:=by
+ have ok:=(ticket_iff D b t.val.1 t.val.2).mp t.property
+ exact ticket_nonraw h hb _ _ t.property (ok.2.2.resolve_left (not_not_intro zero))
+noncomputable def ticketNode {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (t:Ticket D b):PNode D b:=
  if zero:t.val.2=0 then
   let real:=zero_is_extra h hb t zero
   let j:Fin D.length:=⟨t.val.1-14,by have inner:=real.2.1;have:=real.1;unfold aO at inner;omega⟩
@@ -2559,8 +2439,8 @@ noncomputable def ticketNode {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
    have eq:14+j.val=t.val.1:=by dsimp[j];have:=real.1;omega
    rw [eq];exact real)
  else .copied t (by omega)
-theorem ticket_node_key {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D b) :
-  (ticketNode h hb t).key=ticketKey t := by
+theorem ticket_node_key {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(t:Ticket D b):
+  (ticketNode h hb t).key=ticketKey t:=by
  unfold ticketNode
  split
  ·rename_i zero
@@ -2568,8 +2448,8 @@ theorem ticket_node_key {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket
   change (14+(t.val.1-14),0)=(stage (producer D b t.val.1),t.val.2)
   rw [residual_producer re,zero];congr 1;change 14+(t.val.1-14)=t.val.1;have:=re.1;omega
  ·rfl
-theorem node_listed {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (n:PNode D b) :
-  n=.output ∨ ∃t:Ticket D b,ticketNode h hb t=n := by
+theorem node_listed {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(n:PNode D b):
+  n=.output ∨ ∃t:Ticket D b,ticketNode h hb t=n:=by
  cases n with
  | output=>exact Or.inl rfl
  | copied t pos=>right;exact ⟨t,by simp [ticketNode,show t.val.2≠0 by omega]⟩
@@ -2583,8 +2463,8 @@ theorem node_listed {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (n:PNode D b)
   rw [ticket_node_key]
   change (stage (producer D b (14+j.val)),0)=(14+j.val,0)
   rw [residual_producer re];rfl
-theorem ticket_value {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D b) (x:F0→Bool) :
-  (ticketNode h hb t).value x=signal D (classify D b) x (producer D b t.val.1) := by
+theorem ticket_value {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(t:Ticket D b)(x:F0→Bool):
+  (ticketNode h hb t).value x=signal D (classify D b) x (producer D b t.val.1):=by
  unfold ticketNode;split
  ·rename_i zero
   have re:=zero_is_extra h hb t zero
@@ -2592,8 +2472,8 @@ theorem ticket_value {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D 
   change sim D _ x (14+(t.val.1-14))=sim D _ x t.val.1
   congr 1;have:=re.1;omega
  ·rfl
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
 theorem ordered_features {D:aJ} (h:a9 14 D) (size:D.length=27) {b:F0→Nat} (hb:dz 14 D b) :
   ∃pos:Ticket D b ≃ Fin (aN 14 D).card,
@@ -2636,11 +2516,11 @@ theorem ticket_single {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
   change signal D _ (single z) (producer D b w)=_
   rw [residual_producer re]
   exact sim_single h.1 (usual hb) z w (by unfold aO at inner;omega)
-theorem exact_empty {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
-  (univ.filter (fun t:Ticket D b=>∀z:F0,(ticketNode h hb t).value (single z)=false)).card=bu 14 D := by
+theorem exact_empty {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b):
+  (univ.filter (fun t:Ticket D b=>∀z:F0,(ticketNode h hb t).value (single z)=false)).card=bu 14 D:=by
  classical
  let E:Finset (Ticket D b):=univ.filter (fun t=>∀z:F0,(ticketNode h hb t).value (single z)=false)
- have mem (t:Ticket D b) : t∈E ↔ ¬(O 14 D t.val.1).Nonempty := by
+ have mem (t:Ticket D b):t∈E ↔ ¬(O 14 D t.val.1).Nonempty:=by
   simp only [E,mem_filter,mem_univ,true_and,ticket_single h hb]
   constructor
   ·rintro off ⟨z,hz⟩
@@ -2648,7 +2528,7 @@ theorem exact_empty {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
   ·intro off z;cases eq:val D (single z) t.val.1
    ·rfl
    ·exact (off ⟨z,bD.mpr eq⟩).elim
- have ident:E.image Subtype.val=(tickets D b).filter (fun t=>¬(O 14 D t.1).Nonempty) := by
+ have ident:E.image Subtype.val=(tickets D b).filter (fun t=>¬(O 14 D t.1).Nonempty):=by
   ext t
   constructor
   ·rintro g;obtain ⟨u,hu,rfl⟩:=mem_image.mp g;exact mem_filter.mpr ⟨u.property,(mem u).mp hu⟩
@@ -2657,9 +2537,9 @@ theorem exact_empty {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
  have both:=congrArg Finset.card ident
  rw [Finset.card_image_of_injective _ Subtype.val_injective,empty_tickets h hb] at both
  exact both
-theorem PSlot.ineligible_literal {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  {z:F0} (no:z∉aW 14 D) (s:PSlot D b) :
-  s.token h hb=(.inl z,0) ↔ ∃u:Slot D (classify D b),s=.original u ∧ u.tag=.inl z := by
+theorem PSlot.ineligible_literal {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  {z:F0}(no:z∉aW 14 D)(s:PSlot D b):
+  s.token h hb=(.inl z,0) ↔ ∃u:Slot D (classify D b),s=.original u∧u.tag=.inl z:=by
  classical
  cases s with
  | original u =>
@@ -2681,14 +2561,14 @@ theorem PSlot.ineligible_literal {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
     exact (no (Sum.inl.inj p ▸ (Classical.choose_spec n).1)).elim
    ·contradiction
   ·rintro ⟨_,e,_⟩;contradiction
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-theorem Term.mask_eval (t:Term) (bit:Bool) (x:F0→Bool) (y:Nat→Bool) (i:t.Occ)
-  (on:t.mask bit x y i=true) : t.eval x y=bit := by
+theorem Term.mask_eval (t:Term)(bit:Bool)(x:F0→Bool)(y:Nat→Bool)(i:t.Occ)
+  (on:t.mask bit x y i=true):t.eval x y=bit:=by
  induction t with
- | zero => exact nomatch i
- | raw _ | hole _ => exact beq_iff_eq.mp on
+ | zero=>exact nomatch i
+ | raw _ | hole _=>exact beq_iff_eq.mp on
  | gate k l r il ir =>
   cases i with
   | inl i =>
@@ -2699,16 +2579,16 @@ theorem Term.mask_eval (t:Term) (bit:Bool) (x:F0→Bool) (y:Nat→Bool) (i:t.Occ
    have right:=ir i ri
    have left:l.eval x y=k:=beq_iff_eq.mp other
    cases bit <;> cases k <;> simp_all [Term.eval,dm]
-theorem PNode.mask_value {D:aJ} (h:a9 14 D) {b:F0→Nat} (n:PNode D b) (i:n.Occ)
-  (bit:Bool) (x:F0→Bool) (on:(n.lift i).mask bit x=true) : n.value x=bit := by
+theorem PNode.mask_value {D:aJ}(h:a9 14 D){b:F0→Nat}(n:PNode D b)(i:n.Occ)
+  (bit:Bool)(x:F0→Bool)(on:(n.lift i).mask bit x=true):n.value x=bit:=by
  cases n with
- | output => exact Term.mask_eval _ bit x _ _ on
+ | output=>exact Term.mask_eval _ bit x _ _ on
  | produced j k =>
   have e:=Term.mask_eval (block D (classify D b) j.val) bit x (sim D (classify D b) x) i on
   exact (block_extra h _ x j.val j.isLt k).symm.trans e
- | copied t pos => exact beq_iff_eq.mp on
-theorem dm_mono (k a b c d:Bool) (ac:a=true→c=true) (bd:b=true→d=true) (on:dm k a b=true) :
-  dm k c d=true := by
+ | copied t pos=>exact beq_iff_eq.mp on
+theorem dm_mono (k a b c d:Bool)(ac:a=true→c=true)(bd:b=true→d=true)(on:dm k a b=true):
+  dm k c d=true:=by
  cases k with
  | false =>exact Bool.or_eq_true_iff.mpr ((Bool.or_eq_true_iff.mp on).imp ac bd)
  | true =>obtain ⟨x,y⟩:=Bool.and_eq_true_iff.mp on;exact Bool.and_eq_true_iff.mpr ⟨ac x,bd y⟩
@@ -2733,16 +2613,16 @@ theorem sim_mono {D:aJ} (wf:aV 14 D) (m:Nat→Mode) (a c:F0→Bool) (le:∀z,a z
    rw [eq,sim_gate wf m a j hj] at on
    rw [eq,sim_gate wf m c j hj]
    exact dm_mono _ _ _ _ _ (get (aZ D j) (by omega)) (get (aY D j) (by omega)) on
-theorem ticket_mono {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D b)
-  (a c:F0→Bool) (le:∀z,a z=true→c z=true) :
-  (ticketNode h hb t).value a=true→(ticketNode h hb t).value c=true := by
+theorem ticket_mono {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(t:Ticket D b)
+  (a c:F0→Bool)(le:∀z,a z=true→c z=true):
+  (ticketNode h hb t).value a=true→(ticketNode h hb t).value c=true:=by
  rw [ticket_value,ticket_value]
  by_cases n:Named D b t.val.1
  ·obtain ⟨z,hz,e⟩:=n;rw [←e,named_producer hb z hz];exact le z
  ·have re:=ticket_nonraw h hb _ _ t.property n
   rw [residual_producer re];exact sim_mono h.1 (classify D b) a c le t.val.1 (lt_trans re.2.1 (by unfold aO;omega))
-theorem ineligible_single {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (t:Ticket D b) {v:F0} (un:v∉aW 14 D) : (ticketNode h hb t).value (single v)=false := by
+theorem ineligible_single {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (t:Ticket D b){v:F0}(un:v∉aW 14 D):(ticketNode h hb t).value (single v)=false:=by
  rw [ticket_single]
  cases e:val D (single v) t.val.1
  ·rfl
@@ -2767,9 +2647,9 @@ theorem sim_mono_all (D:aJ) (m:Nat→Mode) (a c:F0→Bool) (le:∀z,a z=true→c
      | label z=>exact le z
     exact dm_mono _ _ _ _ _ (get _ cond.1) (get _ cond.2) on
    ·contradiction
-theorem Term.eval_mono (t:Term) (a c:F0→Bool) (x y:Nat→Bool)
-  (rawLe:∀z,a z=true→c z=true) (extraLe:∀w,x w=true→y w=true) :
-  t.eval a x=true→t.eval c y=true := by
+theorem Term.eval_mono (t:Term)(a c:F0→Bool)(x y:Nat→Bool)
+  (rawLe:∀z,a z=true→c z=true)(extraLe:∀w,x w=true→y w=true):
+  t.eval a x=true→t.eval c y=true:=by
  induction t with
  | zero=>simp [Term.eval]
  | raw z=>exact rawLe z
@@ -2787,21 +2667,21 @@ theorem main_single {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) (z:
  ·rfl
  ·have hit:=(main D m).eval_mono _ _ _ _ le (sim_mono_all D m _ _ le) (by simpa [table,block] using on)
   rw [main_negative h hD (usual hb) p l pl] at hit;contradiction
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-theorem ticket_not_raw {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D b) (z:F0) :
-  (producer D b t.val.1,t.val.2)≠(Sum.inl z,0) := by
+theorem ticket_not_raw {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(t:Ticket D b)(z:F0):
+  (producer D b t.val.1,t.val.2)≠(Sum.inl z,0):=by
  intro e
  have zero:=congrArg Prod.snd e
  have re:=zero_is_extra h hb t zero
  have tag:=congrArg Prod.fst e
  change producer D b t.val.1=Sum.inl z at tag
  rw [residual_producer re] at tag;contradiction
-abbrev Name (D:aJ) (b:F0→Nat) := F0⊕Ticket D b
-noncomputable def Name.token {D:aJ} {b:F0→Nat} : Name D b→Producer×Nat
-  | .inl z=>(.inl z,0)
-  | .inr t=>(producer D b t.val.1,t.val.2)
+abbrev Name (D:aJ)(b:F0→Nat):=F0⊕Ticket D b
+noncomputable def Name.token {D:aJ}{b:F0→Nat}:Name D b→Producer×Nat
+ | .inl z=>(.inl z,0)
+ | .inr t=>(producer D b t.val.1,t.val.2)
 theorem Name.injective {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
   Function.Injective (Name.token (D:=D) (b:=b)) := by
  intro u v eq
@@ -2818,27 +2698,27 @@ theorem Name.injective {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) :
    change wire D b (producer D b t.val.1)=wire D b (producer D b s.val.1) at wireEq
    rw [producer_wire,producer_wire] at wireEq
    exact congrArg Sum.inr (Subtype.ext (Sigma.ext wireEq (heq_of_eq (congrArg Prod.snd eq))))
-theorem exists_name {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (s:PSlot D b) :
-  ∃l:Name D b,Name.token l=s.token h hb := by
+theorem exists_name {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(s:PSlot D b):
+  ∃l:Name D b,Name.token l=s.token h hb:=by
  rcases s.feature_input h hb with ⟨z,eq⟩|⟨t,eq,_⟩
  ·exact ⟨.inl z,eq.symm⟩
  ·exact ⟨.inr t,eq.symm⟩
-noncomputable def PSlot.name {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (s:PSlot D b) :
-    Name D b:=Classical.choose (exists_name h hb s)
-theorem PSlot.name_spec {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (s:PSlot D b) :
-    Name.token (s.name h hb)=s.token h hb := Classical.choose_spec (exists_name h hb s)
-theorem ticket_proper {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (t:Ticket D b) :
-    ticketNode h hb t≠.output := by unfold ticketNode;split <;> intro e <;> contradiction
-noncomputable def indexTickets {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b ≃ Fin q) (i:Fin (q+1)) : PNode D b :=
-  if hi:i.val<q then ticketNode h hb (pos.symm ⟨i.val,hi⟩) else .output
-theorem index_last {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b≃Fin q) : indexTickets h hb pos (Fin.last q)=.output := by simp [indexTickets]
-theorem index_feature {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b≃Fin q) (t:Ticket D b) :
-    indexTickets h hb pos (pos t).castSucc=ticketNode h hb t := by simp [indexTickets]
-theorem index_bij {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) : Function.Bijective (indexTickets h hb pos) := by
+noncomputable def PSlot.name {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(s:PSlot D b):
+  Name D b:=Classical.choose (exists_name h hb s)
+theorem PSlot.name_spec {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(s:PSlot D b):
+  Name.token (s.name h hb)=s.token h hb:=Classical.choose_spec (exists_name h hb s)
+theorem ticket_proper {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)(t:Ticket D b):
+  ticketNode h hb t≠.output:=by unfold ticketNode;split <;> intro e <;> contradiction
+noncomputable def indexTickets {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b ≃ Fin q)(i:Fin (q+1)):PNode D b:=
+ if hi:i.val<q then ticketNode h hb (pos.symm ⟨i.val,hi⟩) else .output
+theorem index_last {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q):indexTickets h hb pos (Fin.last q)=.output:=by simp [indexTickets]
+theorem index_feature {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(t:Ticket D b):
+  indexTickets h hb pos (pos t).castSucc=ticketNode h hb t:=by simp [indexTickets]
+theorem index_bij {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q):Function.Bijective (indexTickets h hb pos):=by
  constructor
  ·intro i j eq
   unfold indexTickets at eq
@@ -2855,27 +2735,27 @@ theorem index_bij {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
  ·intro n;rcases node_listed h hb n with out|⟨t,eq⟩
   ·exact ⟨Fin.last q,(index_last h hb pos).trans out.symm⟩
   ·exact ⟨(pos t).castSucc,(index_feature h hb pos t).trans eq⟩
-noncomputable def hosts {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b ≃ Fin q) : Fin (q+1)≃PNode D b := Equiv.ofBijective _ (index_bij h hb pos)
-noncomputable def labels {D:aJ} {b:F0→Nat} {q:Nat} (pos:Ticket D b ≃ Fin q) :
-    Name D b≃Fin (14+q) := (Equiv.sumCongr (Equiv.refl _) pos).trans finSumFinEquiv
-theorem labels_raw {D:aJ} {b:F0→Nat} {q:Nat} (pos:Ticket D b≃Fin q) (z:F0) :
-    labels pos (.inl z)=Fin.castAdd q z := rfl
-theorem labels_feature {D:aJ} {b:F0→Nat} {q:Nat} (pos:Ticket D b≃Fin q) (t:Ticket D b) :
-    labels pos (.inr t)=Fin.natAdd 14 (pos t) := rfl
-noncomputable def portID {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b≃Fin q) (c:Cell D b) : Fin (14+q)×Fin 2 :=
-  (labels pos ((c.1.lift c.2).name h hb),port ((c.1.lift c.2).reader h hb))
-theorem portID_inj {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) : Function.Injective (portID h hb pos) := by
+noncomputable def hosts {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b ≃ Fin q):Fin (q+1)≃PNode D b:=Equiv.ofBijective _ (index_bij h hb pos)
+noncomputable def labels {D:aJ}{b:F0→Nat}{q:Nat}(pos:Ticket D b ≃ Fin q):
+  Name D b≃Fin (14+q):=(Equiv.sumCongr (Equiv.refl _) pos).trans finSumFinEquiv
+theorem labels_raw {D:aJ}{b:F0→Nat}{q:Nat}(pos:Ticket D b≃Fin q)(z:F0):
+  labels pos (.inl z)=Fin.castAdd q z:=rfl
+theorem labels_feature {D:aJ}{b:F0→Nat}{q:Nat}(pos:Ticket D b≃Fin q)(t:Ticket D b):
+  labels pos (.inr t)=Fin.natAdd 14 (pos t):=rfl
+noncomputable def portID {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(c:Cell D b):Fin (14+q)×Fin 2:=
+ (labels pos ((c.1.lift c.2).name h hb),port ((c.1.lift c.2).reader h hb))
+theorem portID_inj {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q):Function.Injective (portID h hb pos):=by
  intro a c eq
  have name:=(labels pos).injective (congrArg Prod.fst eq)
  have tok:=congrArg Name.token name
  rw [PSlot.name_spec,PSlot.name_spec] at tok
  have side:=congrArg (fun p:Fin (14+q)×Fin 2=>p.2) eq
  exact packed_cap h hb (Prod.ext tok side)
-theorem PSlot.ineligible_port {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
-  (s:PSlot D b) {z:F0} (un:z∉aW 14 D) (eq:s.name h hb=.inl z) : port (s.reader h hb)=0 := by
+theorem PSlot.ineligible_port {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b)
+  (s:PSlot D b){z:F0}(un:z∉aW 14 D)(eq:s.name h hb=.inl z):port (s.reader h hb)=0:=by
  have t:=s.name_spec h hb
  rw [eq] at t
  obtain ⟨u,rfl,tag⟩:=(PSlot.ineligible_literal h hb un s).mp t.symm
@@ -2883,84 +2763,83 @@ theorem PSlot.ineligible_port {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b)
  have low:fuel D b u.tag≤1:=tag ▸ small_ineligible (b:=b) un
  change (if rankIn D b u.tag u rfl≤fuel D b u.tag-2 then (0:Fin 2) else 1)=0
  rw [ite_eq_left (by omega)]
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
 abbrev Port (q:Nat):=Fin (14+q)×Fin 2
 abbrev Input:=F0→Bool
-def ends (i:Fin 21) : F0×F0 :=
-  ([(0,7),(0,8),(0,10),(1,7),(1,9),(1,13),(2,8),(2,12),(2,13),(3,7),(3,11),
-    (3,12),(4,10),(4,11),(4,13),(5,9),(5,10),(5,12),(6,8),(6,9),(6,11)] : List (F0×F0)).getD i.val (0,7)
+def ends (i:Fin 21):F0×F0:=
+ let p:=GateLowerBound._B.e8.getD i.val (0,7);(Fin.ofNat 14 p.1,Fin.ofNat 14 p.2)
 set_option maxHeartbeats 0 in
-theorem end_edge : ∀i:Fin 21,aH (ends i).1 (ends i).2 := by decide +kernel
-def criticalTest (i:Fin 21) : Fin 56:=⟨i.val,by have:=i.isLt;omega⟩
-def singletonTest (v:F0) : Fin 56:=⟨21+v.val,by have:=v.isLt;omega⟩
-def flagTest (i:Fin 21) : Fin 56:=⟨35+i.val,by have:=i.isLt;omega⟩
-def flagRow (i:Fin 21) : Fin 35:=⟨i.val,by have:=i.isLt;omega⟩
-def rowTest (r:Fin 35) : Fin 56:=if e:r.val<21 then flagTest ⟨r.val,e⟩ else ⟨r.val,by have:=r.isLt;omega⟩
-def testMask (i : Fin 56) : Nat := (0x2100240050102010802208040810104100820200888011004041200208080821004101020600040008001000200040008001000200040008001000200043182488a0518312115108c06912282122910d0600d11284a30410a520e088241b0131050a >>> (14*i.val)) &&& 16383
-def testInput (i:Fin 56) (z:F0) : Bool := (testMask i).testBit z.val
-theorem test_critical (i:Fin 21) : testInput (criticalTest i)=critical (ends i).1 (ends i).2 := by
-  funext z
-  revert i z
-  decide +kernel
-theorem test_single (v:F0) : testInput (singletonTest v)=single v := by
-  funext z
-  revert v z
-  decide +kernel
-theorem test_flag (i:Fin 21) : testInput (flagTest i)=aL (ends i).1 (ends i).2 := by
-  funext z
-  revert i z
-  decide +kernel
-theorem row_flag (i:Fin 21) : rowTest (flagRow i)=flagTest i := by simp [rowTest,flagRow,i.isLt]
-noncomputable def lookup {A B:Type} (f:A→B) (v:B) : Option A :=
-  open Classical in if h:∃a,f a=v then some (Classical.choose h) else none
-theorem lookup_of {A B:Type} {f:A→B} (inj:Function.Injective f) (a:A) : lookup f (f a)=some a := by
-  classical
-  have e:∃t,f t=f a:=⟨a,rfl⟩
-  simp only [lookup,dite_eq_left e,Option.some.injEq]
-  exact inj (Classical.choose_spec e)
-theorem lookup_spec {A B:Type} {f:A→B} {v:B} {a:A} (h:lookup f v=some a) : f a=v := by
+theorem end_edge: ∀i:Fin 21,aH (ends i).1 (ends i).2:=by decide +kernel
+def criticalTest (i:Fin 21):Fin 56:=⟨i.val,by have:=i.isLt;omega⟩
+def singletonTest (v:F0):Fin 56:=⟨21+v.val,by have:=v.isLt;omega⟩
+def flagTest (i:Fin 21):Fin 56:=⟨35+i.val,by have:=i.isLt;omega⟩
+def flagRow (i:Fin 21):Fin 35:=⟨i.val,by have:=i.isLt;omega⟩
+def rowTest (r:Fin 35):Fin 56:=if e:r.val<21 then flagTest ⟨r.val,e⟩ else ⟨r.val,by have:=r.isLt;omega⟩
+def testMask (i:Fin 56):Nat:=(0x2100240050102010802208040810104100820200888011004041200208080821004101020600040008001000200040008001000200040008001000200043182488a0518312115108c06912282122910d0600d11284a30410a520e088241b0131050a >>> (14*i.val)) &&& 16383
+def testInput (i:Fin 56)(z:F0):Bool:=(testMask i).testBit z.val
+theorem test_critical (i:Fin 21):testInput (criticalTest i)=critical (ends i).1 (ends i).2:=by
+ funext z
+ revert i z
+ decide +kernel
+theorem test_single (v:F0):testInput (singletonTest v)=single v:=by
+ funext z
+ revert v z
+ decide +kernel
+theorem test_flag (i:Fin 21):testInput (flagTest i)=aL (ends i).1 (ends i).2:=by
+ funext z
+ revert i z
+ decide +kernel
+theorem row_flag (i:Fin 21):rowTest (flagRow i)=flagTest i:=by simp [rowTest,flagRow,i.isLt]
+noncomputable def lookup {A B:Type}(f:A→B)(v:B):Option A:=
+ open Classical in if h:∃a,f a=v then some (Classical.choose h) else none
+theorem lookup_of {A B:Type}{f:A→B}(inj:Function.Injective f)(a:A):lookup f (f a)=some a:=by
+ classical
+ have e:∃t,f t=f a:=⟨a,rfl⟩
+ simp only [lookup,dite_eq_left e,Option.some.injEq]
+ exact inj (Classical.choose_spec e)
+theorem lookup_spec {A B:Type}{f:A→B}{v:B}{a:A}(h:lookup f v=some a):f a=v:=by
  classical
  unfold lookup at h;split at h
  ·rename_i e
   exact Option.some.inj h ▸ Classical.choose_spec e
  ·contradiction
 structure Tables (q:Nat) where
- value : Fin (q+1)→Fin 56→Bool
- host : Port q→Fin (q+1)
- live : Port q→Bool
- row : Port q→Fin 35→Bool
- col : Port q→Fin 56→Bool
-noncomputable def compile {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-   (pos:Ticket D b≃Fin q) : Tables q :=
+ value:Fin (q+1)→Fin 56→Bool
+ host:Port q→Fin (q+1)
+ live:Port q→Bool
+ row:Port q→Fin 35→Bool
+ col:Port q→Fin 56→Bool
+noncomputable def compile {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+   (pos:Ticket D b≃Fin q):Tables q:=
  let id:=portID h hb pos
  let node:=hosts h hb pos
- { value :=fun f c=>(node f).value (testInput c)
-   host :=fun p=>((lookup id p).map (fun c=>node.symm c.1)).getD (Fin.last q)
-   live :=fun p=>(lookup id p).isSome
-   row :=fun p r=>(lookup id p).any (fun c=>(c.1.lift c.2).mask true (testInput (rowTest r)))
-   col :=fun p i=>(lookup id p).any (fun c=>(c.1.lift c.2).mask false (testInput i)) }
-theorem compiled_cell {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) (c:Cell D b) :
+ { value:=fun f c=>(node f).value (testInput c)
+   host:=fun p=>((lookup id p).map (fun c=>node.symm c.1)).getD (Fin.last q)
+   live:=fun p=>(lookup id p).isSome
+   row:=fun p r=>(lookup id p).any (fun c=>(c.1.lift c.2).mask true (testInput (rowTest r)))
+   col:=fun p i=>(lookup id p).any (fun c=>(c.1.lift c.2).mask false (testInput i)) }
+theorem compiled_cell {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(c:Cell D b):
   let T:=compile h hb pos
   let p:=portID h hb pos c
-  T.live p=true ∧ T.host p=(hosts h hb pos).symm c.1 ∧
+  T.live p=true∧T.host p=(hosts h hb pos).symm c.1 ∧
   (∀r,T.row p r=(c.1.lift c.2).mask true (testInput (rowTest r))) ∧
-  (∀i,T.col p i=(c.1.lift c.2).mask false (testInput i)) := by
+  (∀i,T.col p i=(c.1.lift c.2).mask false (testInput i)):=by
  simp [compile,lookup_of (portID_inj h hb pos)]
-theorem port_cases {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) (p:Port q) :
+theorem port_cases {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(p:Port q):
   let T:=compile h hb pos
-  (T.live p=false ∧ (∀r,T.row p r=false) ∧ ∀i,T.col p i=false) ∨ ∃c:Cell D b,portID h hb pos c=p := by
+  (T.live p=false∧(∀r,T.row p r=false) ∧ ∀i,T.col p i=false) ∨ ∃c:Cell D b,portID h hb pos c=p:=by
  cases k:lookup (portID h hb pos) p with
  | none=>left;simp [compile,k]
  | some c=>exact Or.inr ⟨c,lookup_spec k⟩
-theorem local_unique {D:aJ} (h:a9 14 D) {b:F0→Nat} (n:PNode D b) (a d:Input)
-  (yes:n.value a=true) (no:n.value d=false) :
-  ∃!i:n.Occ,(n.lift i).mask true a=true ∧ (n.lift i).mask false d=true := by
+theorem local_unique {D:aJ}(h:a9 14 D){b:F0→Nat}(n:PNode D b)(a d:Input)
+  (yes:n.value a=true)(no:n.value d=false):
+  ∃!i:n.Occ,(n.lift i).mask true a=true∧(n.lift i).mask false d=true:=by
  classical
- let S:Finset n.Occ:=univ.filter (fun i=>(n.lift i).mask true a=true ∧ (n.lift i).mask false d=true)
+ let S:Finset n.Occ:=univ.filter (fun i=>(n.lift i).mask true a=true∧(n.lift i).mask false d=true)
  have cov:=PNode.cover h n a d
  have one:S.card=1:=by
   rw [yes,no] at cov
@@ -2996,11 +2875,11 @@ theorem global_unique {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
   subst m
   have idx:k=j:=uniq k ⟨(rr.2.2.1 r).symm.trans pr,(rr.2.2.2 i).symm.trans pi⟩
   subst k;rfl
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
 def Tables.literal {q:Nat} (T:Tables q) (v:Fin (14+q)) (i:Fin 56) : Bool :=
-  Fin.addCases (fun z:F0=>testInput i z) (fun j:Fin q=>T.value j.castSucc i) v
+ Fin.addCases (fun z:F0=>testInput i z) (fun j:Fin q=>T.value j.castSucc i) v
 structure Valid {q:Nat} (I:Finset F0) (E:Nat) (T:Tables q) : Prop where
  output : ∀c,T.value (Fin.last q) c=decide (35≤c.val)
  monotone : ∀f:Fin q,∀a d:Fin 56,(∀z,testInput a z=true→testInput d z=true)→
@@ -3022,12 +2901,12 @@ structure Valid {q:Nat} (I:Finset F0) (E:Nat) (T:Tables q) : Prop where
   (∀a d:Fin 56,(∀z,z≠v→testInput a z=true→testInput d z=true)→
    ∀j:Fin q,j.val<(T.host p).val→T.value j.castSucc a=true→T.value j.castSucc d=true) ∧
   (∀z:F0,T.value (T.host p) (singletonTest z)=false)
-theorem host_feature {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-    (pos:Ticket D b≃Fin q) (t:Ticket D b) :
-    hosts h hb pos (pos t).castSucc=ticketNode h hb t := index_feature h hb pos t
-theorem compiled_feature {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) (t:Ticket D b) (i:Fin 56) :
-  (compile h hb pos).value (pos t).castSucc i=(ticketNode h hb t).value (testInput i) := by
+theorem host_feature {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(t:Ticket D b):
+  hosts h hb pos (pos t).castSucc=ticketNode h hb t:=index_feature h hb pos t
+theorem compiled_feature {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(t:Ticket D b)(i:Fin 56):
+  (compile h hb pos).value (pos t).castSucc i=(ticketNode h hb t).value (testInput i):=by
  change (hosts h hb pos _).value _=_
  rw [host_feature]
 theorem label_value {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
@@ -3098,9 +2977,9 @@ theorem earlier_port {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
   rw [index]
   have before':before (ticketKey t) (ticketKey u):=(ticket_node_key h hb u) ▸ (ue ▸ ord)
   simpa [t] using (sorted t u).mp before'
-theorem one_port {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) (v:F0) (iv:v∉aW 14 D) :
-  (compile h hb pos).live (Fin.castAdd q v,1)=false := by
+theorem one_port {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(v:F0)(iv:v∉aW 14 D):
+  (compile h hb pos).live (Fin.castAdd q v,1)=false:=by
  rcases port_cases h hb pos (Fin.castAdd q v,1) with ⟨dead,_,_⟩|⟨c,eq⟩
  ·exact dead
  ·have named:((c.1.lift c.2).name h hb)=.inl v:=(labels pos).injective (congrArg Prod.fst eq)
@@ -3108,11 +2987,11 @@ theorem one_port {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
   have one:=congrArg Prod.snd eq
   change port ((c.1.lift c.2).reader h hb)=1 at one
   rw [zero] at one;contradiction
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
-theorem original_cell {D:aJ} {b:F0→Nat} (s:Slot D (classify D b)) :
-  ∃c:Cell D b,c.1.lift c.2=.original s := by
+theorem original_cell {D:aJ}{b:F0→Nat}(s:Slot D (classify D b)):
+  ∃c:Cell D b,c.1.lift c.2=.original s:=by
  obtain ⟨⟨j,sz⟩,i⟩:=s
  by_cases inside:j<D.length
  ·have ext:classify D b (14+j)=.extra:=by
@@ -3125,9 +3004,9 @@ theorem original_cell {D:aJ} {b:F0→Nat} (s:Slot D (classify D b)) :
   exact ⟨⟨.produced ⟨j,inside⟩ ext,i⟩,rfl⟩
  ·have eq:j=D.length:=by omega
   subst j;exact ⟨⟨.output,i⟩,rfl⟩
-theorem output_table {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-  (pos:Ticket D b≃Fin q) (i:Fin 56) :
-  (compile h hb pos).value (Fin.last q) i=decide (35 ≤ i.val) := by
+theorem output_table {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+  (pos:Ticket D b≃Fin q)(i:Fin 56):
+  (compile h hb pos).value (Fin.last q) i=decide (35 ≤ i.val):=by
  change (indexTickets h hb pos (Fin.last q)).value (testInput i)=_
  rw [index_last]
  by_cases low:i.val<21
@@ -3144,50 +3023,45 @@ theorem output_table {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q
   have eq:i=flagTest e:=Fin.ext (by dsimp [flagTest,e];omega)
   rw [eq,test_flag]
   simpa [PNode.value,table,block,flagTest] using main_positive h hD (usual hb) _ _ (end_edge e)
-end Fano.Holes
+end
+end Holes
+end Fano
 end
 namespace GateLowerBound
 open Finset
 open PEqualNP.CircuitLowerBounds
-def finiteFamily : List o :=
-  [∅, {0}, {0,1}, {0,9}, {0,1,2}, {0,1,3}, {0,1,11},
-   {0,1,2,3}, {0,1,2,5}, {0,1,2,11}, {0,1,11,12}, {0,1,2,3,4}, {0,1,2,5,11}]
-theorem canonicalFamily {I:o} (h : I ∈ _B.d3) (size : I.card ≤ 5) : I ∈ finiteFamily := by
+def finiteFamily:List o:=
+ [∅,{0},{0,1},{0,9},{0,1,2},{0,1,3},{0,1,11},
+  {0,1,2,3},{0,1,2,5},{0,1,2,11},{0,1,11,12},{0,1,2,3,4},{0,1,2,5,11}]
+theorem canonicalFamily {I:o}(h:I∈_B.d3)(size:I.card≤5):I∈finiteFamily:=by
  rcases _B.mN I h with seven|six|⟨_,rfl|rfl⟩|⟨_,rfl|rfl|rfl|rfl⟩|⟨_,rfl|rfl|rfl⟩|⟨_,rfl|rfl⟩|⟨_,rfl⟩
  ·omega
  ·omega
  all_goals decide
 end GateLowerBound
-open PEqualNP.Outside.L_meta_11158.GateLowerBound renaming aE → bo, aW → bi, gb → eX, ao → ba, fY → fO, kN → jS, lU → pJ, j6 → me, co → d9, fG → eG, cP → d4, cB → dC, cr → de, ef → eU, fy → gQ, nQ → oH, aN → cl, iF → fJ, b7 → dp, df → fT, kG → o0, jK → nb, ke → ie
-open PEqualNP.Outside.L_meta_11158.GateLowerBound._B renaming oC → pm, dT → gv, nc → ob, aK → bn, fo → nc
+open PEqualNP.Outside.L_meta_11158.GateLowerBound renaming aE → bo,aW → bi,gb → eX,ao → ba,fY → fO,kN → jS,lU → pJ,j6 → me,co → d9,fG → eG,cP → d4,cB → dC,cr → de,ef → eU,fy → gQ,nQ → oH,aN → cl,iF → fJ,b7 → dp,df → fT,kG → o0,jK → nb,ke → ie
+open PEqualNP.Outside.L_meta_11158.GateLowerBound._B renaming oC → pm,dT → gv,nc → ob,aK → bn,fo → nc
 section
 namespace Fano
+section
 open PEqualNP
 open PEqualNP.CircuitLowerBounds PEqualNP.MetaComplexity Finset Relation
-variable {n : Nat} {G : Fin n → Fin n → Prop} {D : aJ}
+variable {n:Nat}{G:Fin n→Fin n→Prop}{D:aJ}
 abbrev mU:=@Finset.mem_union
 abbrev mX:=@Finset.mem_singleton_self
 abbrev cS:=@Finset.card_singleton
-abbrev iL:=@Finset.inter_subset_left
-abbrev iR:=@Finset.inter_subset_right
 abbrev sS:=@Finset.singleton_subset_iff
-abbrev nN:=@Finset.not_nonempty_empty
 abbrev eF:=@Finset.eq_empty_iff_forall_notMem
 abbrev eO:=@Finset.eq_empty_of_forall_notMem
 abbrev bQ:=@Bool.false_eq_true
 abbrev nS:=@Ne.symm
-abbrev af:=@Finset.card_image_of_injective
-abbrev ag:=@Finset.card_filter_add_card_filter_not
 abbrev iF:=@ite_false
 abbrev iT:=@ite_true
 abbrev nO:=@not_or
-abbrev ak:=@Finset.sum_le_sum_of_subset
-abbrev an:=@Nat.mul_le_mul_left
-abbrev av:=@Bool.and_true
 abbrev ay:=@Prod.mk.injEq
 lemma dV (hG:bI G)(hC:bG n G D):O n D (aO n D)=∅:=
  eF.2
-  (λv hv=>go hG v ((hC _).1 (bD.1 hv)))
+ (λv hv=>go hG v ((hC _).1 (bD.1 hv)))
 lemma dZ (hG:bI G)(hS:aV n D)(hC:bG n G D)(v:Fin n)(b:Nat)(m:fK n D b v.val):O n D b⊆{v}:=by
  intro u hu;rw[mS];by_contra a3;obtain ⟨a1,k,l,-⟩:=hG;obtain ⟨z,a4,r⟩:=l v u (nS a3);have a2:val D (aL u z) b=true:=cf hS hu (by simp[aL]);have a5:val D (bs v (aL u z)) b=true:=cf hS hu (by simp[bs,aL]);have a0:=k5 hS _ _ v (eM v (aL u z)) b m (by rw[a2,a5]);have h1:¬cN G (aL u z):=by
   rintro ⟨a,c,h,ha,p⟩;simp only[aL,bO,dT] at ha p;rcases ha with ha|ha<;>rcases p with p|p<;>rw[ha,p] at h
@@ -3198,7 +3072,7 @@ lemma dZ (hG:bI G)(hS:aV n D)(hC:bG n G D)(v:Fin n)(b:Nat)(m:fK n D b v.val):O n
  have h2:cN G (bs v (aL u z)):=⟨v,z,a4,d7 v _,by simp[bs,aL]⟩;have h3:=(hC _).mpr h2;rw[← a0] at h3;exact h1 ((hC _).mp h3)
 lemma i8 (hG:bI G)(hS:aV n D)(hC:bG n G D){v:Fin n}(hv:v∈aN n D){w:Nat}(hw:v∈O n D w):O n D w={v}:=
  Subset.antisymm (dZ hG hS hC v w (c9 hS (fJ hS hv hw)))
-  (sS.mpr hw)
+ (sS.mpr hw)
 lemma jp (hG:bI G)(hS:aV n D)(hC:bG n G D){u v:Fin n}(a5:G u v):∃j,j<D.length/\bf D j=true/\val D (aL u v) (n+j)=true/\u∉O n D (n+j)/\v∉O n D (n+j)/\∃s:Bool,u∈O n D (W D (j,s))/\v∉O n D (W D (j,s))/\v∈O n D (W D (j,!s))/\u∉O n D (W D (j,!s)):=by
  classical
  have a0:∃w,val D (aL u v) w=true/\u∉O n D w/\v∉O n D w:=⟨aO n D,(hC _).2 (oH a5),by rw[dV hG hC];simp,by rw[dV hG hC];simp⟩;obtain ⟨k,m,l⟩:=Nat.find_spec a0;have p:∀a,a<Nat.find a0->val D (aL u v) a=true->u∈O n D a\/v∈O n D a:=(by intro a ha a6;by_contra hc;rw[nO] at hc;exact Nat.find_min a0 ha ⟨a6,hc.1,hc.2⟩);generalize Nat.find a0=w at k m l p;have a7:w<n+D.length:=(by by_contra hc;rw[dS D _ w Y] at k;exact bF k);have hn:n≤w:=by
@@ -3222,11 +3096,10 @@ lemma jp (hG:bI G)(hS:aV n D)(hC:bG n G D){u v:Fin n}(a5:G u v):∃j,j<D.length/
   ·have hB:v∉O n D (aY D j):=l hA;have a2:u∈O n D (aY D j):=(p _ hb k.2).resolve_right hB;exact ⟨true,by simpa[W] using a2,by simpa[W] using hB,by simpa[W] using hA,by simpa[W] using λh=>m h a2⟩
 lemma eJ (hG:bI G)(h:a9 n D)(hC:bG n G D){v:Fin n}(hv:v∈aN n D):∃e:A0,e.1<D.length/\bf D e.1=true/\O n D (W D e)={v}/\O n D (n+e.1)=∅/\(∀a,G v a->a∈O n D (W D (e.1,!e.2)))/\bo n D (ba n D {v})={e}/\bi n D (ba n D {v})=∅:=by
  have hS:=h.1;have a8:=d9 h {v} (by rw[dV hG hC];simp);rw[o0 hv,cS] at a8;have k:∀a,G v a->∃j s,j<D.length/\bf D j=true/\(j,s)∈bo n D (ba n D {v})/\a∈O n D (W D (j,!s)):=(by intro a p;obtain ⟨j,hj,ht,-,a7,-,s,h1,-,h3,-⟩:=jp hG hS hC p;exact ⟨j,s,hj,ht,fT.mpr ⟨hj,h1,a7⟩,h3⟩);obtain ⟨a0,a6,-⟩:=hG.2.2.2 v v;obtain ⟨j0,s0,a2,a5,r,-⟩:=k a0 a6;have m:(bo n D (ba n D {v})).card=1:=(by have:=cO.mpr ⟨_,r⟩;omega);have a3:bi n D (ba n D {v})=∅:=cZ.mp Y;obtain ⟨e,he⟩:=ac.mp m;rw[he,mS] at r;subst r;have l:O n D (W D (j0,s0))={v}:=i8 hG hS hC hv
-   (fT.mp (by rw[he];exact mX _)).2.1
+  (fT.mp (by rw[he];exact mX _)).2.1
  have a4:v∉O n D (n+j0):=(fT.mp (by rw[he];exact mX _)).2.2;refine ⟨(j0,s0),a2,a5,l,?_,?_,he,a3⟩
  ·refine eO (λx hx=>?_);have a1:=de hS a2 a5 s0 hx;rw[l,mS] at a1;exact a4 (a1▸hx)
  ·intro a p;obtain ⟨j,s,-,-,hm,ha⟩:=k a p;rw[he,mS] at hm;rw[ay] at hm;obtain ⟨rfl,rfl⟩:=hm;exact ha
-lemma ij (k:bI G)(h:a9 n D)(m:bG n G D){u v:Fin n}(p:G u v):u∈aW n D\/v∈aW n D:=by by_contra hc;rw[nO] at hc;obtain ⟨eu,-,-,-,-,a0,a1,-⟩:=eJ k h m (cl.mpr hc.1);obtain ⟨ev,-,-,a5,-,-,r,-⟩:=eJ k h m (cl.mpr hc.2);obtain ⟨j,hj,-,-,l,a4,s,h1,-,h3,-⟩:=jp k h.1 m p;have m1:(j,s)∈bo n D (ba n D {u}):=fT.mpr ⟨hj,h1,l⟩;have m2:(j,!s)∈bo n D (ba n D {v}):=fT.mpr ⟨hj,h3,a4⟩;rw[a1,mS] at m1;rw[r,mS] at m2;subst m1;subst m2;obtain ⟨a,a3,a2⟩:=k.2.2.2 u v;have h5:a∈O n D (W D (j,!s)):=a0 a a3;rw[a5,mS] at h5;exact a2 h5
 lemma dB (hG:bI G)(p:aV n D)(hC:bG n G D):∃b:Fin n->Nat,dz n D b:=by
  classical
  have h:∀v:Fin n,∃b,v∈aW n D->2≤aS D b/\O n D b={v}/\aU n D v.val b/\∀w,2≤aS D w->v∈O n D w->b≤w:=by
@@ -3245,10 +3118,11 @@ lemma cr (hG:bI G)(h:a9 n D)(r:bG n G D){i:Fin n}(p:i∈aN n D):aU n D i.val (aO
  have hp:rG (bk n D) i.val (aO n D):=md h i.val l;rcases nb hp with k|⟨b,k,m⟩
  ·exact oL k
  ·exact oR ⟨b,k,m,n0 hG h.1 r p k m⟩
-end Fano
-namespace Fano.Holes
+end
+namespace Holes
+section
 open Finset Surplus
-theorem chain_raw_occurs {D:aJ} (sh:aV 14 D) (b:F0→Nat) {v:F0}{w:Nat}
+theorem chain_raw_occurs {D:aJ}(sh:aV 14 D)(b:F0→Nat){v:F0}{w:Nat}
   (path:aU 14 D v.val w):(pre D (classify D b) w).count (.inl v)>0:=by
  induction path with
  | refl=>rw[pre_raw];simp[Term.count]
@@ -3300,7 +3174,7 @@ theorem ineligible_main_chain {D:aJ} (h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D
  change (∑t∈range (D.length+1),cnt t)=_ at total
  have sparse:=ineligible_cap h hb non
  omega
-theorem slot_main_chain {D:aJ} (h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)
+theorem slot_main_chain {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)
   {v:F0}(non:v∉aW 14 D){s:Slot D (classify D b)}(last:s.1.val=D.length)(tag:s.tag=.inl v):
   aU 14 D v.val (aO 14 D):=by
  apply ineligible_main_chain h hD hb non
@@ -3311,10 +3185,10 @@ theorem chain_no_branch_reach {D:aJ}(h:a9 14 D){v:F0}(chain:aU 14 D v.val (aO 14
  intro reach
  have lt:w<aO 14 D:=by have:=ew h.1 (show 1≤aS D w by omega);unfold aO;omega
  rcases gj h.1 chain reach with after|⟨before,ne⟩
- ·have :=bV h.1 (fun _ _ e=>e) after;omega
+ ·have:=bV h.1 (fun _ _ e=>e) after;omega
  ·rcases cH before with eq|⟨c,ec,_⟩
   ·exact ne eq
-  ·have :=ec.2;omega
+  ·have:=ec.2;omega
 theorem chain_flag_at_branch {D:aJ}(h:a9 14 D){v:F0}(chain:aU 14 D v.val (aO 14 D))
   (n:F0){w:Nat}(fan:2≤aS D w):val D (aL v n) w=val D (single n) w:=by
  by_contra ne
@@ -3349,11 +3223,11 @@ theorem rootRejectsIndependent {D:aJ} (h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 
   (pre D (classify D b) (aO 14 D)).eval x (sim D (classify D b) x)=false:=by
  rw[definition_exact h.1 _ _ _ (by unfold aO;omega)]
  exact Bool.eq_false_iff.mpr (fun on=>independent ((hD _).mp (sim_le h.1 (usual hb) x _ (by unfold aO;omega) on)))
-end Fano.Holes
-namespace Fano.Holes
+end
+section
 open Finset Surplus
 def saved (D:aJ)(m:Nat→Mode):Term:=
-  merge .zero (List.ofFn (fun j:Fin D.length=>residual (m (14+j.val)) (pre D m (14+j.val))))
+ merge .zero (List.ofFn (fun j:Fin D.length=>residual (m (14+j.val)) (pre D m (14+j.val))))
 def priorityMain (D:aJ)(m:Nat→Mode):Term:=.gate false (pre D m (aO 14 D)) (saved D m)
 theorem priorityMain_eval (D:aJ)(m:Nat→Mode)(x:F0→Bool)(y:Nat→Bool):
   (priorityMain D m).eval x y=(main D m).eval x y:=by
@@ -3361,8 +3235,8 @@ theorem priorityMain_eval (D:aJ)(m:Nat→Mode)(x:F0→Bool)(y:Nat→Bool):
  simp only[priorityMain,Term.eval,gop_false,Bool.or_eq_true,main,saved,merge_on]
  simp[Term.eval]
 theorem priorityMain_count (D:aJ)(m:Nat→Mode)(tag:F0⊕Nat):
-    (priorityMain D m).count tag=(main D m).count tag:=by
-  simp[priorityMain,main,saved,Term.count,merge_count]
+  (priorityMain D m).count tag=(main D m).count tag:=by
+ simp[priorityMain,main,saved,Term.count,merge_count]
 def extendedColumn (P R:Term)(x:F0→Bool)(y:Nat→Bool)(extended:Bool) :
   (Term.gate false P R).Occ→Bool:=
  fun i=>if extended then Sum.elim (P.mask false x y) (fun _=>false) i
@@ -3375,13 +3249,15 @@ theorem extendedColumn_supports (P R:Term)(x:F0→Bool)(y:Nat→Bool)(extended:B
  | true =>cases s with
   | inl a=>exact Term.supports P false x y a on
   | inr b=>exact Bool.noConfusion (show false=true from on)
-end Fano.Holes
-namespace Fano.Selective
+end
+end Holes
+namespace Selective
+section
 open Finset
-abbrev X:=F0 → Bool
+abbrev X:=F0→Bool
 def shore (v:F0):Bool:=decide (v.val<7)
 def maximal (i:F0):X:=fun w=>decide (w=i) || (shore w != shore i && !aQ i w)
-def tested (c:X):Prop:=(∃p l,aH p l ∧ c=critical p l) ∨ ∃i,c=maximal i
+def tested (c:X):Prop:=(∃p l,aH p l∧c=critical p l) ∨ ∃i,c=maximal i
 structure Net where
  S:Type
  last:Nat
@@ -3428,9 +3304,9 @@ structure Center (P:Net)(i:F0) where
  allCols:∀c,tested c → c i=false → (∃n,aH i n ∧ c n=true) → P.col own c
  privateCell:∀n,aH i n → P.required owner (aL i n) (maximal i)
 def selective (P:Net)(h:Nat)(n:F0):Prop:=
-  h<P.last ∧ P.signal h (single n)=true ∧ ∀z,shore z=shore n → P.signal h (single z)=true → z=n
+ h<P.last∧P.signal h (single n)=true ∧ ∀z,shore z=shore n→P.signal h (single z)=true→z=n
 lemma root_source {P:Net}{i n:F0}(C:Center P i)(adj:aH i n):
-  ∃s,P.atWire s≤C.owner ∧ P.tag s=.inl n ∧ P.row s (aL i n) ∧ P.col s (maximal i):=by
+  ∃s,P.atWire s≤C.owner∧P.tag s=.inl n∧P.row s (aL i n)∧P.col s (maximal i):=by
  apply P.source C.bound (C.privateCell n adj)
  intro z on off
  rcases (Bool.or_eq_true_iff.mp on) with hi|hn
@@ -3443,22 +3319,53 @@ lemma Center.conflict {P:Net}{i n:F0}(I:Center P i)(adj:aH i n){s:P.S}
   r inCol (I.allRows n adj) (I.allCols c cT no hit)
  rw[eq,I.tag] at t
  exact bW n ((Sum.inl.inj t) ▸ adj)
-end Fano.Selective
-namespace Fano.Selective
+end
+section
 open Finset
+def pairFlag (x y:F0):Fin 21:=
+ let a:=min x.val y.val;let b:=max x.val y.val
+ Fin.ofNat 21 ((0x3331a33908400c001992f82146020004192e94d605800b4a411004200002000e85000a328060100420000008442004000914d0bcc211d7360a854401100c2e90123 >>> (5*(b*(b+1)/2+a))) &&& 31)
+def remaining (n i j:F0):F0:=Fin.ofNat 14 ((((0x7411242afc0935:Nat) >>> (4*n.val)) &&& 15) ^^^ i.val ^^^ j.val)
+def geomNbr (n:F0)(a:Fin 3):F0:=Fin.ofNat 14 (((0x421532643540651620310b98ca9dbacb7dc8d97a87:Nat) >>> (4*(3*n.val+a.val))) &&& 15)
+theorem geomCover: ∀n i:F0,aQ n i=true∨aQ i n=true → ∃a:Fin 3,i=geomNbr n a:=by decide +kernel
+theorem geomOpp: ∀n i:F0,aQ i n=true→shore i != shore n:=by decide +kernel
+theorem geomAlign (n i x:F0)(ain:aQ i n=true)(sx:shore x=shore n)(ax:maximal i x=false): ∃a:Fin 3,x=geomNbr i a:=by
+ apply geomCover;left
+ have op:=geomOpp n i ain
+ unfold maximal at ax
+ cases si:shore i <;> cases sn:shore n <;> cases ix:aQ i x <;> simp_all
+theorem geomSplit {P:F0→Prop}(h0:P 0)(h1:P 1)(h2:P 2)(h3:P 3)(h4:P 4)(h5:P 5)(h6:P 6)(h7:P 7)(h8:P 8)(h9:P 9)(h10:P 10)(h11:P 11)(h12:P 12)(h13:P 13):∀n,P n:=by
+ intro ⟨n,hn⟩;have H:n=0∨n=1∨n=2∨n=3∨n=4∨n=5∨n=6∨n=7∨n=8∨n=9∨n=10∨n=11∨n=12∨n=13:=by omega
+ rcases H with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption
 set_option maxHeartbeats 0 in
 set_option synthInstance.maxSize 4096 in
 set_option maxRecDepth 4096 in
-theorem fano_centers : ∀i j n:F0,aQ i n=true → aQ j n=true → i≠j →
-  (maximal j i=false ∧ ∃x:F0,aQ i x=true ∧ maximal j x=true) ∧
-  (∀z:F0,shore z=shore n → maximal i z=false → maximal j z=false → z=n) ∧
-  (∃x:F0,shore x=shore n ∧ x≠n ∧ maximal i x=false) ∧
-  (∀x y:F0,shore x=shore n → x≠n → maximal i x=false →
-   shore y=shore n → y≠n → maximal j y=false →
-   ∃k p l:F0,aQ k n=true ∧ aQ p l=true ∧ critical p l k=true ∧
-    critical p l i=false ∧ critical p l j=false ∧ critical p l x=true ∧ critical p l y=true ∧
-    aQ i x=true ∧ aQ j y=true):=by
- decide +kernel
+theorem fano_centers: ∀i j n:F0,aQ i n=true→aQ j n=true→i≠j →
+  (maximal j i=false ∧ ∃x:F0,aQ i x=true∧maximal j x=true) ∧
+  (∀z:F0,shore z=shore n→maximal i z=false→maximal j z=false→z=n) ∧
+  (∃x:F0,shore x=shore n∧x≠n∧maximal i x=false) ∧
+  (∀x y:F0,shore x=shore n→x≠n→maximal i x=false →
+   shore y=shore n→y≠n→maximal j y=false →
+   ∃k p l:F0,aQ k n=true∧aQ p l=true∧critical p l k=true ∧
+    critical p l i=false∧critical p l j=false∧critical p l x=true∧critical p l y=true ∧
+    aQ i x=true∧aQ j y=true):=by
+ intro i j n ain ajn ne
+ obtain ⟨a,rfl⟩:=geomCover n i (Or.inr ain)
+ obtain ⟨b,rfl⟩:=geomCover n j (Or.inr ajn)
+ refine ⟨?_,?_,?_,?_⟩
+ rotate_left 3
+ ·intro x y hx xn ax hy yn by'
+  obtain ⟨u,rfl⟩:=geomAlign n _ x ain hx ax
+  obtain ⟨v,rfl⟩:=geomAlign n _ y ajn hy by'
+  let x:=geomNbr (geomNbr n a) u
+  let y:=geomNbr (geomNbr n b) v
+  let i:=geomNbr n a
+  let j:=geomNbr n b
+  let e:=pairFlag x y
+  refine ⟨remaining n i j,(Holes.ends e).1,(Holes.ends e).2,?_,(aK ..).mpr (Holes.end_edge e),?_⟩
+  ·dsimp only [x,y,i,j] at *;revert n a b u v;decide +kernel
+  ·rw [←Holes.test_critical];dsimp only [e];dsimp only [x,y,i,j] at *;revert n a b u v;decide +kernel
+ all_goals revert n a b;decide +kernel
 lemma Center.initial_label {P:Net}{i n:F0}(C:Center P i)(adj:aH i n){s:P.S}
   (le:P.atWire s≤C.owner)(yes:P.row s (aL i n))(no:P.col s (maximal i))
   (early:P.atWire s<C.owner):
@@ -3540,8 +3447,8 @@ theorem two_centers {P:Net}{i j n:F0}(I:Center P i)(J:Center P j)
  rcases P.two s t u n ts tt ut sdiff with e|e
  ·exact eliminate I ia rs ts ((aK ..).mp ix) cx ci sx (e ▸ uc)
  ·exact eliminate J ja rt tt ((aK ..).mp jy) cy cj ty (e ▸ uc)
-end Fano.Selective
-namespace Fano.Selective
+end
+section
 structure WeakCenter (P:Net)(i:F0) where
  owner:Nat
  bound:owner≤P.last
@@ -3599,22 +3506,35 @@ theorem two_ineligible {P:Net}{i j n:F0}(I:WeakCenter P i)(J:WeakCenter P j)
  rcases P.two s t u n ss tt ut neq with eq|eq
  ·exact block I ia sl ss sr ci ⟨x,(aK ..).mp ix,cx⟩ (eq ▸ uc)
  ·exact block J ja tl tt tr cj ⟨y,(aK ..).mp jy,cy⟩ (eq ▸ uc)
-end Fano.Selective
-namespace Fano.Selective
+end
+section
 def confined (P:Net)(h:Nat)(n p:F0):Prop:=
-  ∀z:F0,shore z=shore n → P.signal h (single z)=true → aH p z
+ ∀z:F0,shore z=shore n→P.signal h (single z)=true→aH p z
 set_option maxHeartbeats 0 in
 set_option synthInstance.maxSize 4096 in
 set_option maxRecDepth 4096 in
-theorem mixed_geometry : ∀i j n k:F0,aQ i n=true → aQ j n=true → aQ k n=true →
-  i≠j → k≠i → k≠j →
-  (∀z:F0,shore z=shore n → maximal i z=false → aQ i z=true) ∧
-  (∃x:F0,aQ i x=true ∧ x≠n) ∧
-  (∃y:F0,aQ j y=true ∧ shore y=shore n ∧ aQ k y=false) ∧
-  ∀x y:F0,aQ i x=true → x≠n → shore y=shore n → aQ k y=false →
-   ∃p l:F0,aQ p l=true ∧ critical p l k=true ∧ critical p l i=false ∧
-    critical p l x=true ∧ critical p l y=true ∧ (aQ j y=true → critical p l j=false):=by
- decide +kernel
+theorem mixed_geometry: ∀i j n k:F0,aQ i n=true→aQ j n=true→aQ k n=true →
+  i≠j→k≠i→k≠j →
+  (∀z:F0,shore z=shore n→maximal i z=false→aQ i z=true) ∧
+  (∃x:F0,aQ i x=true∧x≠n) ∧
+  (∃y:F0,aQ j y=true∧shore y=shore n∧aQ k y=false) ∧
+  ∀x y:F0,aQ i x=true→x≠n→shore y=shore n→aQ k y=false →
+   ∃p l:F0,aQ p l=true∧critical p l k=true∧critical p l i=false ∧
+    critical p l x=true∧critical p l y=true∧(aQ j y=true→critical p l j=false):=by
+ intro i j n k ain ajn akn ij ki kj
+ obtain ⟨a,rfl⟩:=geomCover n i (Or.inr ain)
+ obtain ⟨b,rfl⟩:=geomCover n j (Or.inr ajn)
+ obtain ⟨c,rfl⟩:=geomCover n k (Or.inr akn)
+ refine ⟨?_,?_,?_,?_⟩
+ rotate_left 3
+ ·intro x y ix xn sy ky
+  obtain ⟨u,rfl⟩:=geomCover (geomNbr n a) x (Or.inl ix)
+  let x:=geomNbr (geomNbr n a) u
+  let k:=geomNbr n c
+  let e:=if x=y then pairFlag k x else pairFlag x y
+  refine ⟨(Holes.ends e).1,(Holes.ends e).2,(aK ..).mpr (Holes.end_edge e),?_⟩
+  rw [←Holes.test_critical];dsimp only [e];dsimp only [x,k] at *;revert n a b c u y;apply geomSplit <;> decide +kernel
+ all_goals revert n a b c;apply geomSplit <;> decide +kernel
 set_option maxHeartbeats 800000 in
 set_option synthInstance.maxSize 4096 in
 theorem mixed_centers {P:Net}{i j n k:F0}(I:Center P i)(J:WeakCenter P j)
@@ -3688,21 +3608,31 @@ theorem mixed_centers {P:Net}{i j n k:F0}(I:Center P i)(J:WeakCenter P j)
    rw[same,J.tag] at tt;exact bW n ((Sum.inl.inj tt) ▸ ja)
   ·have act:=P.mono _ hi y c cy on
    have notAct:=P.colOff t c hi tc;rw[act] at notAct;contradiction
-end Fano.Selective
-namespace Fano.Selective.Five
+end
+namespace Five
 open Finset
 def pt (k:Fin 7):F0:=⟨k.val,by omega⟩
 def ln (k:Fin 7):F0:=⟨7+k.val,by omega⟩
 def pure:Finset (Fin 7):={0,1,2,3,4}
 def quad:Finset (Fin 7):={0,1,2,5}
 def members (t:Fin 260):Finset (Fin 7):=
-  if t.val<10 then pure else if t.val<21 then quad else if t.val<53 then pure else if t.val<117 then {0,1,2,3,4,5} else if t.val<245 then univ else {0,1,2,3}
+ if t.val<10 then pure else if t.val<21 then quad else if t.val<53 then pure else if t.val<117 then {0,1,2,3,4,5} else if t.val<245 then univ else {0,1,2,3}
 def quota (t:Fin 260):Nat:=((0x9246db6d248fff7dafdaeb67daeb66b6591fdaeb66b6591eb6591d91c6d7daeb66b6591eb6591d91c6d6b6591d91c6d591c6d46d348fdaeb66b6591eb6591d91c6d6b6591d91c6d591c6d46d348eb6591d91c6d591c6d46d348eb6d924924924924:Nat) >>> (3*t.val))%8
-def safe (t:Fin 260)(p:Fin 7):Bool:=
-  (if t.val<21 then (0x274c9518748883210a0ce1a2c38c951a4c587:Nat) >>> (7*t.val) else if t.val<53 then t.val-21 else if t.val<117 then t.val-53 else if t.val<245 then t.val-117 else (0x3868b0e3050612141880808080:Nat) >>> (7*(t.val-245))).testBit p.val
+def safeM (t:Fin 260):Nat:=if t.val<21 then (0x274c9518748883210a0ce1a2c38c951a4c587:Nat) >>> (7*t.val) else if t.val<53 then t.val-21 else if t.val<117 then t.val-53 else if t.val<245 then t.val-117 else (0x3868b0e3050612141880808080:Nat) >>> (7*(t.val-245))
+def safe (t:Fin 260)(p:Fin 7):Bool:=(safeM t).testBit p.val
+def topBit (m:Nat):Nat→Nat
+| 0=>m.log2
+| i+1=>topBit (m-(1<<<m.log2)) i
 def field (t:Fin 260)(r:Fin (quota t))(j:Nat):Fin 7:=
-  let d:=((0x235ed8b8000010af725c00000916b8300000046c1c9700000005ed8b80000002d700c00000011b62e0000000b5c09000000060e4b8000000247060000000003810000000001b17000000000e0b000000000446400000000002e3099f0a38383184cf851c1c18c267c28e0e2400c267c28e0e4499f0a38a03004499f0a38180267c28e2824000104cf851c30e1f0a383980030e1f0a383801870f851c1c0003e14707040089f0a38a180000b113e147000064f851c50000003cf851c8c9a94e38383008c9a91c1c18026a538e0e24000104d48e0e009a94e38a030000793523818000a538e282400000209a91c0119c4e383980000b2338383800064e271c1c0000080e0e0e000254e38a1800000201e587000000ca71c50000000078e043179f64d0383003179f681c18018bcfb20e24000103179f0e0089f64d0a0300007913ed018000b0fb2282400000ac7883e0061f64d03980000b0c3ed0380006461f641c00000b061f0e0001f64d0a180000016227da000000c9f6450000000079f04011af52d03830001484681c18000b17a90e2400000217a90e0003352d0a03000000f52d0180000162928240000000429080003346d0398000001646d038000010ac321c0000001607040000066d0a1800000002c11a00000000a2450000000000f04309bd0b01c8300309bd0b00180184de85722400010309bd0a008937a160030001e85801818000e89bd0a2400000209bd0a0061c0b01c980000b0c3816000006461c0ae400000d861c0a0003a221601800000162216000000083732140000001b8504011934f01c830001b23270018000dc9a772240000081b08260003a269e003000002027001800001d134e2400000004130c0001e4f01c98000001646720000000c9c4ee40000001b1c0400000749e01800000002d00300000000a3c9c0000000037040062f7ac9c830001b0c5ef418000f590d7224000002062f7a0003a22f5903000004122f41800001d3d6424000000043d0c0004118c9c98000002b6c586000000c8c64e40000001b0c0400000744591800000002c4430000000196434000000002b040004146bdc83000003646bc18000019af722400000000af1a0000054d5d0300000006a1818000000151a2400000000080c00000828dc9800000002c8c20000000191ae4000000003604000000054f180000000005830000000003234000000000004309bd0b01c83004de8580d818026f42b77224000184de856c009bd0b01d030001e8580e0180004de857424000004de856e00e3b0b01c98000061c0b01b000030e056ee400000702b604000110b01d1800000117616000000081a0ae800000002b704009be4f01c83000119380d8180004d3b7722400000804136c000134f01d0300000137d0018000009a774240000000413700003c4f01c9800000233901b000000e276ee40000000e3604000004f01d1800000002d01c00000000b4ee8000000003704017bd6505c83000062f7ad818000f593f722400000317bd6c000117ac9d0300000117b041800001eb27424000000043d700000c6505c98000002b2c31b00000063b64e40000000636040000024c9d1800000002c45c00000001264e8000000003b04000235f05c83000002f08d818000017be722400000017846c0000048b5d0300000005ae0180000000b7424000000000870000004705c9800000004611b0000000197ee4000000003604000000049d1800000000059c00000000024e80000000000040062f7ac9c8300017bd56d818000bdeb2722400000bdeab6c0002d7ac9d03000003d56e01800001eb274240000001eab700003076c9c98000001618adb00000183b64e400000015b604000005cc9d18000000022adc00000002e64e8000000002b040002f7ccdc83000002f62d81800001f33722400000017b16c0000048b5d0300000005ae0180000002d7424000000002d700000078cdc98000000046c5b00000003c66e40000000036040000000b9d1800000000059c0000000005ce80000000000040119c4f01c970000e2080d8b8000713b7725c000349e038300001d50fdc98000001c40d8b8000010407058000008d3362c00000449db9900000217ee4c80000121b746000000f55b62e0000022f5597000002356d8b8000011af6c5c0000041eb22e0000076c9c9700000215ee4b8000008bb645c00000916b8300000046c1c97:Nat) >>> (7*(7*t.val+r.val)))%128
-  ⟨(((0x35296a51d4a1a38b470e8e0ce45902b204e408c6a5822ae295c51b0356066c0c56aaad535aa2a755392a235338a670ca1a943328623d1447288e311c2159415a7a42f481d553aa97550d5a990132016400c1096052c0955d2aba1438a33243147544ea818b131605808b0090c21912322058c8b180c8219001610000:Nat) >>> (15*d+3*j))%8)%7,by omega⟩
+ let n:=topBit (((0xc78f1e3468e1a3470c18307040fffffff7ffafdefffdf8fdfba7cf7feefdbbf6e7daefcebd71f1e3c3ffefef9dfae7cddfaf6eb1faa6c9f73edd99f2e5cccf8f1c38f1a8c1fffbefcfd3eedcefdbaf54f9b346efcebd5af5aad19fcaad18f0e642fbe67f8dbaa6c9cf972e1cb86344e7c6ad2970e1c1c7921c19306140ff7effd3f3eede3fddb95cfb9a86bfcebd5af6aad19fccb918f0f282bfe67f95baa6c9cf976a1ab86a88e756cd563470c1c7941c1a306880fb76edd3b366cd3b96e85ab94a84bb566d563468d11b94681a306880ef5ebd7af563e5cd8f8cdd9978ec9bc7671e3:Nat)>>>(7*t.val))&&&127) r.val
+ let g:=((0x59658638a28b:Nat)>>>(7*n))&&&127
+ let u:=g&&&(if t.val<10 then 31 else if t.val<21 then 39 else if t.val<53 then 31 else if t.val<117 then 63 else if t.val<245 then 127 else 15)
+ let s:=g&&&safeM t
+ let a:=(if s=0 then u else s).log2
+ let m:=s&&&(s-1) != 0
+ let b:=topBit ((if m then s else u)-(1<<<a)) (if (0x8002040000000000000008000000000204100000008004000800204410160410000000800410580020420002041000010088041008803142080200100000008000080800204102031420004105821008080020410202002000400082080808416041020204404042000200000840204100020400000000000000000000000001800000000480000008000000000200000000000000000801200000020000000000604000080000400002000000000000000000002000000000000000004000000000000000020000000000000000000000000000020008002000:Nat).testBit (7*t.val+n) then 1 else 0)
+ let k:=(g-(1<<<a)-(1<<<b)).log2
+ Fin.ofNat 7 (if j=0 then (if m then 1 else if s=0 then 0 else 2) else if j=1 then n else if j=2 then a else if j=3 then b else k)
 def kind (t:Fin 260)(r:Fin (quota t)):Nat:=(field t r 0).val
 def n (t:Fin 260)(r:Fin (quota t)):=field t r 1
 def a (t:Fin 260)(r:Fin (quota t)):=field t r 2
@@ -3713,30 +3643,25 @@ theorem witness_ok :∀t:Fin 260,∀r:Fin (quota t),
   aQ (pt (a t r)) (ln (n t r))=true ∧ aQ (pt (b t r)) (ln (n t r))=true ∧ aQ (pt (k t r)) (ln (n t r))=true ∧
   (kind t r=0 ∨ (kind t r=1 ∧ safe t (a t r)=true ∧ safe t (b t r)=true) ∨ (kind t r=2 ∧ safe t (a t r)=true)):=by decide +kernel
 def fits (t:Fin 260)(r:Fin (quota t))(s:Finset (Fin 7)):Prop:=
-  n t r∈s ∧ (kind t r=0 ∨ (kind t r=1 ∧ ∀z∈s,z=n t r) ∨
-    (kind t r=2 ∧ ((∀z∈s,aQ (pt (a t r)) (ln z)=true) ∨ (∀z∈s,aQ (pt (k t r)) (ln z)=true))))
-instance (t:Fin 260)(r:Fin (quota t))(s:Finset (Fin 7)):Decidable (fits t r s):=by unfold fits;infer_instance
-theorem fits_sub {t:Fin 260}{r:Fin (quota t)}{s u:Finset (Fin 7)}(h:fits t r s)(ns:n t r∈u)(sub:u⊆s):fits t r u:=by
- refine ⟨ns,?_⟩
- rcases h.2 with e|⟨e,v⟩|⟨e,l|l⟩
- ·exact .inl e
- ·exact .inr (.inl ⟨e,fun z hz=>v z (sub hz)⟩)
- ·exact .inr (.inr ⟨e,.inl (fun z hz=>l z (sub hz))⟩)
- ·exact .inr (.inr ⟨e,.inr (fun z hz=>l z (sub hz))⟩)
+ n t r∈s ∧ (kind t r=0 ∨ (kind t r=1 ∧ ∀z∈s,z=n t r) ∨
+  (kind t r=2 ∧ ((∀z∈s,aQ (pt (a t r)) (ln z)=true) ∨ (∀z∈s,aQ (pt (k t r)) (ln z)=true))))
+def loose (t:Fin 260)(r:Fin (quota t))(z:Fin 7):Bool:=
+ decide (kind t r=0 ∨ z=n t r ∨ kind t r=2 ∧ (aQ (pt (a t r)) (ln z)=true ∨ aQ (pt (k t r)) (ln z)=true))
 theorem signature_unique (t:Fin 260)(r e:Fin (quota t))(s:Finset (Fin 7))(hr:fits t r s)(he:fits t e s):r=e:=by
- have small:∀t:Fin 260,∀r e:Fin (quota t),r≠e →
-   ¬(fits t r {n t r,n t e} ∧ fits t e {n t r,n t e}):=by decide +kernel
- by_contra ne
- have sub:({n t r,n t e}:Finset (Fin 7))⊆s:=by
-  intro z hz;rcases mem_insert.mp hz with eq|eq
-  ·exact eq ▸ hr.1
-  ·exact (mem_singleton.mp eq) ▸ he.1
- exact small t r e ne ⟨fits_sub hr (by simp) sub,fits_sub he (by simp) sub⟩
+ have small:∀t:Fin 260,∀r e:Fin (quota t),loose t r (n t e)=true → loose t e (n t r)=true → r=e:=by decide +kernel
+ have hit {v:Fin (quota t)} (H:fits t v s){z}(hz:z∈s):loose t v z=true:=by
+  apply decide_eq_true
+  rcases H.2 with h|⟨_,h⟩|⟨h,c|c⟩
+  ·exact .inl h
+  ·exact .inr (.inl (h z hz))
+  ·exact .inr (.inr ⟨h,.inl (c z hz)⟩)
+  ·exact .inr (.inr ⟨h,.inr (c z hz)⟩)
+ exact small t r e (hit hr he.1) (hit he hr.1)
 set_option maxHeartbeats 0 in
-theorem quad_cases :∀z:Fin 3,∀s:Finset (Fin 7),s⊆quad → 4≤s.card+z.val →
-    ∃t:Fin 260,members t=quad ∧ 6≤quota t+z.val ∧ ∀v:Fin 7,safe t v=true → v∈s:=by decide +kernel
-end Fano.Selective.Five
-namespace Fano.Selective.Five
+theorem quad_cases:∀z:Fin 3,∀s:Finset (Fin 7),s⊆quad→4≤s.card+z.val →
+  ∃t:Fin 260,members t=quad∧6≤quota t+z.val ∧ ∀v:Fin 7,safe t v=true→v∈s:=by decide +kernel
+end Five
+namespace Five
 open Finset
 def isSafe {P:Net}{i:F0}(I:WeakCenter P i):Prop:=∃C:Center P i,C.owner=I.owner
 noncomputable def signature (P:Net)(h:Nat):Finset (Fin 7):=univ.filter (fun z=>P.signal h (single (ln z))=true)
@@ -3791,14 +3716,14 @@ theorem case_lower (P:Net)(I:Finset (Fin 7))(A:∀x∈I,WeakCenter P (pt x))
  have cnt:=card_le_card sub;rw[card_image_of_injective _ inject] at cnt;simpa using cnt
 structure Data (P:Net)(I:Finset (Fin 7)) where
  A:∀x∈I,WeakCenter P (pt x)
- root:∀x (hx:x∈I),(A x hx).owner=P.last → isSafe (A x hx)
- joint:∀x (hx:x∈I) y (hy:y∈I),x≠y → (A x hx).owner=(A y hy).owner → isSafe (A x hx) ∧ isSafe (A y hy)
+ root:∀x (hx:x∈I),(A x hx).owner=P.last→isSafe (A x hx)
+ joint:∀x (hx:x∈I) y (hy:y∈I),x≠y→(A x hx).owner=(A y hy).owner→isSafe (A x hx)∧isSafe (A y hy)
  empty:Finset Nat
- owners:∀x (hx:x∈I),(A x hx).owner≠P.last → (A x hx).owner∈empty
+ owners:∀x (hx:x∈I),(A x hx).owner≠P.last→(A x hx).owner∈empty
  pos:Finset Nat
- live:∀h<P.last,∀z,shore z=false → P.signal h (single z)=true → h∈pos
+ live:∀h<P.last,∀z,shore z=false→P.signal h (single z)=true→h∈pos
 theorem Data.safe_card {P:Net}{I:Finset (Fin 7)}(D:Data P I):
-  ∃s⊆I,I.card≤s.card+D.empty.card ∧ ∀x (hx:x∈I),x∈s → isSafe (D.A x hx):=by
+  ∃s⊆I,I.card≤s.card+D.empty.card ∧ ∀x (hx:x∈I),x∈s→isSafe (D.A x hx):=by
  classical
  let s:=I.filter (fun x=>∃h:x∈I,isSafe (D.A x h))
  let w:=fun x=>if h:x∈I then (D.A x h).owner else 0
@@ -3825,55 +3750,57 @@ theorem quadrangle_impossible {P:Net}(D:Data P quad)(z:Fin 3)(eb:D.empty.card≤
  obtain ⟨t,e,q,available⟩:=quad_cases z s sub (by omega)
  have req:=case_lower P quad D.A D.joint t e (fun v h a=>act v h (available v a)) D.pos D.live
  omega
-end Fano.Selective.Five
-namespace Fano.Holes.Physical
+end Five
+end Selective
+namespace Holes.Physical
+section
 open Finset Surplus
 noncomputable section
 abbrev core (D:aJ) (b:F0→Nat) := pre D (classify D b) (aO 14 D)
-abbrev rest (D:aJ) (b:F0→Nat) := saved D (classify D b)
-abbrev rootTerm (D:aJ) (b:F0→Nat) := priorityMain D (classify D b)
+abbrev rest (D:aJ)(b:F0→Nat):=saved D (classify D b)
+abbrev rootTerm (D:aJ)(b:F0→Nat):=priorityMain D (classify D b)
 abbrev rootNode (D:aJ) (b:F0→Nat) := (PNode.output (D:=D) (b:=b))
-abbrev simAt (D:aJ) (b:F0→Nat) (x:F0→Bool) := sim D (classify D b) x
-def evaluate (D:aJ) (b:F0→Nat) (t:Term) (x:F0→Bool):Bool:=t.eval x (simAt D b x)
-private theorem fiber_size (P:Term) (z:Producer) : Fintype.card {i:P.Occ // P.tag i=z}=P.count z := by
-  classical
-  rw [Fintype.card_subtype,card_filter,Term.tag_count]
-noncomputable def shuffle (t u:Term) (ct:∀z,t.count z=u.count z) : t.Occ≃u.Occ :=
-  let f:=fun z=>Fintype.equivOfCardEq (show Fintype.card {i:t.Occ // t.tag i=z}=
-    Fintype.card {i:u.Occ // u.tag i=z} by rw [fiber_size,fiber_size,ct])
-  (Equiv.sigmaFiberEquiv t.tag).symm.trans ((Equiv.sigmaCongrRight f).trans (Equiv.sigmaFiberEquiv u.tag))
-theorem shuffle_tag (t u:Term) (ct:∀z,t.count z=u.count z) (i:t.Occ) :
-  u.tag (shuffle t u ct i)=t.tag i := by
+abbrev simAt (D:aJ)(b:F0→Nat)(x:F0→Bool):=sim D (classify D b) x
+def evaluate (D:aJ)(b:F0→Nat)(t:Term)(x:F0→Bool):Bool:=t.eval x (simAt D b x)
+private theorem fiber_size (P:Term)(z:Producer):Fintype.card {i:P.Occ // P.tag i=z}=P.count z:=by
+ classical
+ rw [Fintype.card_subtype,card_filter,Term.tag_count]
+noncomputable def shuffle (t u:Term)(ct:∀z,t.count z=u.count z):t.Occ≃u.Occ:=
+ let f:=fun z=>Fintype.equivOfCardEq (show Fintype.card {i:t.Occ // t.tag i=z}=
+  Fintype.card {i:u.Occ // u.tag i=z} by rw [fiber_size,fiber_size,ct])
+ (Equiv.sigmaFiberEquiv t.tag).symm.trans ((Equiv.sigmaCongrRight f).trans (Equiv.sigmaFiberEquiv u.tag))
+theorem shuffle_tag (t u:Term)(ct:∀z,t.count z=u.count z)(i:t.Occ):
+  u.tag (shuffle t u ct i)=t.tag i:=by
  let z:=t.tag i
  let e:{j:t.Occ // t.tag j=z}≃{j:u.Occ // u.tag j=z}:=Fintype.equivOfCardEq
   (by rw [fiber_size,fiber_size,ct])
  exact (e ⟨i,rfl⟩).property
-def rot (D:aJ) (b:F0→Nat) : (rootNode D b).Occ≃(rootTerm D b).Occ :=
-  shuffle (block D (classify D b) D.length) _ (fun z=>by rw [priorityMain_count];simp [block])
-theorem rot_tag (D:aJ) (b:F0→Nat) (i:(rootNode D b).Occ) :
-    (rootTerm D b).tag (rot D b i)=((rootNode D b).lift i).produces := shuffle_tag _ _ _ _
+def rot (D:aJ)(b:F0→Nat):(rootNode D b).Occ≃(rootTerm D b).Occ:=
+ shuffle (block D (classify D b) D.length) _ (fun z=>by rw [priorityMain_count];simp [block])
+theorem rot_tag (D:aJ)(b:F0→Nat)(i:(rootNode D b).Occ):
+  (rootTerm D b).tag (rot D b i)=((rootNode D b).lift i).produces:=shuffle_tag _ _ _ _
 def row {D:aJ} {b:F0→Nat} (x:F0→Bool) : (n:PNode D b)→n.Occ→Bool
-  | .output,i=>(rootTerm D b).mask true x (simAt D b x) (rot D b i)
-  | .produced j k,i=>((PNode.produced j k).lift i).mask true x
-  | .copied t k,i=>((PNode.copied t k).lift i).mask true x
+ | .output,i=>(rootTerm D b).mask true x (simAt D b x) (rot D b i)
+ | .produced j k,i=>((PNode.produced j k).lift i).mask true x
+ | .copied t k,i=>((PNode.copied t k).lift i).mask true x
 def col {D:aJ} {b:F0→Nat} (x:F0→Bool) : (n:PNode D b)→n.Occ→Bool
-  | .output,i=>extendedColumn (core D b) (rest D b) x (simAt D b x) ((rootNode D b).value x) (rot D b i)
-  | .produced j k,i=>((PNode.produced j k).lift i).mask false x
-  | .copied t k,i=>((PNode.copied t k).lift i).mask false x
-theorem root_eq (D:aJ) (b:F0→Nat) (x:F0→Bool) : evaluate D b (rootTerm D b) x=(rootNode D b).value x := by
-  simp [evaluate,simAt,priorityMain_eval,PNode.value,table,block]
-theorem root_sum (D:aJ) (b:F0→Nat) (r c:F0→Bool) :
+ | .output,i=>extendedColumn (core D b) (rest D b) x (simAt D b x) ((rootNode D b).value x) (rot D b i)
+ | .produced j k,i=>((PNode.produced j k).lift i).mask false x
+ | .copied t k,i=>((PNode.copied t k).lift i).mask false x
+theorem root_eq (D:aJ)(b:F0→Nat)(x:F0→Bool):evaluate D b (rootTerm D b) x=(rootNode D b).value x:=by
+ simp [evaluate,simAt,priorityMain_eval,PNode.value,table,block]
+theorem root_sum (D:aJ)(b:F0→Nat)(r c:F0→Bool):
   (∑i:(rootNode D b).Occ,if row r _ i && col c _ i then 1 else 0)=
   (if (rootNode D b).value c then
     (if evaluate D b (core D b) r && !evaluate D b (core D b) c then 1 else 0)
-   else (if (rootNode D b).value r then 1 else 0) : Nat) := by
+   else (if (rootNode D b).value r then 1 else 0):Nat):=by
  let P:=core D b
  let R:=rest D b
  let A:=simAt D b r
  let B:=simAt D b c
  let e:=rot D b
  let ext:=(rootNode D b).value c
- let f: (rootTerm D b).Occ→Nat := fun i=>
+ let f:(rootTerm D b).Occ→Nat:=fun i=>
   if (Term.gate false P R).mask true r A i && extendedColumn P R c B ext i then 1 else 0
  change (∑i:(rootNode D b).Occ,f (e i))=_
  rw [Equiv.sum_comp e f]
@@ -3903,18 +3830,18 @@ theorem sum_le {D:aJ} (h:a9 14 D) {b:F0→Nat} (n:PNode D b) (r c:F0→Bool) :
  | copied t k=>rw [show
    (∑i:(PNode.copied (D:=D) (b:=b) t k).Occ,if row r _ i && col c _ i then 1 else 0)=_ from
    PNode.cover h (.copied t k) r c];split <;> decide
-theorem some_rowcol {D:aJ} {b:F0→Nat} (n:PNode D b) (r c:F0→Bool)
-  (eq:(∑i:n.Occ,if row r n i && col c n i then 1 else 0)=1) :
-  ∃i:n.Occ,row r n i=true ∧ col c n i=true := by
+theorem some_rowcol {D:aJ}{b:F0→Nat}(n:PNode D b)(r c:F0→Bool)
+  (eq:(∑i:n.Occ,if row r n i && col c n i then 1 else 0)=1):
+  ∃i:n.Occ,row r n i=true∧col c n i=true:=by
  classical
- have cp:0<(univ.filter (fun i:n.Occ=>row r n i=true ∧ col c n i=true)).card:=by
+ have cp:0<(univ.filter (fun i:n.Occ=>row r n i=true∧col c n i=true)).card:=by
   rw [card_filter];simp only [←Bool.and_eq_true];omega
  obtain ⟨s,hs⟩:=card_pos.mp cp
  exact ⟨s,(mem_filter.mp hs).2⟩
-theorem uniq {D:aJ} (h:a9 14 D) {b:F0→Nat} (n:PNode D b) (r c:F0→Bool) (i j:n.Occ)
-  (ri:row r n i=true) (ci:col c n i=true) (rj:row r n j=true) (cj:col c n j=true) : i=j := by
+theorem uniq {D:aJ}(h:a9 14 D){b:F0→Nat}(n:PNode D b)(r c:F0→Bool)(i j:n.Occ)
+  (ri:row r n i=true)(ci:col c n i=true)(rj:row r n j=true)(cj:col c n j=true):i=j:=by
  classical
- let S:=univ.filter (fun i:n.Occ=>row r n i=true ∧ col c n i=true)
+ let S:=univ.filter (fun i:n.Occ=>row r n i=true∧col c n i=true)
  have sz:S.card≤1:=by simpa only [S,card_filter,←Bool.and_eq_true] using sum_le h n r c
  exact (card_le_one.mp sz) i (mem_filter.mpr ⟨mem_univ _,ri,ci⟩) j (mem_filter.mpr ⟨mem_univ _,rj,cj⟩)
 theorem payload {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (n:PNode D b) (i:n.Occ)
@@ -3930,44 +3857,44 @@ theorem payload {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) (n:PNode D b) (i:
   exact ⟨a,d⟩
  | produced j k | copied j k=>exact ⟨PSlot.supports h hb _ true _ ri,PSlot.supports h hb _ false _ ci⟩
 end
-end Fano.Holes.Physical
-namespace Fano.Holes.Physical
+end
+section
 open Finset Surplus
 noncomputable section
-variable {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q)
+variable {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)
 abbrev Ordering (pos:Ticket D b≃Fin q):Prop:=∀u v,before (ticketKey u) (ticketKey v) ↔ pos u<pos v
-def index (n:PNode D b) : Nat := ((hosts h hb pos).symm n).val
-def read (k:Nat) (x:F0→Bool) : Bool :=
-  if lt:k<q then (ticketNode h hb (pos.symm ⟨k,lt⟩)).value x else (rootNode D b).value x
-def tag (s:Cell D b) : F0⊕Nat :=
-  ((s.1.lift s.2).name h hb).map id (fun t=>(pos t).val)
-theorem index_root : index h hb pos (rootNode D b)=q := by
-  have eq:(hosts h hb pos).symm (rootNode D b)=Fin.last q:=(hosts h hb pos).symm_apply_eq.mpr (index_last h hb pos).symm
-  exact congrArg Fin.val eq
-theorem index_ticket (t:Ticket D b) : index h hb pos (ticketNode h hb t)=(pos t).val := by
-  exact congrArg Fin.val ((hosts h hb pos).symm_apply_eq.mpr (host_feature h hb pos t).symm)
-theorem index_le (n:PNode D b) : index h hb pos n≤q := by
-  have:=((hosts h hb pos).symm n).isLt;unfold index;omega
-theorem index_inj : Function.Injective (index h hb pos) :=fun _ _ e=>(hosts h hb pos).symm.injective (Fin.ext e)
-theorem read_index (n:PNode D b) (x:F0→Bool) : read h hb pos (index h hb pos n) x=n.value x := by
+def index (n:PNode D b):Nat:=((hosts h hb pos).symm n).val
+def read (k:Nat)(x:F0→Bool):Bool:=
+ if lt:k<q then (ticketNode h hb (pos.symm ⟨k,lt⟩)).value x else (rootNode D b).value x
+def tag (s:Cell D b):F0⊕Nat:=
+ ((s.1.lift s.2).name h hb).map id (fun t=>(pos t).val)
+theorem index_root:index h hb pos (rootNode D b)=q:=by
+ have eq:(hosts h hb pos).symm (rootNode D b)=Fin.last q:=(hosts h hb pos).symm_apply_eq.mpr (index_last h hb pos).symm
+ exact congrArg Fin.val eq
+theorem index_ticket (t:Ticket D b):index h hb pos (ticketNode h hb t)=(pos t).val:=by
+ exact congrArg Fin.val ((hosts h hb pos).symm_apply_eq.mpr (host_feature h hb pos t).symm)
+theorem index_le (n:PNode D b):index h hb pos n≤q:=by
+ have:=((hosts h hb pos).symm n).isLt;unfold index;omega
+theorem index_inj:Function.Injective (index h hb pos):=fun _ _ e=>(hosts h hb pos).symm.injective (Fin.ext e)
+theorem read_index (n:PNode D b)(x:F0→Bool):read h hb pos (index h hb pos n) x=n.value x:=by
  rcases node_listed h hb n with root|⟨t,rfl⟩
  ·rw [root,index_root];simp [read]
  ·rw [index_ticket];simp [read,(pos t).isLt]
-theorem read_feature (t:Ticket D b) (x:F0→Bool) : read h hb pos (pos t).val x=(ticketNode h hb t).value x := by
-  simp [read,(pos t).isLt]
-theorem raw_name (s:Cell D b) (z:F0) :
-    tag h hb pos s=.inl z ↔ (s.1.lift s.2).name h hb=.inl z := by
-  cases ne:(s.1.lift s.2).name h hb <;> simp [tag,ne]
-theorem feature_name (s:Cell D b) (k:Nat) (m:tag h hb pos s=.inr k) :
-  ∃t:Ticket D b,(s.1.lift s.2).name h hb=.inr t ∧ (pos t).val=k := by
+theorem read_feature (t:Ticket D b)(x:F0→Bool):read h hb pos (pos t).val x=(ticketNode h hb t).value x:=by
+ simp [read,(pos t).isLt]
+theorem raw_name (s:Cell D b)(z:F0):
+  tag h hb pos s=.inl z↔(s.1.lift s.2).name h hb=.inl z:=by
+ cases ne:(s.1.lift s.2).name h hb <;> simp [tag,ne]
+theorem feature_name (s:Cell D b)(k:Nat)(m:tag h hb pos s=.inr k):
+  ∃t:Ticket D b,(s.1.lift s.2).name h hb=.inr t∧(pos t).val=k:=by
  cases ne:(s.1.lift s.2).name h hb with
  | inl v=>simp [tag,ne] at m
  | inr t=>exact ⟨t,rfl,by simpa [tag,ne] using m⟩
-theorem read_payload {s:Cell D b} {t:Ticket D b} (named:(s.1.lift s.2).name h hb=.inr t) (x:F0→Bool) :
-    read h hb pos (pos t).val x=signal D (classify D b) x ((s.1.lift s.2).token h hb).1 := by
-  rw [read_feature,ticket_value,←PSlot.name_spec,named];rfl
-theorem earlier (ord:Ordering pos) (s:Cell D b) (t:Ticket D b) (named:(s.1.lift s.2).name h hb=.inr t) :
-  (pos t).val < index h hb pos s.1 := by
+theorem read_payload {s:Cell D b}{t:Ticket D b}(named:(s.1.lift s.2).name h hb=.inr t)(x:F0→Bool):
+  read h hb pos (pos t).val x=signal D (classify D b) x ((s.1.lift s.2).token h hb).1:=by
+ rw [read_feature,ticket_value,←PSlot.name_spec,named];rfl
+theorem earlier (ord:Ordering pos)(s:Cell D b)(t:Ticket D b)(named:(s.1.lift s.2).name h hb=.inr t):
+  (pos t).val < index h hb pos s.1:=by
  let u:=s.1.lift s.2
  have id:(portID h hb pos s).1=Fin.natAdd 14 (pos t):=by change labels pos (u.name h hb)=_;rw[named,labels_feature]
  let j:Fin 2:=(portID h hb pos s).2
@@ -3979,25 +3906,25 @@ theorem earlier (ord:Ordering pos) (s:Cell D b) (t:Ticket D b) (named:(s.1.lift 
  rw [←eq,compiled.2.1] at lt
  exact lt
 include h in
-theorem inner_yes (n:PNode D b) (nr:n≠rootNode D b) (i:n.Occ) (x:F0→Bool) (on:row x n i=true) :
-  n.value x=true := by
+theorem inner_yes (n:PNode D b)(nr:n≠rootNode D b)(i:n.Occ)(x:F0→Bool)(on:row x n i=true):
+  n.value x=true:=by
  cases n with
  | output=>exact (nr rfl).elim
  | produced j k | copied j k=>exact PNode.mask_value h _ i true _ on
 include h in
-theorem inner_no (n:PNode D b) (nr:n≠rootNode D b) (i:n.Occ) (x:F0→Bool) (on:col x n i=true) :
-  n.value x=false := by
+theorem inner_no (n:PNode D b)(nr:n≠rootNode D b)(i:n.Occ)(x:F0→Bool)(on:col x n i=true):
+  n.value x=false:=by
  cases n with
  | output=>exact (nr rfl).elim
  | produced j k | copied j k=>exact PNode.mask_value h _ i false _ on
-def req (k:Nat) (r c:F0→Bool) : Prop := ∃s:Cell D b,index h hb pos s.1=k ∧ row r s.1 s.2=true ∧ col c s.1 s.2=true
-theorem inner_hit (n:PNode D b) (nr:n≠rootNode D b) (i:n.Occ) (r c:F0→Bool)
-  (ri:(n.lift i).mask true r=true) (ci:(n.lift i).mask false c=true) : row r n i=true ∧ col c n i=true := by
+def req (k:Nat)(r c:F0→Bool):Prop:=∃s:Cell D b,index h hb pos s.1=k∧row r s.1 s.2=true∧col c s.1 s.2=true
+theorem inner_hit (n:PNode D b)(nr:n≠rootNode D b)(i:n.Occ)(r c:F0→Bool)
+  (ri:(n.lift i).mask true r=true)(ci:(n.lift i).mask false c=true):row r n i=true∧col c n i=true:=by
  cases n with
  | output=>exact (nr rfl).elim
  | produced _ _ | copied _ _=>exact ⟨ri,ci⟩
-theorem internal_req (k:Nat) (lt:k<q) (r c:F0→Bool)
-  (yes:read h hb pos k r=true) (no:read h hb pos k c=false) : req h hb pos k r c := by
+theorem internal_req (k:Nat)(lt:k<q)(r c:F0→Bool)
+  (yes:read h hb pos k r=true)(no:read h hb pos k c=false):req h hb pos k r c:=by
  let t:=pos.symm ⟨k,lt⟩
  let n:=ticketNode h hb t
  have ix:index h hb pos n=k:=by simp [n,t,index_ticket]
@@ -4007,20 +3934,20 @@ theorem internal_req (k:Nat) (lt:k<q) (r c:F0→Bool)
  obtain ⟨i,⟨ri,ci⟩,_⟩:=local_unique h n r c R.symm C.symm
  exact ⟨⟨n,i⟩,ix,inner_hit n (ticket_proper h hb t) i r c ri ci⟩
 theorem root_req {r c:F0→Bool}
-  (suff:((rootNode D b).value r=true ∧ (rootNode D b).value c=false) ∨
-   (evaluate D b (core D b) r=true ∧ evaluate D b (core D b) c=false)) :
-  req h hb pos q r c := by
- suffices hn:∃i:(rootNode D b).Occ,row r _ i=true ∧ col c _ i=true by
+  (suff:((rootNode D b).value r=true∧(rootNode D b).value c=false) ∨
+   (evaluate D b (core D b) r=true∧evaluate D b (core D b) c=false)):
+  req h hb pos q r c:=by
+ suffices hn:∃i:(rootNode D b).Occ,row r _ i=true∧col c _ i=true by
   obtain ⟨i,ri,ci⟩:=hn
   exact ⟨⟨rootNode D b,i⟩,index_root h hb pos,ri,ci⟩
  apply some_rowcol;rw [root_sum]
  rcases suff with ⟨yes,no⟩|⟨yes,no⟩
  ·simp [yes,no]
  ·have mainOn:(rootNode D b).value r=true:=by
-   rw [←root_eq];change ((evaluate D b (core D b) r) || _) = true;rw [yes];rfl
+   rw [←root_eq];change ((evaluate D b (core D b) r) || _)=true;rw [yes];rfl
   cases (rootNode D b).value c <;> simp [mainOn,yes,no]
-theorem tag_two_aux (s t:Cell D b) (n:F0) (st:tag h hb pos s=.inl n) (tt:tag h hb pos t=.inl n)
-  (prt:(portID h hb pos s).2=(portID h hb pos t).2) : s=t := by
+theorem tag_two_aux (s t:Cell D b)(n:F0)(st:tag h hb pos s=.inl n)(tt:tag h hb pos t=.inl n)
+  (prt:(portID h hb pos s).2=(portID h hb pos t).2):s=t:=by
  apply portID_inj h hb pos
  have sn:=(raw_name h hb pos _ _).mp st
  have tn:=(raw_name h hb pos _ _).mp tt
@@ -4081,28 +4008,28 @@ def net (hD:be D) (ord:Ordering pos) : Selective.Net where
   exact (alt _ _ (portID h hb pos u).2 diff).imp
    (tag_two_aux h hb pos _ _ n uu ss) (tag_two_aux h hb pos _ _ n uu tt)
 end
-end Fano.Holes.Physical
-namespace Fano.Holes.Physical
+end
+section
 open Finset Surplus
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q)
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)
 variable (ord:Ordering pos)
-theorem raw_tag {v:F0} (iv:v∉aW 14 D) {u:Slot D (classify D b)} {s:Cell D b}
-  (co:s.1.lift s.2=.original u) (tg:u.tag=.inl v) : tag h hb pos s=.inl v := by
+theorem raw_tag {v:F0}(iv:v∉aW 14 D){u:Slot D (classify D b)}{s:Cell D b}
+  (co:s.1.lift s.2=.original u)(tg:u.tag=.inl v):tag h hb pos s=.inl v:=by
  apply (raw_name h hb pos s v).mpr
  apply Name.injective h hb
  rw [PSlot.name_spec,co]
  exact (PSlot.ineligible_literal h hb iv _).mpr ⟨u,rfl,tg⟩
-theorem raw_unique {v:F0} (iv:v∉aW 14 D) {s t:Cell D b}
-  (ss:tag h hb pos s=.inl v) (tt:tag h hb pos t=.inl v) : s=t := by
+theorem raw_unique {v:F0}(iv:v∉aW 14 D){s t:Cell D b}
+  (ss:tag h hb pos s=.inl v)(tt:tag h hb pos t=.inl v):s=t:=by
  apply tag_two_aux h hb pos _ _ v ss tt
  change port ((s.1.lift s.2).reader h hb)=port ((t.1.lift t.2).reader h hb)
  rw [PSlot.ineligible_port h hb _ iv ((raw_name h hb pos _ _).mp ss),
    PSlot.ineligible_port h hb _ iv ((raw_name h hb pos _ _).mp tt)]
-theorem owner_key {u:Slot D (classify D b)} {s:Cell D b} (co:s.1.lift s.2=.original u) :
-    s.1.key=(14+u.1.val,0) := by rw [←PNode.ownership s.1 s.2,co];rfl
-theorem root_iff {u:Slot D (classify D b)} {s:Cell D b} (co:s.1.lift s.2=.original u) :
-  index h hb pos s.1=q ↔ u.1.val=D.length := by
+theorem owner_key {u:Slot D (classify D b)}{s:Cell D b}(co:s.1.lift s.2=.original u):
+  s.1.key=(14+u.1.val,0):=by rw [←PNode.ownership s.1 s.2,co];rfl
+theorem root_iff {u:Slot D (classify D b)}{s:Cell D b}(co:s.1.lift s.2=.original u):
+  index h hb pos s.1=q↔u.1.val=D.length:=by
  have key:=owner_key co
  constructor
  ·intro ix
@@ -4111,9 +4038,9 @@ theorem root_iff {u:Slot D (classify D b)} {s:Cell D b} (co:s.1.lift s.2=.origin
  ·intro eq
   have ne:s.1=rootNode D b:=PNode.key_inj h hb (by rw [key,eq];rfl)
   rw [ne,index_root]
-theorem internal_value {u:Slot D (classify D b)} {s:Cell D b} (co:s.1.lift s.2=.original u)
-  (small:u.1.val<D.length) (x:F0→Bool) : read h hb pos (index h hb pos s.1) x=
-  sim D (classify D b) x (14+u.1.val) := by
+theorem internal_value {u:Slot D (classify D b)}{s:Cell D b}(co:s.1.lift s.2=.original u)
+  (small:u.1.val<D.length)(x:F0→Bool):read h hb pos (index h hb pos s.1) x=
+  sim D (classify D b) x (14+u.1.val):=by
  rw [read_index];have e:=owner_key co
  cases kind:s.1 with
  | output=>rw [kind] at e;have ee:=congrArg Prod.fst e;change 14+D.length=14+u.1.val at ee;omega
@@ -4126,7 +4053,7 @@ theorem internal_value {u:Slot D (classify D b)} {s:Cell D b} (co:s.1.lift s.2=.
   rw [ee]
 include ord in
 include h hD hb pos ord in
-theorem prior_imp {v:F0} (iv:v∉aW 14 D) {s:Cell D b} (tg:tag h hb pos s=.inl v)
+theorem prior_imp {v:F0}(iv:v∉aW 14 D){s:Cell D b}(tg:tag h hb pos s=.inl v)
   (a d:Input)(only:∀z,z≠v→a z=true→d z=true)(k:Nat)(lt:k < index h hb pos s.1)
   (yes:read h hb pos k a=true):read h hb pos k d=true:=by
  let P:=net h hb pos hD ord
@@ -4153,9 +4080,9 @@ theorem physicalOriginal {v:F0}(iv:v∉aW 14 D):∃u:Slot D (classify D b),u.tag
  obtain ⟨u,_,ut⟩:=(PSlot.ineligible_literal h hb iv _).mp lit.symm
  exact ⟨u,ut⟩
 include hD ord in
-theorem prior_value {v:F0} (iv:v∉aW 14 D) {s:Cell D b} (tg:tag h hb pos s=.inl v)
-  (a d:F0→Bool) (same:∀z,z≠v→a z=d z) (k:Nat) (lt:k < index h hb pos s.1) :
-  read h hb pos k a=read h hb pos k d := by
+theorem prior_value {v:F0}(iv:v∉aW 14 D){s:Cell D b}(tg:tag h hb pos s=.inl v)
+  (a d:F0→Bool)(same:∀z,z≠v→a z=d z)(k:Nat)(lt:k < index h hb pos s.1):
+  read h hb pos k a=read h hb pos k d:=by
  apply Bool.eq_iff_iff.mpr
  constructor
  ·apply prior_imp h hD hb pos ord iv tg a d _ k lt
@@ -4163,14 +4090,15 @@ theorem prior_value {v:F0} (iv:v∉aW 14 D) {s:Cell D b} (tg:tag h hb pos s=.inl
  ·apply prior_imp h hD hb pos ord iv tg d a _ k lt
   intro z ne;rw [same z ne];exact id
 include hD in
-theorem protected_required {v n:F0} (iv:v∉aW 14 D) {u:Slot D (classify D b)}
-  (tg:u.tag=.inl v) (last:u.1.val=D.length) (vn:aH v n) (c:F0→Bool) (negative:¬eA c) :
-  req h hb pos q (aL v n) c := by
+theorem protected_required {v n:F0}(iv:v∉aW 14 D){u:Slot D (classify D b)}
+  (tg:u.tag=.inl v)(last:u.1.val=D.length)(vn:aH v n)(c:F0→Bool)(negative:¬eA c):
+  req h hb pos q (aL v n) c:=by
  exact root_req h hb pos (Or.inr ⟨protected_row_pure_root h hD hb iv (slot_main_chain h hD hb iv last tg) vn,
   rootRejectsIndependent h hD hb c negative⟩)
 end
-end Fano.Holes.Physical
-namespace Fano.Holes
+end
+end Holes.Physical
+namespace Holes
 open Finset Surplus
 lemma unique_block_count {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){v:F0}(non:v∉aW 14 D)
   {j k:Nat}(hj:j≤D.length)(hk:k≤D.length)
@@ -4283,11 +4211,11 @@ set_option maxHeartbeats 800000 in
 theorem tested_independent {c:Selective.X}(ct:Selective.tested c):¬cN HG c:=by
  rcases ct with ⟨p,l,h,rfl⟩|⟨i,rfl⟩
  ·exact (criticalFacts p l h).1
- ·have all:∀ i x y:F0,Selective.maximal i x=true → Selective.maximal i y=true → aQ x y=false:=by decide +kernel
+ ·have all:∀ i x y:F0,Selective.maximal i x=true→Selective.maximal i y=true→aQ x y=false:=by decide +kernel
   rintro ⟨x,y,xy,h1,h2⟩
   have a:=all i x y h1 h2;rw[(aK ..).mpr xy] at a;contradiction
-end Fano.Holes
-namespace Fano.Selective.Five
+end Holes
+namespace Selective.Five
 open Finset
 structure OwnerView (P:Net)(i:F0) where
  site:P.S
@@ -4344,8 +4272,8 @@ lemma OwnerView.shared {P:Net}{i j n:F0}(A:OwnerView P i)(B:OwnerView P j)
  have bOff:=P.colOff B.site (maximal i) (eq ▸ int) offCol
  refine ⟨A.strong (fun n' hn'=>P.internal _ int _ _ (P.rowOn A.site _ int (A.weak.allRows n' hn')) (eq.symm ▸ bOff)),rfl⟩
 noncomputable def emptySet (P:Net):Finset Nat:=by
-  classical
-  exact (range P.last).filter (fun h=>∀z,P.signal h (single z)=false)
+ classical
+ exact (range P.last).filter (fun h=>∀z,P.signal h (single z)=false)
 noncomputable def makeData {P:Net}{I:Finset (Fin 7)}(V:∀x∈I,OwnerView P (pt x)):Data P I where
  A:=fun x hx=>(V x hx).weak
  root:=fun x hx last=>⟨(V x hx).strong ((V x hx).root last),rfl⟩
@@ -4375,12 +4303,13 @@ theorem makeData_budget {P:Net}{I:Finset (Fin 7)}(V:∀x∈I,OwnerView P (pt x))
  change (range P.last \ emptySet P).card+(emptySet P).card=P.last
  have sub:emptySet P⊆range P.last:=filter_subset ..
  rw[card_sdiff_add_card_eq_card sub,card_range]
-end Fano.Selective.Five
-namespace Fano.Holes.Physical
+end Selective.Five
+namespace Holes.Physical
+section
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q)
-variable (hD:be D) (ord:Ordering pos)
+variable {D:aJ}(h:a9 14 D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)
+variable (hD:be D)(ord:Ordering pos)
 theorem countEmpty : (emptySet (net h hb pos hD ord)).card=bu 14 D:=by
  classical
  let E:=univ.filter (fun t:Ticket D b=>∀z:F0,(ticketNode h hb t).value (single z)=false)
@@ -4410,11 +4339,11 @@ theorem countEmpty : (emptySet (net h hb pos hD ord)).card=bu 14 D:=by
  rw[←eq,card_image_of_injective _ inject]
  exact exact_empty h hb
 end
-end Fano.Holes.Physical
-namespace Fano.Holes.Physical
+end
+section
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q)
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)
 variable (ord:Ordering pos)
 set_option maxHeartbeats 800000 in
 theorem hasView {v:F0} (iv:v∉aW 14 D):Nonempty (OwnerView (net h hb pos hD ord) v):=by
@@ -4458,30 +4387,32 @@ theorem hasView {v:F0} (iv:v∉aW 14 D):Nonempty (OwnerView (net h hb pos hD ord
   exact std adj (tested_independent (.inr ⟨v,rfl⟩)) eq
 include h hD in
 theorem actualData (size:D.length=27)(I:Finset (Fin 7))(inc:∀x∈I,pt x∈aN 14 D):
-  ∃P:Net,∃A:Data P I,A.empty.card=bu 14 D ∧ A.pos.card+A.empty.card=(aN 14 D).card:=by
+  ∃P:Net,∃A:Data P I,A.empty.card=bu 14 D∧A.pos.card+A.empty.card=(aN 14 D).card:=by
  obtain ⟨b,hb⟩:=dB bn h.1 (bl hD)
  obtain ⟨pos,ord⟩:=ordered_features h size hb
  let P:=net h hb pos hD ord
  let V:∀x∈I,OwnerView P (pt x):=fun x hx=>Classical.choice (hasView h hD hb pos ord (cl.mp (inc x hx)))
  exact ⟨P,makeData V,countEmpty h hb pos hD ord,makeData_budget V⟩
 end
-end Fano.Holes.Physical
+end
+end Holes.Physical
+end Fano
 end
 section
 namespace Fano.Selective.ShoreCaps
 open Finset Five
 abbrev pt:=Five.pt
-def family (i:Fin 3):Finset (Fin 7) :=
-  if i=0 then {0,1,2,3,4} else if i=1 then {0,1,2,3,4,5} else univ
-def pick (i:Fin 3)(s:Finset (Fin 7)) : Fin 260 :=
-  Fin.ofNat 260 ((if i=0 then 21 else if i=1 then 53 else 117) + ∑ x∈s, 2^x.val)
+def family (i:Fin 3):Finset (Fin 7):=
+ if i=0 then {0,1,2,3,4} else if i=1 then {0,1,2,3,4,5} else univ
+def pick (i:Fin 3)(s:Finset (Fin 7)):Fin 260:=
+ Fin.ofNat 260 ((if i=0 then 21 else if i=1 then 53 else 117) + ∑ x∈s,2^x.val)
 set_option maxHeartbeats 0 in
-theorem selection : ∀(i:Fin 3)(s:Finset (Fin 7)), s⊆family i →
+theorem selection: ∀(i:Fin 3)(s:Finset (Fin 7)),s⊆family i →
   let t:=pick i s
-  Five.members t=family i ∧ (∀v:Fin 7, Five.safe t v=true → v∈s) ∧
-   (s.card<Five.quota t ∨ (i=2 ∧ Five.quota t=7)) := by decide +kernel
+  Five.members t=family i∧(∀v:Fin 7,Five.safe t v=true→v∈s) ∧
+   (s.card<Five.quota t∨(i=2∧Five.quota t=7)):=by decide +kernel
 theorem bound {P:Net}(i:Fin 3)(D:Five.Data P (family i))
-  (budget:D.pos.card+D.empty.card=(family i).card) : i=2 ∧ D.empty.card=0 := by
+  (budget:D.pos.card+D.empty.card=(family i).card):i=2∧D.empty.card=0:=by
  obtain ⟨s,sub,cover,active⟩:=D.safe_card
  obtain ⟨config,inside,size⟩:=selection i s sub
  have needed:=Five.case_lower P (family i) D.A D.joint _ config (fun v hv yes=>active v hv (inside v yes)) D.pos D.live
@@ -4490,14 +4421,15 @@ theorem bound {P:Net}(i:Fin 3)(D:Five.Data P (family i))
  ·have all:(family i).card=7:=by rw [id];decide
   exact ⟨id,by omega⟩
 theorem physical {D:aJ}(h:a9 14 D)(hc:be D)(size:D.length=27)(i:Fin 3)
-  (inc:∀x∈family i,pt x∈aN 14 D)(count:(aN 14 D).card=(family i).card) :
-  i=2 ∧ bu 14 D=0 := by
+  (inc:∀x∈family i,pt x∈aN 14 D)(count:(aN 14 D).card=(family i).card):
+  i=2∧bu 14 D=0:=by
  obtain ⟨P,A,ct,total⟩:=Holes.Physical.actualData h hc size (family i) inc
  obtain ⟨j,hz⟩:=bound i A (total.trans count)
  exact ⟨j,ct ▸ hz⟩
 end Fano.Selective.ShoreCaps
 end
 namespace GateLowerBound
+section
 open Finset
 theorem pureShoreElim {D:Dag} (hd:ai 14 D) (hc:_B.aq D) (len:D.length=27)
    (eq:aa 14 D=({0,1,2,3,4}:o)) : False := by
@@ -4532,38 +4464,39 @@ theorem shoreIneligibleBound {D:Dag} (hd:ai 14 D) (hc:_B.aq D) (len:D.length=27)
          rw [six.2];decide) (by change (aa 14 E).card=_; rw [six.2];decide)
    exact (by decide : (1:Fin 3)≠2) h.1
  all_goals omega
-end GateLowerBound
-namespace GateLowerBound
+end
+section
 open Finset PEqualNP.CircuitLowerBounds
-theorem canonicalDagOfCircuit {C:Circuit} (hl:layout C) (hc:computes C) (hs:C.size≤27)
-  (hw : ∀ s : Bool, ∃ w : ℕ→ℕ, w (zeroInput s)=0 ∧ w (oneInput s)≤1 ∧
-   2≤w C.output ∧ weightRules C w) :
-  ∃ E:Dag, ai 14 E ∧ _B.aq E ∧ E.length=27 ∧ aa 14 E ∈ finiteFamily := by
- obtain ⟨D,hd,len,cd,wd⟩ := normalizedWeightedDag hl hc hs hw
- have le := shoreIneligibleBound hd cd len wd
- by_cases em : aa 14 D = ∅
+theorem canonicalDagOfCircuit {C:Circuit}(hl:layout C)(hc:computes C)(hs:C.size≤27)
+  (hw: ∀ s:Bool,∃ w:ℕ→ℕ,w (zeroInput s)=0∧w (oneInput s)≤1 ∧
+   2≤w C.output∧weightRules C w):
+  ∃ E:Dag,ai 14 E∧_B.aq E∧E.length=27∧aa 14 E∈finiteFamily:=by
+ obtain ⟨D,hd,len,cd,wd⟩:=normalizedWeightedDag hl hc hs hw
+ have le:=shoreIneligibleBound hd cd len wd
+ by_cases em:aa 14 D = ∅
  ·exact ⟨D,hd,cd,len,by rw [em]; decide⟩
- ·have ind := (_B.i6 D).1 (_B.fo hd cd)
-  obtain ⟨E,he,ce,el,_,_,_,eligible,can⟩ := _B.nV hd cd ind (Finset.nonempty_iff_ne_empty.mpr em)
-  have s := aV 14 D
-  have t := aV 14 E
+ ·have ind:=(_B.i6 D).1 (_B.fo hd cd)
+  obtain ⟨E,he,ce,el,_,_,_,eligible,can⟩:=_B.nV hd cd ind (Finset.nonempty_iff_ne_empty.mpr em)
+  have s:=aV 14 D
+  have t:=aV 14 E
   exact ⟨E,he,ce,el.trans len,canonicalFamily can (by omega)⟩
+end
 end GateLowerBound
 section
 namespace Fano.Holes.Slots
 open Finset
-def OneDifference (v:F0) (r:Fin 35) (c:Fin 56) : Prop :=
-  ∀z:F0,z≠v→testInput (rowTest r) z=true→testInput c z=true
-theorem disjoint {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T)
-  {p s:Port q} {r:Fin 35} {c:Fin 56} (hp:T.host p=T.host s)
-  (pr:T.row p r=true) (pc:T.col p c=true) (sr:T.row s r=true) (sc:T.col s c=true) : p=s := by
+def OneDifference (v:F0)(r:Fin 35)(c:Fin 56):Prop:=
+ ∀z:F0,z≠v→testInput (rowTest r) z=true→testInput c z=true
+theorem disjoint {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)
+  {p s:Port q}{r:Fin 35}{c:Fin 56}(hp:T.host p=T.host s)
+  (pr:T.row p r=true)(pc:T.col p c=true)(sr:T.row s r=true)(sc:T.col s c=true):p=s:=by
  have yes:=(V.rowSound p r pr).2.1
  have no:=(V.colSound p c pc).2.1
  obtain ⟨a,_,uniq⟩:=V.coverage _ r c yes no
  exact (uniq p ⟨rfl,pr,pc⟩).trans (uniq s ⟨hp.symm,sr,sc⟩).symm
-theorem row_union_of {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q=0 ∨ I.Nonempty)
-  (h:Fin (q+1)) (r:Fin 35) (yes:T.value h (rowTest r)=true) :
-  ∃p:Port q,T.host p=h ∧ T.row p r=true := by
+theorem row_union_of {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)(source:q=0∨I.Nonempty)
+  (h:Fin (q+1))(r:Fin 35)(yes:T.value h (rowTest r)=true):
+  ∃p:Port q,T.host p=h∧T.row p r=true:=by
  have existsOff:∃c:Fin 56,T.value h c=false:=by
   by_cases last:h.val=q
   ·have e:h=Fin.last q:=Fin.ext last
@@ -4575,13 +4508,13 @@ theorem row_union_of {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (sourc
  obtain ⟨c,co⟩:=existsOff
  obtain ⟨p,cond,_⟩:=V.coverage h r c yes co
  exact ⟨p,cond.1,cond.2.1⟩
-theorem initial_raw {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T)
-  (r:Fin 35) (c:Fin 56) (lim:Fin (q+1))
-  (yes:T.value lim (rowTest r)=true) (no:T.value lim c=false) :
-  ∃v:F0,∃j:Fin 2, (T.host (Fin.castAdd q v,j)).val≤lim.val ∧
-   T.row (Fin.castAdd q v,j) r=true ∧ T.col (Fin.castAdd q v,j) c=true := by
+theorem initial_raw {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)
+  (r:Fin 35)(c:Fin 56)(lim:Fin (q+1))
+  (yes:T.value lim (rowTest r)=true)(no:T.value lim c=false):
+  ∃v:F0,∃j:Fin 2,(T.host (Fin.castAdd q v,j)).val≤lim.val ∧
+   T.row (Fin.castAdd q v,j) r=true∧T.col (Fin.castAdd q v,j) c=true:=by
  classical
- let fall:=univ.filter (fun h:Fin (q+1)=>T.value h (rowTest r)=true ∧ T.value h c=false)
+ let fall:=univ.filter (fun h:Fin (q+1)=>T.value h (rowTest r)=true∧T.value h c=false)
  have lm:lim∈fall:=mem_filter.mpr ⟨mem_univ _,yes,no⟩
  let h:=fall.min' ⟨_,lm⟩
  have hm:h∈fall:=min'_mem _ _
@@ -4618,33 +4551,33 @@ end
 section
 namespace Fano.Holes.Slots
 open Finset
-def eff {q:Nat} (T:Tables q) (p:Port q) : Fin (q+1) :=
-  if T.live p then T.host p else Fin.last q
-def swapBit {q:Nat} (T:Tables q) (z:Fin (14+q)) := decide (eff T (z,1)<eff T (z,0))
-def flip (j:Fin 2) : Fin 2:=if j=0 then 1 else 0
-def perm {q:Nat} (T:Tables q) (p:Port q) : Port q :=
-  (p.1,if swapBit T p.1 then flip p.2 else p.2)
-theorem perm_inv {q:Nat} (T:Tables q) (p:Port q) : perm T (perm T p)=p := by
-  obtain ⟨z,j⟩:=p;fin_cases j <;> cases e:swapBit T z <;> simp [perm,e,flip]
-def ordered {q:Nat} (T:Tables q) : Tables q :=
-  {value:=T.value,host:=fun p=>eff T (perm T p),live:=fun p=>T.live (perm T p),
-   row:=fun p=>T.row (perm T p),col:=fun p=>T.col (perm T p)}
-theorem sorted_host {q:Nat} (T:Tables q) (z:Fin (14+q)) :
-  (ordered T).host (z,0)≤(ordered T).host (z,1) := by
+def eff {q:Nat}(T:Tables q)(p:Port q):Fin (q+1):=
+ if T.live p then T.host p else Fin.last q
+def swapBit {q:Nat}(T:Tables q)(z:Fin (14+q)):=decide (eff T (z,1)<eff T (z,0))
+def flip (j:Fin 2):Fin 2:=if j=0 then 1 else 0
+def perm {q:Nat}(T:Tables q)(p:Port q):Port q:=
+ (p.1,if swapBit T p.1 then flip p.2 else p.2)
+theorem perm_inv {q:Nat}(T:Tables q)(p:Port q):perm T (perm T p)=p:=by
+ obtain ⟨z,j⟩:=p;fin_cases j <;> cases e:swapBit T z <;> simp [perm,e,flip]
+def ordered {q:Nat}(T:Tables q):Tables q:=
+ {value:=T.value,host:=fun p=>eff T (perm T p),live:=fun p=>T.live (perm T p),
+  row:=fun p=>T.row (perm T p),col:=fun p=>T.col (perm T p)}
+theorem sorted_host {q:Nat}(T:Tables q)(z:Fin (14+q)):
+  (ordered T).host (z,0)≤(ordered T).host (z,1):=by
  by_cases lt:eff T (z,1)<eff T (z,0)
  ·simpa [ordered,perm,swapBit,lt,flip] using lt.le
  ·simpa [ordered,perm,swapBit,lt,flip] using le_of_not_gt lt
-theorem eff_unique {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (z:F0) (hz:z∈I) :
+theorem eff_unique {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)(z:F0)(hz:z∈I):
   eff T (Fin.castAdd q z,0)=T.host (Fin.castAdd q z,0) ∧
-  ∀j:Fin 2,perm T (Fin.castAdd q z,j)=(Fin.castAdd q z,j) := by
+  ∀j:Fin 2,perm T (Fin.castAdd q z,j)=(Fin.castAdd q z,j):=by
  have on:=(V.located z hz).1
  have off:=V.onePort z hz
- have bound:T.host (Fin.castAdd q z,0)≤Fin.last q := Fin.le_last _
+ have bound:T.host (Fin.castAdd q z,0)≤Fin.last q:=Fin.le_last _
  constructor
  ·simp [eff,on]
  ·intro j;simp [perm,swapBit,eff,on,off,not_lt_of_ge bound]
-theorem ordered_valid {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) :
-  Valid I E (ordered T) := by
+theorem ordered_valid {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T):
+  Valid I E (ordered T):=by
  refine ⟨V.output,V.monotone,V.emptyCount,V.noIneligibleSingleton,?_,?_,?_,?_,?_,?_⟩
  ·intro h r c yes no
   obtain ⟨p,hit,uniq⟩:=V.coverage h r c yes no
@@ -4678,8 +4611,8 @@ theorem ordered_valid {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) :
   rw [(eff_unique V v hv).2];exact V.onePort v hv
  ·intro v hv
   simpa only [ordered,(eff_unique V v hv).2,(eff_unique V v hv).1] using V.located v hv
-theorem feature_location_allowed {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T)
-  (f:Fin q) (j:Fin 2) : f.val<((ordered T).host (Fin.natAdd 14 f,j)).val := by
+theorem feature_location_allowed {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)
+  (f:Fin q)(j:Fin 2):f.val<((ordered T).host (Fin.natAdd 14 f,j)).val:=by
  let p:=perm T (Fin.natAdd 14 f,j)
  change f.val<(eff T p).val
  cases on:T.live p
@@ -4693,78 +4626,78 @@ end
 section
 namespace Fano.Holes.Slots
 inductive Atom (q:Nat) where
-| truth | value (h:Fin (q+1)) (m:Fin 56)
-| loc (p:Port q) (h:Fin (q+1))
-| row (p:Port q) (r:Fin 35) | col (p:Port q) (m:Fin 56)
-| rowAt (p:Port q) (h:Fin (q+1)) (r:Fin 35)
-| owns (p:Port q) (h:Fin (q+1)) (r:Fin 35) (m:Fin 56)
+| truth | value (h:Fin (q+1))(m:Fin 56)
+| loc (p:Port q)(h:Fin (q+1))
+| row (p:Port q)(r:Fin 35) | col (p:Port q)(m:Fin 56)
+| rowAt (p:Port q)(h:Fin (q+1))(r:Fin 35)
+| owns (p:Port q)(h:Fin (q+1))(r:Fin 35)(m:Fin 56)
 deriving DecidableEq,Repr
 inductive Schema (q:Nat) where
 | truth
 | andIntro (a:Atom q) | andLeft (a:Atom q) | andRight (a:Atom q)
-| featureIneligible (f:Fin q) (v:F0) | featureMonotone (f:Fin q) (a d:Fin 56)
-| exactlyLoc (p:Port q) | locExclusive (p:Port q) (h g:Fin (q+1))
-| uniqueEarlier (v:F0) (h:Fin (q+1)) (f:Fin q) (a d:Fin 56)
-| uniqueProtectedCrit (v:F0) (h:Fin (q+1)) (e:Fin 21)
-| uniqueProtectedSingleton (v:F0) (h:Fin (q+1)) (z:F0)
-| slotOrder (z:Fin (14+q)) (h g:Fin (q+1))
-| featureRowPolarity (f:Fin q) (j:Fin 2) (r:Fin 35)
-| featureColPolarity (f:Fin q) (j:Fin 2) (c:Fin 56)
-| rawDemand (v:F0) (r:Fin 35) (c:Fin 56) (k:Fin 4)
-| blockColPolarity (p:Port q) (h:Fin (q+1)) (c:Fin 56)
-| blockRowPolarity (p:Port q) (h:Fin (q+1)) (r:Fin 35)
-| uniqueCellForce (v:F0) (h:Fin (q+1)) (c:Fin 56)
-| rowUnion (h:Fin (q+1)) (r:Fin 35)
-| cellCover (h:Fin (q+1)) (r:Fin 35) (c:Fin 56)
-| cellDisjoint (h:Fin (q+1)) (r:Fin 35) (c:Fin 56) (p s:Port q)
-| prefixRaw (h:Fin (q+1)) (r:Fin 35) (c:Fin 56)
+| featureIneligible (f:Fin q)(v:F0) | featureMonotone (f:Fin q)(a d:Fin 56)
+| exactlyLoc (p:Port q) | locExclusive (p:Port q)(h g:Fin (q+1))
+| uniqueEarlier (v:F0)(h:Fin (q+1))(f:Fin q)(a d:Fin 56)
+| uniqueProtectedCrit (v:F0)(h:Fin (q+1))(e:Fin 21)
+| uniqueProtectedSingleton (v:F0)(h:Fin (q+1))(z:F0)
+| slotOrder (z:Fin (14+q))(h g:Fin (q+1))
+| featureRowPolarity (f:Fin q)(j:Fin 2)(r:Fin 35)
+| featureColPolarity (f:Fin q)(j:Fin 2)(c:Fin 56)
+| rawDemand (v:F0)(r:Fin 35)(c:Fin 56)(k:Fin 4)
+| blockColPolarity (p:Port q)(h:Fin (q+1))(c:Fin 56)
+| blockRowPolarity (p:Port q)(h:Fin (q+1))(r:Fin 35)
+| uniqueCellForce (v:F0)(h:Fin (q+1))(c:Fin 56)
+| rowUnion (h:Fin (q+1))(r:Fin 35)
+| cellCover (h:Fin (q+1))(r:Fin 35)(c:Fin 56)
+| cellDisjoint (h:Fin (q+1))(r:Fin 35)(c:Fin 56)(p s:Port q)
+| prefixRaw (h:Fin (q+1))(r:Fin 35)(c:Fin 56)
 deriving DecidableEq,Repr
-abbrev Literal (q:Nat) := Bool × Atom q
-def pos {q:Nat} (a:Atom q) : Literal q := (true,a)
-def neg {q:Nat} (a:Atom q) : Literal q := (false,a)
-def constL {q:Nat} (b:Bool) : Literal q := (b,.truth)
+abbrev Literal (q:Nat):=Bool × Atom q
+def pos {q:Nat}(a:Atom q):Literal q:=(true,a)
+def neg {q:Nat}(a:Atom q):Literal q:=(false,a)
+def constL {q:Nat}(b:Bool):Literal q:=(b,.truth)
 def inel {q:Nat} (I:Finset F0) (z:Fin (14+q)) : Bool :=
-  Fin.addCases (fun v=>decide (v∈I)) (fun _=>false) z
-def portOK {q:Nat} (I:Finset F0) (p:Port q) : Bool := !(inel I p.1) || p.2==0
+ Fin.addCases (fun v=>decide (v∈I)) (fun _=>false) z
+def portOK {q:Nat}(I:Finset F0)(p:Port q):Bool:=!(inel I p.1) || p.2==0
 def hostOK {q:Nat} (z:Fin (14+q)) (h:Fin (q+1)) : Bool :=
-  Fin.addCases (fun _=>true) (fun f=>decide (f.val<h.val)) z
+ Fin.addCases (fun _=>true) (fun f=>decide (f.val<h.val)) z
 def onlyRoot {q:Nat} (z:Fin (14+q)) : Bool :=
-  Fin.addCases (fun _=>decide (q=0)) (fun f=>decide (f.val+1=q)) z
+ Fin.addCases (fun _=>decide (q=0)) (fun f=>decide (f.val+1=q)) z
 def rawOn {q:Nat} (z:Fin (14+q)) (c:Fin 56) (feature:Bool) : Bool :=
-  Fin.addCases (fun v=>testInput c v) (fun _=>feature) z
-def nval {q:Nat} (h:Fin (q+1)) (c:Fin 56) : Literal q:=
-  if h.val=q then constL (decide (35≤c.val)) else pos (.value h c)
-def nloc {q:Nat} (I:Finset F0) (p:Port q) (h:Fin (q+1)) : Literal q:=
-  if !(portOK I p && hostOK p.1 h) then constL false else
-  if onlyRoot p.1 then constL true else pos (.loc p h)
-def nrow {q:Nat} (I:Finset F0) (p:Port q) (r:Fin 35) : Literal q:=
-  if !(portOK I p && rawOn p.1 (rowTest r) true) then constL false else
-  if inel I p.1 then constL (decide (r.val<21)) else pos (.row p r)
-def ncol {q:Nat} (I:Finset F0) (p:Port q) (c:Fin 56) : Literal q:=
-  if !(portOK I p) || rawOn p.1 c false then constL false else pos (.col p c)
-def nAnd {q:Nat} (x y:Literal q) (a:Atom q) : Literal q:=
-  if x=constL false || y=constL false then constL false else
-  if x=constL true then y else if y=constL true then x else pos a
+ Fin.addCases (fun v=>testInput c v) (fun _=>feature) z
+def nval {q:Nat}(h:Fin (q+1))(c:Fin 56):Literal q:=
+ if h.val=q then constL (decide (35≤c.val)) else pos (.value h c)
+def nloc {q:Nat}(I:Finset F0)(p:Port q)(h:Fin (q+1)):Literal q:=
+ if !(portOK I p && hostOK p.1 h) then constL false else
+ if onlyRoot p.1 then constL true else pos (.loc p h)
+def nrow {q:Nat}(I:Finset F0)(p:Port q)(r:Fin 35):Literal q:=
+ if !(portOK I p && rawOn p.1 (rowTest r) true) then constL false else
+ if inel I p.1 then constL (decide (r.val<21)) else pos (.row p r)
+def ncol {q:Nat}(I:Finset F0)(p:Port q)(c:Fin 56):Literal q:=
+ if !(portOK I p) || rawOn p.1 c false then constL false else pos (.col p c)
+def nAnd {q:Nat}(x y:Literal q)(a:Atom q):Literal q:=
+ if x=constL false || y=constL false then constL false else
+ if x=constL true then y else if y=constL true then x else pos a
 def nrb {q:Nat} (I:Finset F0) (p:Port q) (h:Fin (q+1)) (r:Fin 35) : Literal q:=
-  nAnd (nrow I p r) (nloc I p h) (.rowAt p h r)
+ nAnd (nrow I p r) (nloc I p h) (.rowAt p h r)
 def norm {q:Nat} (I:Finset F0) : Atom q→Literal q
-  | .truth => constL true | .value h c=>nval h c | .loc p h=>nloc I p h
-  | .row p r=>nrow I p r | .col p c=>ncol I p c | .rowAt p h r=>nrb I p h r
-  | .owns p h r c=>nAnd (nrb I p h r) (ncol I p c) (.owns p h r c)
-def normLit {q:Nat} (I:Finset F0) (l:Literal q) : Literal q:=
-  let n:=norm I l.2
-  (l.1==n.1,n.2)
-def compact {q:Nat} (I:Finset F0) (ls:List (Literal q)) : List (Literal q):=
-  let a:=ls.map (normLit I)
-  if constL true∈a then [constL true] else a.filter (fun l=>l != constL false)
-def allPorts (q:Nat) : List (Port q) :=
-  (List.finRange (14+q)).flatMap (fun z=>(List.finRange 2).map (fun j=>(z,j)))
-def children {q:Nat} : Atom q→Atom q × Atom q
-  | .rowAt p h r=>(.row p r,.loc p h) | .owns p h r c=>(.rowAt p h r,.col p c)
-  | _=>(.truth,.truth)
-def asAnd {q:Nat} : Atom q→Bool
-  | .rowAt .. | .owns ..=>true | _=>false
-def rawClause {q:Nat} (I:Finset F0) : Schema q→ List (Literal q)
+ | .truth => constL true | .value h c=>nval h c | .loc p h=>nloc I p h
+ | .row p r=>nrow I p r | .col p c=>ncol I p c | .rowAt p h r=>nrb I p h r
+ | .owns p h r c=>nAnd (nrb I p h r) (ncol I p c) (.owns p h r c)
+def normLit {q:Nat}(I:Finset F0)(l:Literal q):Literal q:=
+ let n:=norm I l.2
+ (l.1==n.1,n.2)
+def compact {q:Nat}(I:Finset F0)(ls:List (Literal q)):List (Literal q):=
+ let a:=ls.map (normLit I)
+ if constL true∈a then [constL true] else a.filter (fun l=>l != constL false)
+def allPorts (q:Nat):List (Port q):=
+ (List.finRange (14+q)).flatMap (fun z=>(List.finRange 2).map (fun j=>(z,j)))
+def children {q:Nat}:Atom q→Atom q × Atom q
+ | .rowAt p h r=>(.row p r,.loc p h) | .owns p h r c=>(.rowAt p h r,.col p c)
+ | _=>(.truth,.truth)
+def asAnd {q:Nat}:Atom q→Bool
+ | .rowAt .. | .owns ..=>true | _=>false
+def rawClause {q:Nat}(I:Finset F0):Schema q→ List (Literal q)
 | .truth=>[pos .truth]
 | .andIntro a=>[neg (children a).1,neg (children a).2,pos a]
 | .andLeft a=>[neg a,pos (children a).1]
@@ -4793,10 +4726,10 @@ def rawClause {q:Nat} (I:Finset F0) : Schema q→ List (Literal q)
 | .prefixRaw h r c=>neg (.value h (rowTest r))::pos (.value h c)::
  ((List.finRange (q+1)).filter (fun g=>decide (g≤h))).flatMap (fun g=>
   ((allPorts q).filter (fun p=>decide (p.1.val<14))).map (fun p=>pos (.owns p g r c)))
-def schemaClause {q:Nat} (I:Finset F0) (s:Schema q) : List (Literal q):=compact I (rawClause I s)
-def inc (v:F0) (e:Fin 21) : Bool:=decide ((ends e).1=v ∨ (ends e).2=v)
-def criticalNear (v:F0)(e:Fin 21) := (0x3f9e4fe78bf9d2fff47ff11ffae7fe7aff9e4fd6eb6fced6efadb6efbb66df76e79fdaedb7:Nat).testBit (21*v.val+e.val)
-theorem criticalNear_ok : ∀(v:F0)(e:Fin 21),criticalNear v e=true ↔ ∃u:F0,aH v u ∧ testInput (criticalTest e) u=true := by decide +kernel
+def schemaClause {q:Nat}(I:Finset F0)(s:Schema q):List (Literal q):=compact I (rawClause I s)
+def inc (v:F0)(e:Fin 21):Bool:=decide ((ends e).1=v∨(ends e).2=v)
+def criticalNear (v:F0)(e:Fin 21):=(0x3f9e4fe78bf9d2fff47ff11ffae7fe7aff9e4fd6eb6fced6efadb6efbb66df76e79fdaedb7:Nat).testBit (21*v.val+e.val)
+theorem criticalNear_ok: ∀(v:F0)(e:Fin 21),criticalNear v e=true ↔ ∃u:F0,aH v u∧testInput (criticalTest e) u=true:=by decide +kernel
 def maskIn (a b:Nat):Bool:=(a &&& b)==a
 theorem maskMembers (a:Fin 56)(b:Nat) : maskIn (testMask a) b=true ↔ ∀z:F0,testInput a z=true → b.testBit z.val=true := by
  constructor
@@ -4818,7 +4751,7 @@ theorem maskMembers (a:Fin 56)(b:Nat) : maskIn (testMask a) b=true ↔ ∀z:F0,t
     contradiction
    exact h ⟨i,lt⟩ bit
 def outside (v:F0)(a d:Fin 56):Bool:=maskIn (testMask a) (testMask d ||| (1 <<< v.val))
-theorem outside_ok {v:F0}{a d:Fin 56} : outside v a d=true ↔ ∀z:F0,z≠v → testInput a z=true → testInput d z=true := by
+theorem outside_ok {v:F0}{a d:Fin 56}:outside v a d=true ↔ ∀z:F0,z≠v→testInput a z=true→testInput d z=true:=by
  rw [outside,maskMembers]
  constructor
  ·intro h z ne on
@@ -4846,23 +4779,23 @@ end
 section
 namespace Fano.Holes.Slots
 open Finset
-def atHost {q:Nat} (I:Finset F0) (U:Tables q) (p:Port q) (h:Fin (q+1)) : Bool:=
-  portOK I p && decide (U.host p=h)
-def eval {q:Nat} (I:Finset F0) (U:Tables q) : Atom q→Bool
+def atHost {q:Nat}(I:Finset F0)(U:Tables q)(p:Port q)(h:Fin (q+1)):Bool:=
+ portOK I p && decide (U.host p=h)
+def eval {q:Nat}(I:Finset F0)(U:Tables q):Atom q→Bool
 | .truth=>true | .value h c=>U.value h c | .loc p h=>atHost I U p h
 | .row p r=>U.row p r | .col p c=>U.col p c
 | .rowAt p h r=>U.row p r && atHost I U p h
 | .owns p h r c=> (U.row p r && atHost I U p h) && U.col p c
-def evalLit {q:Nat} (w:Atom q→Bool) (l:Literal q) : Bool:=w l.2==l.1
-def Sat {q:Nat} (w:Atom q→Bool) (ls:List (Literal q)) : Prop:=∃l∈ls,evalLit w l=true
-@[simp] theorem eval_pos {q} (w:Atom q→Bool) (a:Atom q) : evalLit w (pos a)=w a:=by simp [evalLit,pos]
-@[simp] theorem eval_neg {q} (w:Atom q→Bool) (a:Atom q) : evalLit w (neg a)= !w a:=by simp [evalLit,neg]
+def evalLit {q:Nat}(w:Atom q→Bool)(l:Literal q):Bool:=w l.2==l.1
+def Sat {q:Nat}(w:Atom q→Bool)(ls:List (Literal q)):Prop:=∃l∈ls,evalLit w l=true
+@[simp] theorem eval_pos {q}(w:Atom q→Bool)(a:Atom q):evalLit w (pos a)=w a:=by simp [evalLit,pos]
+@[simp] theorem eval_neg {q}(w:Atom q→Bool)(a:Atom q):evalLit w (neg a)= !w a:=by simp [evalLit,neg]
 @[simp] theorem eval_const {q} (I:Finset F0) (U:Tables q) (b:Bool) : evalLit (eval I U) (constL b)=b:=by simp [evalLit,eval,constL]
-@[simp] theorem cons_sat {q} (w:Atom q→Bool) (l:Literal q) (s:List (Literal q)) :
-    Sat w (l::s) ↔ evalLit w l=true ∨ Sat w s := by simp [Sat]
-@[simp] theorem nil_sat {q} (w:Atom q→Bool) : ¬ Sat w [] :=by simp [Sat]
-theorem port_ok_live {q E:Nat} {I:Finset F0} {U:Tables q} (V:Valid I E U) (p:Port q)
-  (on:U.live p=true) : portOK I p=true := by
+@[simp] theorem cons_sat {q}(w:Atom q→Bool)(l:Literal q)(s:List (Literal q)):
+  Sat w (l::s)↔evalLit w l=true∨Sat w s:=by simp [Sat]
+@[simp] theorem nil_sat {q}(w:Atom q→Bool): ¬ Sat w []:=by simp [Sat]
+theorem port_ok_live {q E:Nat}{I:Finset F0}{U:Tables q}(V:Valid I E U)(p:Port q)
+  (on:U.live p=true):portOK I p=true:=by
  obtain ⟨z,j⟩:=p
  induction z using Fin.addCases with
  | left v=>
@@ -4873,14 +4806,14 @@ theorem port_ok_live {q E:Nat} {I:Finset F0} {U:Tables q} (V:Valid I E U) (p:Por
     rw [V.onePort v iv] at on;contradiction
   ·simp [portOK,inel,iv]
  | right f=>simp [portOK,inel]
-theorem loc_allowed {q E} {I:Finset F0} {T:Tables q} (V:Valid I E T) (p:Port q) :
-  hostOK p.1 ((ordered T).host p)=true := by
+theorem loc_allowed {q E}{I:Finset F0}{T:Tables q}(V:Valid I E T)(p:Port q):
+  hostOK p.1 ((ordered T).host p)=true:=by
  obtain ⟨z,j⟩:=p
  induction z using Fin.addCases with
  | left v=>simp [hostOK]
  | right f=>simpa [hostOK] using feature_location_allowed V f j
-theorem only_one {q} (z:Fin (14+q)) (h:Fin (q+1)) (u:onlyRoot z=true) (a:hostOK z h=true) :
-  h=Fin.last q := by
+theorem only_one {q}(z:Fin (14+q))(h:Fin (q+1))(u:onlyRoot z=true)(a:hostOK z h=true):
+  h=Fin.last q:=by
  apply Fin.ext
  induction z using Fin.addCases with
  | left v=>simp [onlyRoot] at u;have:=h.isLt;simp [u] at *;omega
@@ -4903,14 +4836,14 @@ theorem nval_ok {q E} {I:Finset F0} {U:Tables q} (V:Valid I E U) (h:Fin (q+1)) (
  ·have e:h=Fin.last q:=Fin.ext last
   simp [nval,last,e,V.output]
  ·simp [nval,last,eval]
-theorem unique_row {q E} {I:Finset F0} {U:Tables q} (V:Valid I E U) (v:F0) (iv:v∈I)
-  (r:Fin 35) (support:testInput (rowTest r) v=true) :
-  U.row (Fin.castAdd q v,0) r=decide (r.val<21) := by
+theorem unique_row {q E}{I:Finset F0}{U:Tables q}(V:Valid I E U)(v:F0)(iv:v∈I)
+  (r:Fin 35)(support:testInput (rowTest r) v=true):
+  U.row (Fin.castAdd q v,0) r=decide (r.val<21):=by
  by_cases lt:r.val<21
  ·let e:Fin 21:=⟨r.val,lt⟩
   have eq:r=flagRow e:=Fin.ext rfl
   rw [eq,row_flag,test_flag] at support
-  have ep:(ends e).1=v ∨ (ends e).2=v:=by
+  have ep:(ends e).1=v∨(ends e).2=v:=by
    simp only [aL,Bool.or_eq_true,decide_eq_true_eq] at support
    exact support.imp Eq.symm Eq.symm
   rw [decide_eq_true lt,eq]
@@ -5004,15 +4937,15 @@ end
 section
 namespace Fano.Holes.Slots
 open Finset
-theorem mem_ports {q:Nat} (p:Port q) : p∈allPorts q := by
-  obtain ⟨z,j⟩:=p
-  exact List.mem_flatMap.mpr ⟨z,List.mem_finRange _,List.mem_map.mpr ⟨j,List.mem_finRange _,rfl⟩⟩
-theorem sat_map {q:Nat} {α:Type} {w:Atom q→Bool} {xs:List α} (f:α→Atom q) {x:α}
-    (hx:x∈xs) (h:w (f x)=true) : Sat w (xs.map (fun i=>pos (f i))) :=
-  ⟨_,List.mem_map.mpr ⟨x,hx,rfl⟩,by simpa using h⟩
-theorem and_laws {q:Nat} (I:Finset F0) (U:Tables q) (a:Atom q) (ha:asAnd a=true) :
-    eval I U a=(eval I U (children a).1 && eval I U (children a).2) := by
-  cases a <;> simp_all [asAnd,eval,children]
+theorem mem_ports {q:Nat}(p:Port q):p∈allPorts q:=by
+ obtain ⟨z,j⟩:=p
+ exact List.mem_flatMap.mpr ⟨z,List.mem_finRange _,List.mem_map.mpr ⟨j,List.mem_finRange _,rfl⟩⟩
+theorem sat_map {q:Nat}{α:Type}{w:Atom q→Bool}{xs:List α}(f:α→Atom q){x:α}
+  (hx:x∈xs)(h:w (f x)=true):Sat w (xs.map (fun i=>pos (f i))):=
+ ⟨_,List.mem_map.mpr ⟨x,hx,rfl⟩,by simpa using h⟩
+theorem and_laws {q:Nat}(I:Finset F0)(U:Tables q)(a:Atom q)(ha:asAnd a=true):
+  eval I U a=(eval I U (children a).1 && eval I U (children a).2):=by
+ cases a <;> simp_all [asAnd,eval,children]
 set_option maxHeartbeats 0 in
 theorem raw_sound {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q=0 ∨ I.Nonempty)
   (s:Schema q) (ok:schemaOK I s=true) : Sat (eval I (ordered T)) (rawClause I s) := by
@@ -5151,34 +5084,34 @@ theorem raw_sound {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q
     ·simp [w,eval,p,g,atHost,rp,cp,port_ok_live W _ (W.rowSound _ _ rp).1]
    ·simp [rawClause,w,eval,no]
   ·simp [rawClause,w,eval,yes]
-theorem tableSchema {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q=0 ∨ I.Nonempty) :
-  ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,eval I (ordered T) p.2=p.1 := by
+theorem tableSchema {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)(source:q=0∨I.Nonempty):
+  ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,eval I (ordered T) p.2=p.1:=by
  intro s ok
  obtain ⟨p,mem,hp⟩:=compact_sound V (raw_sound V source s ok)
  exact ⟨p,mem,by simpa [evalLit] using hp⟩
-theorem schema_sound_of {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q=0 ∨ I.Nonempty) :
-    ∃w:Atom q→Bool,∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1 := ⟨_,tableSchema V source⟩
-theorem schema_sound_values {q E:Nat} {I:Finset F0} {T:Tables q} (V:Valid I E T) (source:q=0 ∨ I.Nonempty) :
+theorem schema_sound_of {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)(source:q=0∨I.Nonempty):
+  ∃w:Atom q→Bool,∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1:=⟨_,tableSchema V source⟩
+theorem schema_sound_values {q E:Nat}{I:Finset F0}{T:Tables q}(V:Valid I E T)(source:q=0∨I.Nonempty):
   ∃w:Atom q→Bool,(∀h m,w (.value h m)=T.value h m) ∧
-   ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1 := ⟨_,fun _ _=>rfl,tableSchema V source⟩
+   ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1:=⟨_,fun _ _=>rfl,tableSchema V source⟩
 end Fano.Holes.Slots
 end
 section
 namespace Packing
-def selectMasks {α:Type} (i:Nat) : List α → List Nat → List α
-  | x::xs,m::ms => if m.testBit i then x::selectMasks i xs ms else selectMasks i xs ms
-  | _,_ => []
-def selectDirections {α β:Type} (introD leftD rightD:α→β) : List α → Nat → List β
- | [],_ => []
- | x::xs,m => if m=0 then [] else
+def selectMasks {α:Type}(i:Nat):List α→List Nat→List α
+ | x::xs,m::ms=>if m.testBit i then x::selectMasks i xs ms else selectMasks i xs ms
+ | _,_=>[]
+def selectDirections {α β:Type}(introD leftD rightD:α→β):List α→Nat→List β
+ | [],_=>[]
+ | x::xs,m=>if m=0 then [] else
   let tail:=selectDirections introD leftD rightD xs (m >>> 3)
   let tail:=if m.testBit 2 then rightD x::tail else tail
   let tail:=if m.testBit 1 then leftD x::tail else tail
   if m.testBit 0 then introD x::tail else tail
 noncomputable section
 inductive Code where
-  | leaf (start bits : Nat)
-  | fork (lo hi : Code)
+ | leaf (start bits:Nat)
+ | fork (lo hi:Code)
 def codeOf (tokens : List Nat) : Code :=
  let empty := Code.leaf 0 0
  let stack := tokens.foldr (fun t (st : List Code) =>
@@ -5186,17 +5119,17 @@ def codeOf (tokens : List Nat) : Code :=
   else if t%2=1 then Code.leaf (t/2) 0 :: st
   else let k:=t/2-1; Code.leaf ((1 <<< k)-1) k :: st) []
  stack.headD empty
-def symbol : Code → Nat → Nat × Nat
-  | .leaf start k, w => (start + (w &&& ((1 <<< k)-1)), w >>> k)
-  | .fork lo hi, w => if w%2=0 then symbol lo (w>>>1) else symbol hi (w>>>1)
+def symbol:Code→Nat→Nat × Nat
+ | .leaf start k,w=>(start+(w &&& ((1 <<< k)-1)),w >>> k)
+ | .fork lo hi,w=>if w%2=0 then symbol lo (w>>>1) else symbol hi (w>>>1)
 def block (tree : Code) (fuel : Nat) (rest : List Nat) : Nat → List Nat :=
-  Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => rest)
-    (fun _ ih w => if w=1 then rest else let p:=symbol tree w; p.1 :: ih p.2) fuel
+ Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => rest)
+  (fun _ ih w => if w=1 then rest else let p:=symbol tree w; p.1 :: ih p.2) fuel
 def decode (tree : List Nat) (words : List Nat) : List Nat :=
-  let lookup := codeOf tree
-  words.foldr (fun w rest => block lookup 64 rest w) []
+ let lookup := codeOf tree
+ words.foldr (fun w rest => block lookup 64 rest w) []
 def accumulate (xs : List Nat) : Nat → List Nat :=
-  List.rec (motive := fun _ => Nat → List Nat) (fun _ => []) (fun x _ ih n => (n+x)::ih (n+x)) xs
+ List.rec (motive := fun _ => Nat → List Nat) (fun _ => []) (fun x _ ih n => (n+x)::ih (n+x)) xs
 def replayData (tags atoms left right : List Nat) : List Nat :=
  let read := List.rec (motive:=fun _ => List Nat → List Nat → List Nat → List Nat)
   (fun _ _ _ => []) (fun t _ next vs ls rs =>
@@ -5218,90 +5151,90 @@ namespace LRAT
 noncomputable section
 
 def neg (l : Nat) : Nat :=
-  match Nat.beq (Nat.mod l (nat_lit 2)) (nat_lit 0) with
-  | true => Nat.add l (nat_lit 1)
-  | false => Nat.sub l (nat_lit 1)
+ match Nat.beq (Nat.mod l (nat_lit 2)) (nat_lit 0) with
+ | true => Nat.add l (nat_lit 1)
+ | false => Nat.sub l (nat_lit 1)
 
 def bit (T l : Nat) : Bool := Nat.beq (Nat.land (Nat.shiftRight T l) (nat_lit 1)) (nat_lit 1)
 
-def setBit (T u : Nat) : Nat := Nat.lor T (Nat.shiftLeft (nat_lit 1) u)
-theorem bit_eq_testBit (T l : Nat) : bit T l = T.testBit l := by
- have h : Nat.land (Nat.shiftRight T l) 1 = (T >>> l) % 2 := Nat.and_one_is_mod _
+def setBit (T u:Nat):Nat:=Nat.lor T (Nat.shiftLeft (nat_lit 1) u)
+theorem bit_eq_testBit (T l:Nat):bit T l=T.testBit l:=by
+ have h:Nat.land (Nat.shiftRight T l) 1=(T >>> l)%2:=Nat.and_one_is_mod _
  unfold bit
- rw [h, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow, Bool.eq_iff_iff,
+ rw [h,Nat.testBit_eq_decide_div_mod_eq,Nat.shiftRight_eq_div_pow,Bool.eq_iff_iff,
   decide_eq_true_eq]
- exact ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl _⟩
-theorem bit_setBit (T u l : Nat) : bit (setBit T u) l = (bit T l || decide (u = l)) := by
-  have h : setBit T u = T ||| (1 <<< u) := rfl
-  rw [h, bit_eq_testBit, bit_eq_testBit, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
+ exact ⟨Nat.eq_of_beq_eq_true,fun h=>h ▸ Nat.beq_refl _⟩
+theorem bit_setBit (T u l:Nat):bit (setBit T u) l=(bit T l || decide (u=l)):=by
+ have h:setBit T u=T ||| (1 <<< u):=rfl
+ rw [h,bit_eq_testBit,bit_eq_testBit,Nat.testBit_or,Nat.one_shiftLeft,Nat.testBit_two_pow]
 
-def litVal (a : Nat → Bool) (l : Nat) : Bool := a (l / 2) == (l % 2 == 0)
+def litVal (a:Nat→Bool)(l:Nat):Bool:=a (l/2) == (l%2 == 0)
 
-def ClauseSat (a : Nat → Bool) (c : List Nat) : Prop := ∃ l ∈ c, litVal a l = true
+def ClauseSat (a:Nat→Bool)(c:List Nat):Prop:=∃ l∈c,litVal a l=true
 
-def FormulaSat (F : List (List Nat)) : Prop := ∃ a : Nat → Bool, ∀ c ∈ F, ClauseSat a c
-theorem litVal_neg (a : Nat → Bool) (l : Nat) : litVal a (neg l) = !litVal a l := by
- have hn : neg l = if l % 2 = 0 then l + 1 else l - 1 := by
+def FormulaSat (F:List (List Nat)):Prop:=∃ a:Nat→Bool,∀ c∈F,ClauseSat a c
+theorem litVal_neg (a:Nat→Bool)(l:Nat):litVal a (neg l) = !litVal a l:=by
+ have hn:neg l=if l%2=0 then l+1 else l-1:=by
   unfold neg
-  cases hb : Nat.beq (Nat.mod l 2) 0 with
+  cases hb:Nat.beq (Nat.mod l 2) 0 with
   | false =>
-   have h1 : ¬ (l % 2 = 0) := Nat.ne_of_beq_eq_false hb
+   have h1: ¬ (l%2=0):=Nat.ne_of_beq_eq_false hb
    rw [ite_eq_right_of_eq_false _ _ (eq_false h1)]; rfl
   | true =>
-   have h1 : l % 2 = 0 := Nat.eq_of_beq_eq_true hb
+   have h1:l%2=0:=Nat.eq_of_beq_eq_true hb
    rw [ite_eq_left_of_eq_true _ _ (eq_true h1)]
  rw [hn]
  unfold litVal
- by_cases h : l % 2 = 0
- ·have h1 : (l + 1) / 2 = l / 2 := by omega
-  have h2 : (l + 1) % 2 = 1 := by omega
-  rw [ite_eq_left_of_eq_true _ _ (eq_true h), h1, h2, h]
-  cases a (l / 2) <;> rfl
- ·have h1 : (l - 1) / 2 = l / 2 := by omega
-  have h2 : (l - 1) % 2 = 0 := by omega
-  have h3 : l % 2 = 1 := by omega
-  rw [ite_eq_right_of_eq_false _ _ (eq_false h), h1, h2, h3]
-  cases a (l / 2) <;> rfl
+ by_cases h:l%2=0
+ ·have h1:(l+1)/2=l/2:=by omega
+  have h2:(l+1)%2=1:=by omega
+  rw [ite_eq_left_of_eq_true _ _ (eq_true h),h1,h2,h]
+  cases a (l/2) <;> rfl
+ ·have h1:(l-1)/2=l/2:=by omega
+  have h2:(l-1)%2=0:=by omega
+  have h3:l%2=1:=by omega
+  rw [ite_eq_right_of_eq_false _ _ (eq_false h),h1,h2,h3]
+  cases a (l/2) <;> rfl
 
-theorem bit_land (x y l : Nat) : bit (Nat.land x y) l = (bit x l && bit y l) := by
-  rw [bit_eq_testBit, bit_eq_testBit, bit_eq_testBit]
-  exact Nat.testBit_and x y l
-theorem bit_xor (x y l : Nat) : bit (Nat.xor x y) l = (bit x l ^^ bit y l) := by
-  rw [bit_eq_testBit, bit_eq_testBit, bit_eq_testBit]
-  exact Nat.testBit_xor x y l
-theorem bit_zero (l : Nat) : bit 0 l = false := by
-  rw [bit_eq_testBit]; exact Nat.zero_testBit l
-theorem bit_pow (u l : Nat) : bit (Nat.shiftLeft 1 u) l = decide (u = l) := by
-  have h : Nat.shiftLeft 1 u = 1 <<< u := rfl
-  rw [bit_eq_testBit, h, Nat.one_shiftLeft, Nat.testBit_two_pow]
+theorem bit_land (x y l:Nat):bit (Nat.land x y) l=(bit x l && bit y l):=by
+ rw [bit_eq_testBit,bit_eq_testBit,bit_eq_testBit]
+ exact Nat.testBit_and x y l
+theorem bit_xor (x y l:Nat):bit (Nat.xor x y) l=(bit x l ^^ bit y l):=by
+ rw [bit_eq_testBit,bit_eq_testBit,bit_eq_testBit]
+ exact Nat.testBit_xor x y l
+theorem bit_zero (l:Nat):bit 0 l=false:=by
+ rw [bit_eq_testBit]; exact Nat.zero_testBit l
+theorem bit_pow (u l:Nat):bit (Nat.shiftLeft 1 u) l=decide (u=l):=by
+ have h:Nat.shiftLeft 1 u=1 <<< u:=rfl
+ rw [bit_eq_testBit,h,Nat.one_shiftLeft,Nat.testBit_two_pow]
 
-def mask : List Nat → Nat
-  | [] => 0
-  | l :: ls => setBit (mask ls) l
-theorem bit_mask : ∀ (c : List Nat) (l : Nat), bit (mask c) l = true ↔ l ∈ c
- | [], l => by simp [mask, bit_zero]
- | x :: xs, l => by
-  rw [mask, bit_setBit, Bool.or_eq_true, bit_mask xs l, decide_eq_true_eq, List.mem_cons]
-  exact ⟨fun h => h.elim Or.inr (fun h => Or.inl h.symm),
-   fun h => h.elim (fun h => Or.inr h.symm) Or.inl⟩
+def mask:List Nat→Nat
+ | []=>0
+ | l::ls=>setBit (mask ls) l
+theorem bit_mask: ∀ (c:List Nat)(l:Nat),bit (mask c) l=true↔l∈c
+ | [],l=>by simp [mask,bit_zero]
+ | x::xs,l=>by
+  rw [mask,bit_setBit,Bool.or_eq_true,bit_mask xs l,decide_eq_true_eq,List.mem_cons]
+  exact ⟨fun h=>h.elim Or.inr (fun h=>Or.inl h.symm),
+   fun h=>h.elim (fun h=>Or.inr h.symm) Or.inl⟩
 section Soundness
-variable (a : Nat → Bool)
+variable (a:Nat→Bool)
 
-def MaskSat (m : Nat) : Prop := ∃ l, bit m l = true ∧ litVal a l = true
+def MaskSat (m:Nat):Prop:=∃ l,bit m l=true∧litVal a l=true
 
-def BitsFalse (F : Nat) : Prop := ∀ l, bit F l = true → litVal a l = false
+def BitsFalse (F:Nat):Prop:=∀ l,bit F l=true→litVal a l=false
 
-theorem witness_U {F D : Nat} (hF : BitsFalse a F) (hD : MaskSat a D) :
-  ∃ w, bit (Nat.xor D (Nat.land D F)) w = true ∧ litVal a w = true := by
- obtain ⟨w, hwD, hwv⟩ := hD
- have hwF : bit F w = false := by
-  cases hb : bit F w
+theorem witness_U {F D:Nat}(hF:BitsFalse a F)(hD:MaskSat a D):
+  ∃ w,bit (Nat.xor D (Nat.land D F)) w=true∧litVal a w=true:=by
+ obtain ⟨w,hwD,hwv⟩:=hD
+ have hwF:bit F w=false:=by
+  cases hb:bit F w
   ·rfl
   ·rw [hF w hb] at hwv; exact absurd hwv (by simp)
- exact ⟨w, by rw [bit_xor, bit_land, hwD, hwF]; rfl, hwv⟩
-theorem maskSat_of_clauseSat {c : List Nat} (h : ClauseSat a c) : MaskSat a (mask c) := by
-  obtain ⟨l, hl, hv⟩ := h
-  exact ⟨l, (bit_mask c l).mpr hl, hv⟩
+ exact ⟨w,by rw [bit_xor,bit_land,hwD,hwF]; rfl,hwv⟩
+theorem maskSat_of_clauseSat {c:List Nat}(h:ClauseSat a c):MaskSat a (mask c):=by
+ obtain ⟨l,hl,hv⟩:=h
+ exact ⟨l,(bit_mask c l).mpr hl,hv⟩
 end Soundness
 
 end
@@ -5310,25 +5243,34 @@ namespace Replay
 open LRAT
 noncomputable section
 abbrev Record := Nat × List Nat
+structure Bucket where
+  records : List Record := []
+  blocked : Nat := 0
+  ready : List Nat := []
+def addBinary (v:Nat)(b:Bucket):Bucket:=
+  {b with blocked:=setBit b.blocked v,ready:=neg v::b.ready}
 inductive Index where
   | nil
-  | node (records : List Record) (l r : Index)
-def fetch (t : Index) : Nat → List Record :=
- Index.rec (motive := fun _ => Nat → List Record) (fun _ => [])
+  | node (records : Bucket) (l r : Index)
+def fetch (t : Index) : Nat → Bucket :=
+ Index.rec (motive := fun _ => Nat → Bucket) (fun _ => {})
   (fun rs _ _ il ir k => Bool.rec
    (Bool.rec (ir ((k / 2) - 1)) (il (k / 2)) (Nat.beq (k % 2) 1))
    rs (Nat.beq k 0)) t
-def here : Index → List Record := Index.rec [] (fun rs _ _ _ _ => rs)
+def here : Index → Bucket := Index.rec {} (fun rs _ _ _ _ => rs)
 def left : Index → Index := Index.rec .nil (fun _ l _ _ _ => l)
 def right : Index → Index := Index.rec .nil (fun _ _ r _ _ => r)
-def ins (fuel : Nat) (item : Record) : Index → Nat → Index :=
+def ins (fuel : Nat) (upd : Bucket → Bucket) : Index → Nat → Index :=
  Nat.rec (motive := fun _ => Index → Nat → Index) (fun t _ => t)
   (fun _ ih t k => Bool.rec
    (Bool.rec (.node (here t) (left t) (ih (right t) ((k/2)-1)))
     (.node (here t) (ih (left t) (k/2)) (right t)) (Nat.beq (k%2) 1))
-   (.node (item :: here t) (left t) (right t)) (Nat.beq k 0)) fuel
-def insert (item : Record) (t : Index) : Index :=
-  List.rec (motive := fun _ => Index → Index) id (fun x _ ih t => ih (ins 32 item t x)) item.2 t
+   (.node (upd (here t)) (left t) (right t)) (Nat.beq k 0)) fuel
+def insert (item:Record)(t:Index):Index:=
+  match item.2 with
+  | [x,y]=>ins 32 (addBinary x) (ins 32 (addBinary y) t x) y
+  | xs=>List.rec (motive:=fun _=>Index→Index) id
+     (fun x _ ih t=>ih (ins 32 (fun b=>{b with records:=item::b.records}) t x)) xs t
 def appendUnit (u : Nat) (ls todo : List Nat) : List Nat :=
   List.rec (motive := fun _ => List Nat) todo (fun l _ ih =>
     Bool.rec ih (neg l :: todo) (Nat.beq u (Nat.shiftLeft 1 l))) ls
@@ -5336,15 +5278,11 @@ def examine (f : Nat) (r : Record) (todo : List Nat) : Option (List Nat) :=
   let u := Nat.xor r.1 (Nat.land r.1 f)
   Bool.rec (some (Bool.rec todo (appendUnit u r.2 todo) (Nat.beq (Nat.land u (u-1)) 0)))
     none (Nat.beq u 0)
-def binaryStep (f other:Nat)(todo:List Nat):Option (List Nat):=
-  if bit f other then none else some (neg other::todo)
-def examineAt (x f:Nat)(r:Record)(todo:List Nat):Option (List Nat):=
-  match r.2 with
-  | [u,v] => if x=u then binaryStep f v todo else if x=v then binaryStep f u todo else examine f r todo
-  | _ => examine f r todo
-def sweep (x f : Nat) (rs : List Record) (todo : List Nat) : Option (List Nat) :=
-  List.rec (motive := fun _ => List Nat → Option (List Nat)) some
-    (fun r _ ih todo => Option.rec none ih (examineAt x f r todo)) rs todo
+def allLong (f:Nat)(rs:List Record)(todo:List Nat):Option (List Nat):=
+  List.rec (motive:=fun _=>List Nat→Option (List Nat)) some
+    (fun r _ ih todo=>Option.rec none ih (examine f r todo)) rs todo
+def sweep (_x f:Nat)(b:Bucket)(todo:List Nat):Option (List Nat):=
+  Bool.rec none (allLong f b.records (b.ready++todo)) (Nat.beq (Nat.land f b.blocked) 0)
 def close (t : Index) (fuel : Nat) : Nat → List Nat → Option Nat :=
  Nat.rec (motive := fun _ => Nat → List Nat → Option Nat) (fun f _ => some f)
   (fun _ ih f todo => List.rec (motive := fun _ => Option Nat) (some f)
@@ -5352,58 +5290,93 @@ def close (t : Index) (fuel : Nat) : Nat → List Nat → Option Nat :=
     (Bool.rec (let ff := setBit f x
           Option.rec none (ih ff) (sweep x ff (fetch t x) xs))
      none (bit f (neg x))) (ih f xs) (bit f x)) todo) fuel
-def extend (t : Index) (f : Nat) (ls : List Nat) : Option (Index × Nat) :=
- let item := (mask ls, ls)
- let tt := insert item t
- Option.rec none (fun todo => Option.rec none (fun ff => some (tt,ff)) (close tt 10000 f todo))
-  (examine f item [])
-def process (learn : Bool) (t : Index) (f : Nat) (ls : List Nat)
-  (k : Index → Nat → Bool) : Bool :=
- Bool.rec false (Option.rec true (fun p => k p.1 p.2) (extend t f ls))
-  (Bool.rec true (Option.rec true (fun _ => false) (close t 10000 f ls)) learn)
-def stream (learn : Bool) (xs : List (List Nat)) (endp : Index → Nat → Bool) : Index → Nat → Bool :=
-  List.rec (motive := fun _ => Index → Nat → Bool) endp
-    (fun ls _ ih t f => process learn t f ls ih) xs
+def loadClauses (xs:List (List Nat))(done:Index→List Nat→Bool):Index→List Nat→Bool:=
+ List.rec (motive:=fun _=>Index→List Nat→Bool) done (fun c _ next t u=>match c with
+  | []=>true
+  | l::ls=>next (insert (mask c,c) t) (if ls.all (·==l) then neg l::u else u)) xs
+
 end
 end Replay
 namespace Replay
 open LRAT
 variable (a : Nat → Bool)
-def Valid (rs : List Record) := ∀ r ∈ rs, MaskSat a r.1 ∧ ClauseSat a r.2
-def Good : Index → Prop
-  | .nil => True
-  | .node rs l r => Valid a rs ∧ Good l ∧ Good r
 def Pending (xs : List Nat) := ∀ l ∈ xs, litVal a l = false
-theorem fetch_good : ∀ {t}, Good a t → ∀ k, Valid a (fetch t k)
- | .nil, _, _ => by simp [fetch,Valid]
- | .node rs l r, ⟨hrs,hl,hr⟩, k => by
-  change Valid a (Bool.rec (Bool.rec (fetch r _) (fetch l _) _) rs _)
-  cases Nat.beq k 0
-  ·cases Nat.beq (k%2) 1
-   ·exact fetch_good hr _
-   ·exact fetch_good hl _
-  ·exact hrs
-theorem parts_good {t} (ht : Good a t) : Valid a (here t) ∧ Good a (left t) ∧ Good a (right t) := by
+def Valid (k:Nat)(b:Bucket):Prop:=
+  (∀r∈b.records,MaskSat a r.1) ∧ (litVal a k=false →
+    (∀v,bit b.blocked v=true→litVal a v=true) ∧ Pending a b.ready)
+def GoodAt : Index→(Nat→Nat)→Prop
+  | .nil,_=>True
+  | .node b l r,g=>Valid a (g 0) b ∧ GoodAt l (fun n=>g (2*n+1)) ∧ GoodAt r (fun n=>g (2*n+2))
+abbrev Good (t:Index):Prop:=GoodAt a t id
+theorem emptyValid (k):Valid a k {}:=by simp [Valid,Pending,bit_zero]
+theorem parts_good {t g}(h:GoodAt a t g):Valid a (g 0) (here t) ∧
+  GoodAt a (left t) (fun n=>g (2*n+1)) ∧ GoodAt a (right t) (fun n=>g (2*n+2)):=by
   cases t with
-  | nil => exact ⟨by simp [here,Valid], trivial, trivial⟩
-  | node _ _ _ => exact ht
-theorem ins_good (item : Record) (hc : MaskSat a item.1 ∧ ClauseSat a item.2) :
-  ∀ fuel t k, Good a t → Good a (ins fuel item t k)
- | 0, _, _, h => h
- | fuel+1, t,k,h => by
-  obtain ⟨hs,hl,hr⟩ := parts_good a h
-  change Good a (Bool.rec (Bool.rec (.node _ _ (ins fuel item _ _)) (.node _ (ins fuel item _ _) _) _) (.node _ _ _) _)
-  cases Nat.beq k 0
-  ·cases Nat.beq (k%2) 1
-   ·exact ⟨hs,hl,ins_good item hc fuel _ _ hr⟩
-   ·exact ⟨hs,ins_good item hc fuel _ _ hl,hr⟩
-  ·exact ⟨by simpa [Valid] using And.intro hc hs,hl,hr⟩
-theorem insert_good {item : Record} (hc : MaskSat a item.1 ∧ ClauseSat a item.2) {t} (ht : Good a t) : Good a (insert item t) := by
- unfold insert
- generalize item.2 = xs
- induction xs generalizing t with
- | nil => exact ht
- | cons x xs ih => exact ih (ins_good a item hc 32 t x ht)
+  | nil=>exact ⟨emptyValid a _,trivial,trivial⟩
+  | node b l r=>exact h
+theorem fetch_at : ∀{t g},GoodAt a t g→∀k,Valid a (g k) (fetch t k)
+  | .nil,_,_,k=>emptyValid a _
+  | .node b l r,g,⟨h,hl,hr⟩,k=>by
+    change Valid a (g k) (Bool.rec (Bool.rec (fetch r _) (fetch l _) _) b _)
+    cases h0:Nat.beq k 0
+    ·have nz:=Nat.ne_of_beq_eq_false h0
+     cases h1:Nat.beq (k%2) 1
+     ·have n:=Nat.ne_of_beq_eq_false h1
+      have e:2*(k/2-1)+2=k:=by omega
+      simpa only [e] using fetch_at hr (k/2-1)
+     ·have n:=Nat.eq_of_beq_eq_true h1
+      have e:2*(k/2)+1=k:=by omega
+      simpa only [e] using fetch_at hl (k/2)
+    ·exact Nat.eq_of_beq_eq_true h0 ▸ h
+theorem fetch_good {t}(h:Good a t)(k):Valid a k (fetch t k):=fetch_at a h k
+theorem ins_at (upd:Bucket→Bucket):∀fuel t k g,
+  (∀b,Valid a (g k) b→Valid a (g k) (upd b))→GoodAt a t g→GoodAt a (ins fuel upd t k) g
+  | 0,_,_,_,_,h=>h
+  | n+1,t,k,g,hupd,h=>by
+    obtain ⟨hb,hl,hr⟩:=parts_good a h
+    change GoodAt a (Bool.rec (Bool.rec (.node _ _ (ins n upd _ _)) (.node _ (ins n upd _ _) _) _) (.node _ _ _) _) g
+    cases h0:Nat.beq k 0
+    ·have nz:=Nat.ne_of_beq_eq_false h0
+     cases h1:Nat.beq (k%2) 1
+     ·have n1:=Nat.ne_of_beq_eq_false h1
+      have e:2*(k/2-1)+2=k:=by omega
+      exact ⟨hb,hl,ins_at upd n _ _ (fun j=>g (2*j+2)) (by simpa only [e] using hupd) hr⟩
+     ·have n1:=Nat.eq_of_beq_eq_true h1
+      have e:2*(k/2)+1=k:=by omega
+      exact ⟨hb,ins_at upd n _ _ (fun j=>g (2*j+1)) (by simpa only [e] using hupd) hl,hr⟩
+    ·have e:=Nat.eq_of_beq_eq_true h0
+     subst k
+     exact ⟨hupd _ hb,hl,hr⟩
+theorem addBinary_good {k v}(pair:litVal a k=true ∨ litVal a v=true){b}(h:Valid a k b):
+    Valid a k (addBinary v b):=by
+  refine ⟨h.1,fun off=>?_⟩
+  have yes:=pair.resolve_left (by simp [off])
+  obtain ⟨maskOK,listOK⟩:=h.2 off
+  refine ⟨?_,by simpa [addBinary,Pending,litVal_neg,yes] using listOK⟩
+  intro u bitU
+  change bit (setBit b.blocked v) u=true at bitU
+  rw [bit_setBit,Bool.or_eq_true,decide_eq_true_eq] at bitU
+  rcases bitU with old|eq
+  ·exact maskOK u old
+  ·exact eq ▸ yes
+theorem insert_good {item:Record}(hc:MaskSat a item.1 ∧ ClauseSat a item.2){t}(ht:Good a t):
+  Good a (insert item t):=by
+  unfold insert
+  split
+  next x y eq=>
+    have pair:litVal a x=true ∨ litVal a y=true:=by simpa [ClauseSat,eq] using hc.2
+    exact ins_at a _ 32 _ y id (fun _ h=>addBinary_good a pair.symm h)
+      (ins_at a _ 32 _ x id (fun _ h=>addBinary_good a pair h) ht)
+  next =>
+    generalize item.2=zs
+    induction zs generalizing t with
+    | nil=>exact ht
+    | cons x xs ih=>
+      apply ih
+      apply ins_at a _ 32 t x id _ ht
+      intro b h
+      exact ⟨by simpa using And.intro hc.1 h.1,h.2⟩
+
 theorem appendUnit_good {u : Nat} (hu : ∃ w, bit u w = true ∧ litVal a w = true)
   (ls todo : List Nat) (ht : Pending a todo) : Pending a (appendUnit u ls todo) := by
  induction ls with
@@ -5428,31 +5401,28 @@ theorem examine_good {f : Nat} {r : Record} {todo} (hf : BitsFalse a f)
  ·obtain ⟨w,hw,_⟩ := hu
   rw [Nat.eq_of_beq_eq_true h,bit_zero] at hw
   contradiction
-theorem binaryStep_good {f other:Nat}{todo}(hf:BitsFalse a f)(yes:litVal a other=true)(ht:Pending a todo):
-    ∃q,binaryStep f other todo=some q ∧ Pending a q:=by
-  have off:bit f other=false:=Bool.eq_false_iff.mpr (fun h=>Bool.noConfusion (yes.symm.trans (hf _ h)))
-  exact ⟨neg other::todo,by simp [binaryStep,off],by simpa [Pending,litVal_neg,yes] using ht⟩
-theorem examineAt_good {x f:Nat}{r:Record}{todo}(hx:litVal a x=false)(hf:BitsFalse a f)
-  (hr:MaskSat a r.1 ∧ ClauseSat a r.2)(ht:Pending a todo):
-  ∃q,examineAt x f r todo=some q ∧ Pending a q:=by
- unfold examineAt
- split
- next u v eq =>
-  have pair:litVal a u=true ∨ litVal a v=true:=by simpa [ClauseSat,eq] using hr.2
-  split
-  ·next h => exact binaryStep_good a hf (pair.resolve_left (by simpa [←h,hx])) ht
-  ·split
-   ·next h => exact binaryStep_good a hf (pair.resolve_right (by simpa [←h,hx])) ht
-   ·exact examine_good a hf hr.1 ht
- next => exact examine_good a hf hr.1 ht
-theorem sweep_good {x f : Nat} (hx:litVal a x=false) (hf : BitsFalse a f) : ∀ {rs todo}, Valid a rs → Pending a todo →
-  ∃ q, sweep x f rs todo = some q ∧ Pending a q
- | [], _, _, h => ⟨_,rfl,h⟩
- | r::rs, todo, hrs, htodo => by
-  obtain ⟨q,hq,hgood⟩ := examineAt_good a hx hf (hrs _ List.mem_cons_self) htodo
-  change ∃ q, Option.rec (motive := fun _ => Option (List Nat)) none (sweep x f rs) (examineAt x f r todo) = some q ∧ Pending a q
-  rw [hq]
-  exact sweep_good hx hf (fun s hs => hrs s (List.mem_cons_of_mem _ hs)) hgood
+theorem allLong_good {f}(hf:BitsFalse a f):∀{rs todo},(∀r∈rs,MaskSat a r.1)→Pending a todo→
+    ∃q,allLong f rs todo=some q ∧ Pending a q
+  | [],_,_,h=>⟨_,rfl,h⟩
+  | r::rs,td,hr,ht=>by
+    obtain ⟨q,hq,hgood⟩:=examine_good a hf (r:=r) (hr r List.mem_cons_self) ht
+    change ∃p,Option.rec (motive:=fun _=>Option (List Nat)) none (allLong f rs) (examine f r td)=some p ∧ Pending a p
+    rw [hq]
+    exact allLong_good hf (fun z hz=>hr z (List.mem_cons_of_mem _ hz)) hgood
+theorem sweep_good {x f}(hx:litVal a x=false)(hf:BitsFalse a f){b todo}(vb:Valid a x b)(td:Pending a todo):
+  ∃q,sweep x f b todo=some q ∧ Pending a q:=by
+  obtain ⟨hb,hr⟩:=vb.2 hx
+  have mask0:Nat.land f b.blocked=0:=by
+    apply Nat.eq_of_testBit_eq
+    intro v
+    rw [←bit_eq_testBit,←bit_eq_testBit,bit_land,bit_zero]
+    cases h:bit f v <;> cases g:bit b.blocked v <;> try rfl
+    exact Bool.noConfusion ((hf v h).symm.trans (hb v g))
+  have ok:Pending a (b.ready++todo):=fun l mem=>(List.mem_append.mp mem).elim (hr l) (td l)
+  unfold sweep
+  rw [mask0]
+  exact allLong_good a hf vb.1 ok
+
 theorem close_good {t} (ht : Good a t) : ∀ fuel f todo, BitsFalse a f → Pending a todo →
   ∃ ff, close t fuel f todo = some ff ∧ BitsFalse a ff
  | 0, f, _, hf, _ => ⟨f,rfl,hf⟩
@@ -5478,43 +5448,26 @@ theorem close_good {t} (ht : Good a t) : ∀ fuel f todo, BitsFalse a f → Pend
     rw [litVal_neg,hx] at h
     contradiction
   ·exact close_good ht n _ _ hf hxs
-theorem extend_good {t f ls} (ht : Good a t) (hf : BitsFalse a f) (hc : ClauseSat a ls) :
-  ∃ tt ff, extend t f ls = some (tt,ff) ∧ Good a tt ∧ BitsFalse a ff := by
- let item : Record := (mask ls,ls)
- have hm : MaskSat a item.1 := maskSat_of_clauseSat a hc
- have hidx := insert_good a (item:=item) ⟨hm,hc⟩ ht
- obtain ⟨q,hq,hp⟩ := examine_good a hf hm (todo:=[]) (by simp [Pending])
- obtain ⟨ff,hff,hv⟩ := close_good a hidx 10000 f q hf hp
- refine ⟨_,ff,?_,hidx,hv⟩
- change Option.rec (motive := fun _ => Option (Index × Nat)) none _ (examine f item []) = _
- rw [hq]
- change Option.rec (motive := fun _ => Option (Index × Nat)) none _ (close (insert item t) 10000 f q) = _
- rw [hff]
-theorem stream_good {learn : Bool} {endp : Index → Nat → Bool}
-  (hend : ∀ t f, Good a t → BitsFalse a f → endp t f = false) : ∀ xs t f,
-  (learn = false → ∀ ls ∈ xs, ClauseSat a ls) → Good a t → BitsFalse a f →
-  stream learn xs endp t f = false
- | [], t, f, _, ht, hf => hend t f ht hf
- | ls::xs,t,f,hs,ht,hf => by
-  change process learn t f ls (stream learn xs endp) = false
-  unfold process
-  by_cases hc : ClauseSat a ls
-  ·obtain ⟨tt,ff,he,hgood,hfalse⟩ := extend_good a ht hf hc
-   rw [he]
-   have ih := stream_good hend xs tt ff (fun hl l hm => hs hl l (List.mem_cons_of_mem _ hm)) hgood hfalse
-   cases (Bool.rec (motive := fun _ => Bool) true (Option.rec (motive := fun _ => Bool) true (fun _ => false) (close t 10000 f ls)) learn)
-   ·rfl
-   ·exact ih
-  ·cases hl : learn with
-   | false => exact False.elim (hc (hs hl ls List.mem_cons_self))
-   | true =>
-    have hp : Pending a ls := by
-     intro x hx
-     cases hv : litVal a x with
-     | false => rfl
-     | true => exact False.elim (hc ⟨x,hx,hv⟩)
-    obtain ⟨ff,hff,_⟩ := close_good a ht 10000 f ls hf hp
-    rw [hff]
+theorem loadClauses_good {done:Index→List Nat→Bool}
+ (hd:∀t u,Good a t→Pending a u→done t u=false):∀xs t u,
+ (∀c∈xs,ClauseSat a c)→Good a t→Pending a u→loadClauses xs done t u=false
+ | [],t,u,_,ht,hu=>hd t u ht hu
+ | c::xs,t,u,hs,ht,hu=>by
+  have hc:=hs c List.mem_cons_self
+  have rest:∀d∈xs,ClauseSat a d:=fun d h=>hs d (List.mem_cons_of_mem _ h)
+  have hi:=insert_good a (item:=(mask c,c)) ⟨maskSat_of_clauseSat a hc,hc⟩ ht
+  cases c with
+  | nil=>simpa [ClauseSat] using hc
+  | cons l ls=>
+   change loadClauses xs done _ (if ls.all (·==l) then neg l::u else u)=false
+   apply loadClauses_good hd xs _ _ rest hi
+   split
+   ·next same=>
+    obtain ⟨x,mem,hx⟩:=hc
+    have eq:x=l:=(List.mem_cons.mp mem).elim id (fun h=>beq_iff_eq.mp (List.all_eq_true.mp same x h))
+    simpa [Pending,litVal_neg,←eq,hx] using hu
+   ·exact hu
+
 end Replay
 namespace Replay
 open LRAT
@@ -5577,78 +5530,94 @@ theorem plan_good (a : Nat → Bool) {t : Index} (ht : Good a t) (p : Plan) :
    cases (optRun _ (close t 10000 f [x]))
    ·rfl
    ·exact ir _ hgood
-def checkPlan (F : List (List Nat)) (p : Plan) : Bool := stream false F (fun t f => planRun t p f) .nil 0
-theorem checkPlan_sound {F p} (h : checkPlan F p = true) : ¬ FormulaSat F := by
-  rintro ⟨a,ha⟩
-  have hf : BitsFalse a 0 := by simp [BitsFalse,bit_zero]
-  have hv := stream_good a (learn:=false) (fun _ _ ht h => plan_good a ht p _ h) F .nil 0 (fun _ => ha) trivial hf
-  exact Bool.noConfusion (h.symm.trans hv)
+def checkPlan (F:List (List Nat))(p:Plan):Bool:=
+ loadClauses F (fun t u=>optRun (planRun t p) (close t 10000 0 u)) .nil []
+theorem checkPlan_sound {F p}(h:checkPlan F p=true):¬ FormulaSat F:=by
+ rintro ⟨a,ha⟩
+ have fail(t u)(ht:Good a t)(hu:Pending a u):optRun (planRun t p) (close t 10000 0 u)=false:=by
+  obtain ⟨f,eq,hf⟩:=close_good a ht 10000 0 u (by simp [BitsFalse,bit_zero]) hu
+  simpa [optRun,eq] using plan_good a ht p f hf
+ exact Bool.noConfusion (h.symm.trans (loadClauses_good a fail F .nil [] ha trivial (by simp [Pending])))
+
 end
 end Replay
 namespace RectangleCompile
 open LRAT
 noncomputable section
-abbrev Literal (α : Type) := Bool × α
-inductive Back (α : Type) where
-  | nil
-  | node (value : Option α) (left right : Back α)
+abbrev Literal (α:Type):=Bool × α
+inductive Back (α:Type) where
+ | nil
+ | node (value:Option α)(left right:Back α)
 def Back.get {α} (d : Back α) : Nat → Option α :=
-  Back.rec (motive := fun _ => Nat → Option α) (fun _ => none)
-    (fun a _ _ l r k => Bool.rec (Bool.rec (r (k/2-1)) (l (k/2)) (Nat.beq (k%2) 1)) a (Nat.beq k 0)) d
-def Back.head {α} : Back α → Option α := Back.rec none (fun x _ _ _ _ => x)
-def Back.lhs {α} : Back α → Back α := Back.rec .nil (fun _ l _ _ _ => l)
-def Back.rhs {α} : Back α → Back α := Back.rec .nil (fun _ _ r _ _ => r)
+ Back.rec (motive := fun _ => Nat → Option α) (fun _ => none)
+  (fun a _ _ l r k => Bool.rec (Bool.rec (r (k/2-1)) (l (k/2)) (Nat.beq (k%2) 1)) a (Nat.beq k 0)) d
+def Back.head {α}:Back α→Option α:=Back.rec none (fun x _ _ _ _=>x)
+def Back.lhs {α}:Back α→Back α:=Back.rec .nil (fun _ l _ _ _=>l)
+def Back.rhs {α}:Back α→Back α:=Back.rec .nil (fun _ _ r _ _=>r)
 def Back.put {α} (fuel : Nat) (x : α) : Back α → Nat → Back α :=
  Nat.rec (motive := fun _ => Back α → Nat → Back α) (fun t _ => t)
   (fun _ ih t k => Bool.rec (Bool.rec (.node t.head t.lhs (ih t.rhs (k/2-1)))
    (.node t.head (ih t.lhs (k/2)) t.rhs) (Nat.beq (k%2) 1))
    (.node (some x) t.lhs t.rhs) (Nat.beq k 0)) fuel
-def makeBack {α} (hash : α → Nat) (F : List (List (Literal α))) : Back α :=
-  F.foldl (fun d ls => ls.foldl (fun d p => d.put 32 p.2 (hash p.2)) d) .nil
-def litCode {α} (hash : α → Nat) (p : Literal α) : Nat :=
-  2*(hash p.2 + 1) + if p.1 then 0 else 1
-def checkClause {α} [DecidableEq α] (hash : α → Nat) (d : Back α) : List (Literal α) → Option (List Nat)
- | [] => some []
- | p :: ps => if d.get (hash p.2) = some p.2 then
-   (checkClause hash d ps).map (litCode hash p :: ·) else none
-def compile {α} [DecidableEq α] (hash : α → Nat) (F : List (List (Literal α))) : List (List Nat) :=
-  let d := makeBack hash F
-  F.filterMap (checkClause hash d)
-def read {α} (d : Back α) (v : α → Bool) (n : Nat) : Bool := ((d.get (n-1)).map v).getD false
-theorem coded_true {α} {hash : α → Nat} {d : Back α} (v : α → Bool) {p : Literal α}
-    (hd : d.get (hash p.2) = some p.2) (hp : v p.2 = p.1) : litVal (read d v) (litCode hash p) = true := by
-  rcases p with ⟨b,x⟩
-  cases b <;> simp_all [litCode,litVal,read,Nat.mul_add,Nat.add_div,Nat.add_mod]
-theorem clause_sound {α} [DecidableEq α] {d : Back α} (v : α → Bool) (hash : α → Nat) :
-  ∀ {l c}, checkClause hash d l = some c → (∃ p ∈ l, v p.2 = p.1) → ClauseSat (read d v) c
- | [], _, _, h => by simp at h
- | p::ps, c, hc, ⟨x,hx,hv⟩ => by
-  by_cases hd : d.get (hash p.2) = some p.2
-  ·simp only [checkClause,hd,ite_true] at hc
-   cases htail : checkClause hash d ps with
-   | none => simp [htail] at hc
+def makeBack {α}(hash:α→Nat)(F:List (List (Literal α))):Back α:=
+ F.foldl (fun d ls=>ls.foldl (fun d p=>d.put 32 p.2 (hash p.2)) d) .nil
+def encode {α}(f:α→Option Nat):List (Bool×α)→Option (List Nat)
+ | []=>some []
+ | p::ps=>do
+  let i←f p.2
+  let tail←encode f ps
+  return (2*(i+1)+if p.1 then 0 else 1)::tail
+theorem encode_sat {α}{f:α→Option Nat}{w:α→Bool}{v:Nat→Bool}
+  (ok:∀a i,f a=some i→v i=w a):
+  ∀{ls:List (Bool×α)}{c},encode f ls=some c→
+   (∃p∈ls,w p.2=p.1)→ClauseSat (fun n=>v (n-1)) c:=by
+ intro ls
+ induction ls with
+ | nil=>rintro _ _ ⟨_,h,_⟩;contradiction
+ | cons p ps ih =>
+  rintro c hit ⟨a,mem,yes⟩
+  cases look:f p.2 with
+  | none=>simp [encode,look] at hit
+  | some i =>
+   cases tail:encode f ps with
+   | none=>simp [encode,look,tail] at hit
    | some cs =>
-    simp [htail] at hc
+    simp [encode,look,tail] at hit
     subst c
-    rcases List.mem_cons.mp hx with rfl|mem
-    ·exact ⟨_,List.mem_cons_self,coded_true v hd hv⟩
-    ·obtain ⟨a,ha,hval⟩ := clause_sound v hash htail ⟨x,mem,hv⟩
-     exact ⟨a,List.mem_cons_of_mem _ ha,hval⟩
-  ·simp [checkClause,hd] at hc
-theorem compile_sat {α} [DecidableEq α] (v : α → Bool) (hash : α → Nat) (F : List (List (Literal α)))
-  (h : ∀ l ∈ F, ∃ p ∈ l, v p.2 = p.1) : FormulaSat (compile hash F) := by
- refine ⟨read (makeBack hash F) v, ?_⟩
+    rcases List.mem_cons.mp mem with rfl|rest
+    ·refine ⟨_,List.mem_cons_self,?_⟩
+     have val:v i=a.1:=(ok _ _ look).trans yes
+     rcases a with ⟨b,x⟩;cases b <;> simp_all [litVal,Nat.mul_add,Nat.add_div,Nat.add_mod]
+    ·obtain ⟨z,hz,val⟩:=ih tail ⟨a,rest,yes⟩
+     exact ⟨z,List.mem_cons_of_mem _ hz,val⟩
+
+def numbered {α}[DecidableEq α](hash:α→Nat)(d:Back α)(a:α):Option Nat:=
+ let n:=hash a
+ if d.get n=some a then some n else none
+def compile {α}[DecidableEq α](hash:α→Nat)(F:List (List (Bool×α))):List (List Nat):=
+ F.filterMap (encode (numbered hash (makeBack hash F)))
+theorem compile_sat {α} [DecidableEq α](w:α→Bool)(hash:α→Nat)(F:List (List (Bool×α)))
+  (h:∀l∈F,∃p∈l,w p.2=p.1):FormulaSat (compile hash F):=by
+ let d:=makeBack hash F
+ let v:=fun n:Nat=>((d.get n).map w).getD false
+ refine ⟨fun n=>v (n-1),?_⟩
  intro c hc
- obtain ⟨l,hl,he⟩ := List.mem_filterMap.mp hc
- exact clause_sound v hash he (h _ hl)
+ obtain ⟨l,hl,hit⟩:=List.mem_filterMap.mp hc
+ apply encode_sat (f:=numbered hash d) (v:=v) ?_ hit (h l hl)
+ intro a i hi
+ dsimp only [numbered] at hi
+ split at hi
+ ·cases hi
+  simp_all [v]
+ ·contradiction
 end
 end RectangleCompile
 namespace Fano.Holes.Slots
-def field (n shift w : Nat) : Nat := (n >>> shift) % (1 <<< w)
-def finParam (n k : Nat) : Option (Fin n) :=
-  if h : k < n then some ⟨k,h⟩ else none
+def field (n shift w:Nat):Nat:=(n >>> shift)%(1 <<< w)
+def finParam (n k:Nat):Option (Fin n):=
+ if h:k<n then some ⟨k,h⟩ else none
 def portParam (q k : Nat) : Option (Port q) := do
-  return (← finParam (14+q) (k/2), ← finParam 2 (k%2))
+ return (← finParam (14+q) (k/2), ← finParam 2 (k%2))
 def parseSchema (q n : Nat) : Option (Schema q) :=
  let port (i:Nat) := portParam q (field n i 6)
  let host (i:Nat) := finParam (q+1) (field n i 3)
@@ -5687,38 +5656,38 @@ def parseSchema (q n : Nat) : Option (Schema q) :=
  | 23 => do return .cellDisjoint (← host 5) (← row 8) (← col 14) (← port 20) (← port 26)
  | 24 => do return .prefixRaw (← host 5) (← row 8) (← col 14)
  | _ => none
-def portNumber {q} (p : Port q) : Nat := 2*p.1.val+p.2.val
-def slotAtomKey {q} : Atom q → Nat
- | .truth => 0
- | .value h m => 1+8*(h.val+8*m.val)
- | .loc p h => 2+8*(portNumber p+64*h.val)
- | .row p r => 3+8*(portNumber p+64*r.val)
- | .col p m => 4+8*(portNumber p+64*m.val)
- | .rowAt p h r => 5+8*(portNumber p+64*(h.val+8*r.val))
- | .owns p h r m => 6+8*(portNumber p+64*(h.val+8*(r.val+64*m.val)))
-def hashMix (x : Nat) : Nat :=
-  let x := ((x ^^^ (x >>> 16))*0x45d9f3b) % 0x100000000
-  let x := ((x ^^^ (x >>> 16))*0x45d9f3b) % 0x100000000
-  x ^^^ (x >>> 16)
+def portNumber {q}(p:Port q):Nat:=2*p.1.val+p.2.val
+def slotAtomKey {q}:Atom q→Nat
+ | .truth=>0
+ | .value h m=>1+8*(h.val+8*m.val)
+ | .loc p h=>2+8*(portNumber p+64*h.val)
+ | .row p r=>3+8*(portNumber p+64*r.val)
+ | .col p m=>4+8*(portNumber p+64*m.val)
+ | .rowAt p h r=>5+8*(portNumber p+64*(h.val+8*r.val))
+ | .owns p h r m=>6+8*(portNumber p+64*(h.val+8*(r.val+64*m.val)))
+def hashMix (x:Nat):Nat:=
+ let x:=((x ^^^ (x >>> 16))*0x45d9f3b)%0x100000000
+ let x:=((x ^^^ (x >>> 16))*0x45d9f3b)%0x100000000
+ x ^^^ (x >>> 16)
 noncomputable def saltTree (xs : List Nat) : RectangleCompile.Back Nat :=
-  (xs.foldl (fun (p : Nat × RectangleCompile.Back Nat) x => (p.1+1,p.2.put 32 x p.1)) (0,.nil)).2
-noncomputable def slotHash {q} (size buckets : Nat) (salts : RectangleCompile.Back Nat) (a : Atom q) : Nat :=
-  let x := slotAtomKey a
-  let s := (salts.get ((hashMix x) % buckets)).getD 0
-  hashMix (x + 0x9e3779b9*(1+s)) % size
-def parseTheory {q} (I : Finset F0) (data : List Nat) : List (List (Literal q)) :=
- data.filterMap (fun x => do
+ (xs.foldl (fun (p : Nat × RectangleCompile.Back Nat) x => (p.1+1,p.2.put 32 x p.1)) (0,.nil)).2
+noncomputable def slotHash {q}(size buckets:Nat)(salts:RectangleCompile.Back Nat)(a:Atom q):Nat:=
+ let x:=slotAtomKey a
+ let s:=(salts.get ((hashMix x)%buckets)).getD 0
+ hashMix (x+0x9e3779b9*(1+s))%size
+def parseTheory {q}(I:Finset F0)(data:List Nat):List (List (Literal q)):=
+ data.filterMap (fun x=>do
   let s ← parseSchema q x
   if schemaOK I s then some (schemaClause I s) else none)
-theorem parseTheory_sat {q} {I : Finset F0} {v : Atom q → Bool} (data : List Nat)
-  (h : ∀ s : Schema q, schemaOK I s = true → ∃ p ∈ schemaClause I s, v p.2 = p.1) :
-  ∀ ls ∈ parseTheory I data, ∃ p ∈ ls, v p.2 = p.1 := by
+theorem parseTheory_sat {q}{I:Finset F0}{v:Atom q→Bool}(data:List Nat)
+  (h: ∀ s:Schema q,schemaOK I s=true → ∃ p∈schemaClause I s,v p.2=p.1):
+  ∀ ls∈parseTheory I data,∃ p∈ls,v p.2=p.1:=by
  intro ls hl
- obtain ⟨n,_,hn⟩ := List.mem_filterMap.mp hl
- cases hp : parseSchema q n with
- | none => simp [hp] at hn
+ obtain ⟨n,_,hn⟩:=List.mem_filterMap.mp hl
+ cases hp:parseSchema q n with
+ | none=>simp [hp] at hn
  | some s =>
-  by_cases hs : schemaOK I s = true
+  by_cases hs:schemaOK I s=true
   ·simp [hp,hs] at hn
    subst ls
    exact h s hs
@@ -5743,46 +5712,46 @@ end
 section
 namespace Fano.Holes.Slots
 noncomputable section
-def gateAtoms {q} (a : Atom q) : List (Atom q) :=
-  match a with
-  | .rowAt .. => [a]
-  | .owns p h r _ => [a,.rowAt p h r]
-  | _ => []
+def gateAtoms {q}(a:Atom q):List (Atom q):=
+ match a with
+ | .rowAt .. => [a]
+ | .owns p h r _=>[a,.rowAt p h r]
+ | _=>[]
 def distinctAtoms {q} (xs : List (Atom q)) : List (Atom q) :=
  (xs.foldl (fun (st : RectangleCompile.Back Bool × List (Atom q)) a =>
   let n := slotAtomKey a
   if (st.1.get n).isSome then st else (st.1.put 32 true n,a :: st.2)) (.nil,[])).2
-def gateLabels {q} (F : List (List (Literal q))) :=
-  distinctAtoms (F.flatMap (fun l => l.flatMap fun p => gateAtoms p.2))
-def definitionSchemas {q} (F : List (List (Literal q))) : List (Schema q) :=
-  (gateLabels F).flatMap (fun a => [.andIntro a,.andLeft a,.andRight a])
-def addDefinitions {q} (I : Finset F0) (F : List (List (Literal q))) : List (List (Literal q)) :=
-  F ++ ((definitionSchemas F).filter (schemaOK I)).map (schemaClause I)
-theorem addDefinitions_sat {q} {I : Finset F0} {v : Atom q → Bool} (F : List (List (Literal q)))
-  (base : ∀ l ∈ F, ∃ p ∈ l, v p.2 = p.1)
-  (schemas : ∀ s : Schema q, schemaOK I s = true → ∃ p ∈ schemaClause I s, v p.2 = p.1) :
-  ∀ l ∈ addDefinitions I F, ∃ p ∈ l, v p.2 = p.1 := by
+def gateLabels {q}(F:List (List (Literal q))):=
+ distinctAtoms (F.flatMap (fun l=>l.flatMap fun p=>gateAtoms p.2))
+def definitionSchemas {q}(F:List (List (Literal q))):List (Schema q):=
+ (gateLabels F).flatMap (fun a=>[.andIntro a,.andLeft a,.andRight a])
+def addDefinitions {q}(I:Finset F0)(F:List (List (Literal q))):List (List (Literal q)):=
+ F++((definitionSchemas F).filter (schemaOK I)).map (schemaClause I)
+theorem addDefinitions_sat {q}{I:Finset F0}{v:Atom q→Bool}(F:List (List (Literal q)))
+  (base: ∀ l∈F,∃ p∈l,v p.2=p.1)
+  (schemas: ∀ s:Schema q,schemaOK I s=true → ∃ p∈schemaClause I s,v p.2=p.1):
+  ∀ l∈addDefinitions I F,∃ p∈l,v p.2=p.1:=by
  intro l hl
  rcases List.mem_append.mp hl with h | h
  ·exact base _ h
- ·obtain ⟨s,hs,rfl⟩ := List.mem_map.mp h
+ ·obtain ⟨s,hs,rfl⟩:=List.mem_map.mp h
   exact schemas s (List.mem_filter.mp hs).2
 end
 end Fano.Holes.Slots
 end
 section
 namespace Fano.Holes.Slots
-def requireSupports {q} (vs : List F0) (F : List (List (Literal q))) : List (List (Literal q)) :=
-  F ++ vs.map (fun v => (List.finRange q).map (fun f => pos (.value f.castSucc (singletonTest v))))
-theorem requireSupports_sat {q} {v : Atom q → Bool} {vs : List F0} (F : List (List (Literal q)))
-  (base : ∀ l ∈ F, ∃ p ∈ l, v p.2 = p.1)
-  (extra : ∀ x ∈ vs, ∃ f : Fin q, v (.value f.castSucc (singletonTest x)) = true) :
-  ∀ l ∈ requireSupports vs F, ∃ p ∈ l, v p.2 = p.1 := by
+def requireSupports {q}(vs:List F0)(F:List (List (Literal q))):List (List (Literal q)):=
+ F++vs.map (fun v=>(List.finRange q).map (fun f=>pos (.value f.castSucc (singletonTest v))))
+theorem requireSupports_sat {q}{v:Atom q→Bool}{vs:List F0}(F:List (List (Literal q)))
+  (base: ∀ l∈F,∃ p∈l,v p.2=p.1)
+  (extra: ∀ x∈vs,∃ f:Fin q,v (.value f.castSucc (singletonTest x))=true):
+  ∀ l∈requireSupports vs F,∃ p∈l,v p.2=p.1:=by
  intro l hl
  rcases List.mem_append.mp hl with h | h
  ·exact base _ h
- ·obtain ⟨x,hx,rfl⟩ := List.mem_map.mp h
-  obtain ⟨f,hf⟩ := extra x hx
+ ·obtain ⟨x,hx,rfl⟩:=List.mem_map.mp h
+  obtain ⟨f,hf⟩:=extra x hx
   exact ⟨_,List.mem_map.mpr ⟨f,List.mem_finRange _,rfl⟩,hf⟩
 end Fano.Holes.Slots
 end
@@ -5804,7 +5773,7 @@ end Fano.Holes.Slots
 end
 section
 namespace Fano.Holes.Slots
-def PathSat {q} (w : Atom q → Bool) (u : List (Literal q)) : Prop := ∀p∈u, w p.2=p.1
+def PathSat {q}(w:Atom q→Bool)(u:List (Literal q)):Prop:=∀p∈u,w p.2=p.1
 end Fano.Holes.Slots
 end
 section
@@ -5818,17 +5787,17 @@ theorem choose {α}(a b:Nat)(x y:α):Bool.rec x y (Nat.beq a b)=(if a=b then y e
   simp [h]
  ·simp [Nat.eq_of_beq_eq_true e]
 theorem focus (t:Back α)(k:Nat):t.get k=if k=0 then t.head else
-    if k%2=1 then t.lhs.get (k/2) else t.rhs.get (k/2-1):=by
-  cases t <;> simp only [Back.get,Back.head,Back.lhs,Back.rhs,choose] <;> split_ifs <;> rfl
+  if k%2=1 then t.lhs.get (k/2) else t.rhs.get (k/2-1):=by
+ cases t <;> simp only [Back.get,Back.head,Back.lhs,Back.rhs,choose] <;> split_ifs <;> rfl
 theorem successor (t:Back α)(x:α)(f k:Nat):t.put (f+1) x k=
   if k=0 then .node (some x) t.lhs t.rhs else
   if k%2=1 then .node t.head (t.lhs.put f x (k/2)) t.rhs else
   .node t.head t.lhs (t.rhs.put f x (k/2-1)):=by
  simp only [Back.put,choose]
 theorem get_put_origin {α}(f:Nat)(x:α)(t:Back α)(k j:Nat)(y:α)
-   (hit:(t.put f x k).get j=some y):(j=k ∧ x=y) ∨ t.get j=some y:=by
+   (hit:(t.put f x k).get j=some y):(j=k∧x=y)∨t.get j=some y:=by
  induction f generalizing t k j with
- | zero => exact .inr hit
+ | zero=>exact .inr hit
  | succ f ih =>
    rw [focus,successor] at hit
    rw [focus]
@@ -5842,85 +5811,48 @@ theorem get_put_origin {α}(f:Nat)(x:α)(t:Back α)(k j:Nat)(y:α)
         · exact .inr h)
 
 structure Map where
-  next:Nat
-  fwd:Back Nat
+ next:Nat
+ fwd:Back Nat
 
 def put (d:Map)(key:Nat):Map:=
-  if (d.fwd.get key).isSome then d else ⟨d.next+1,d.fwd.put 32 d.next key⟩
+ if (d.fwd.get key).isSome then d else ⟨d.next+1,d.fwd.put 32 d.next key⟩
 
-def Good (w:Nat→Bool)(d:Map):Prop:=
-  ∃v:Nat→Bool,∀k i,d.fwd.get k=some i→i<d.next ∧ v i=w k
+def Good {α}(key:α→Nat)(w:α→Bool)(d:Map):Prop:=
+ ∃v:Nat→Bool,∀a i,d.fwd.get (key a)=some i→i<d.next∧v i=w a
 
-theorem good_put {w:Nat→Bool}{d:Map}(good:Good w d)(key:Nat):Good w (put d key):=by
+theorem good_put {α}{key:α→Nat}{w:α→Bool}{d:Map}(inj:Function.Injective key)
+  (good:Good key w d)(a:α):Good key w (put d (key a)):=by
  unfold put
  split
  ·exact good
  ·obtain ⟨v,hv⟩:=good
-  refine ⟨fun i=>if i=d.next then w key else v i,?_⟩
-  intro k i hit
-  rcases get_put_origin 32 d.next d.fwd key k i hit with ⟨rfl,rfl⟩|prior
-  ·exact ⟨Nat.lt_succ_self _,ite_eq_left rfl⟩
+  refine ⟨fun i=>if i=d.next then w a else v i,?_⟩
+  intro b i hit
+  rcases get_put_origin 32 d.next d.fwd (key a) (key b) i hit with ⟨eq,rfl⟩|prior
+  ·obtain rfl:=inj eq
+   exact ⟨Nat.lt_succ_self _,ite_eq_left rfl⟩
   ·obtain ⟨lt,eq⟩:=hv _ _ prior
    exact ⟨Nat.lt_succ_of_lt lt,(ite_eq_right (Nat.ne_of_lt lt)).trans eq⟩
 
-theorem fold_good {α σ}{P:σ→Prop}{f:σ→α→σ}(step:∀s a,P s→P (f s a))
-  (xs:List α)(s:σ)(h:P s):P (xs.foldl f s):=by
- induction xs generalizing s with
- | nil => exact h
- | cons a as ih => exact ih (f s a) (step _ _ h)
-
 open Fano.Holes.Slots
-def seeds {q} (a:Atom q) : List (Atom q) :=
-  match a with
-  | .rowAt p h r=>[a,.row p r,.loc p h]
-  | .owns p h r c=>[a,.rowAt p h r,.row p r,.loc p h,.col p c]
-  | _=>[a]
-def table {q} (xs:List (List (Bool×Atom q))):Map:=
-  xs.foldl (fun d ls=>ls.foldl (fun d p=>(seeds p.2).foldl (fun d a=>put d (slotAtomKey a)) d) d)
-    (put ⟨0,.nil⟩ (slotAtomKey (.truth : Atom q)))
-theorem good_table {q}(w:Nat→Bool)(xs:List (List (Bool×Atom q))):Good w (table xs):=by
- apply fold_good
- ·intro d ls gd
-  apply fold_good _ ls d gd
-  intro e p ge
-  exact fold_good (P:=Good w) (f:=fun d a=>put d (slotAtomKey a))
-   (fun _ a g=>good_put g (slotAtomKey a)) (seeds p.2) e ge
- ·apply good_put
+def seeds {q}(a:Atom q):List (Atom q):=
+ match a with
+ | .rowAt p h r=>[a,.row p r,.loc p h]
+ | .owns p h r c=>[a,.rowAt p h r,.row p r,.loc p h,.col p c]
+ | _=>[a]
+def table {q}(xs:List (List (Bool×Atom q))):Map:=
+ xs.foldl (fun d ls=>ls.foldl (fun d p=>(seeds p.2).foldl (fun d a=>put d (slotAtomKey a)) d) d)
+  (put ⟨0,.nil⟩ (slotAtomKey (.truth:Atom q)))
+theorem good_table {q}(w:Atom q→Bool)(inj:Function.Injective (@slotAtomKey q))
+  (xs:List (List (Bool×Atom q))):Good slotAtomKey w (table xs):=by
+ unfold table
+ apply List.foldlRecOn (motive:=Good slotAtomKey w)
+ ·apply good_put inj
   exact ⟨fun _=>false,fun _ _ hit=>by contradiction⟩
-
-def encode {q} (d:Map) : List (Bool×Atom q)→Option (List Nat)
- | []=>some []
- | p::ps=>do
-  let i←d.fwd.get (slotAtomKey p.2)
-  let tail←encode d ps
-  return (2*(i+1)+if p.1 then 0 else 1)::tail
-def formula {q}(xs ys:List (List (Bool×Atom q))):List (List Nat):=
-  ys.filterMap (encode (table xs))
-
-theorem encode_sat {q}{d:Map}{w:Nat→Bool}{v:Nat→Bool}
-  (ok:∀k i,d.fwd.get k=some i→i<d.next ∧ v i=w k) :
-  ∀{ls:List (Bool×Atom q)}{c},encode d ls=some c→
-   (∃p∈ls,w (slotAtomKey p.2)=p.1)→ClauseSat (fun n=>v (n-1)) c:=by
- intro ls
- induction ls with
- | nil => rintro _ _ ⟨_,h,_⟩;contradiction
- | cons p ps ih =>
-  rintro c hit ⟨a,mem,yes⟩
-  cases look:d.fwd.get (slotAtomKey p.2) with
-  | none => simp [encode,look] at hit
-  | some i =>
-   cases tail:encode d ps with
-   | none => simp [encode,look,tail] at hit
-   | some cs =>
-    simp [encode,look,tail] at hit
-    subst c
-    rcases List.mem_cons.mp mem with rfl|rest
-    ·refine ⟨_,List.mem_cons_self,?_⟩
-     have val: v i=a.1:=(ok _ _ look).2.trans yes
-     rcases a with ⟨b,x⟩;cases b <;> simp_all [litVal,Nat.mul_add,Nat.add_div,Nat.add_mod]
-    ·obtain ⟨z,hz,val⟩:=ih tail ⟨a,rest,yes⟩
-     exact ⟨z,List.mem_cons_of_mem _ hz,val⟩
-
+ ·intro d h ls _
+  apply List.foldlRecOn (motive:=Good slotAtomKey w) ls _ h
+  intro e ge p _
+  exact (seeds p.2).foldlRecOn _ ge (fun _ g a _=>good_put inj g a)
 theorem digits {b a c h k:Nat}(ha:a<b)(hc:c<b):
   (a+b*h=c+b*k) ↔ a=c ∧ h=k:=by
  constructor
@@ -5933,10 +5865,10 @@ theorem digits {b a c h k:Nat}(ha:a<b)(hc:c<b):
  ·rintro ⟨rfl,rfl⟩;rfl
 
 theorem port_inj {q}{p t:Fano.Holes.Port q}(h:portNumber p=portNumber t):p=t:=by
-  unfold portNumber at h
-  rw [Nat.add_comm (2*_),Nat.add_comm (2*_)] at h
-  obtain ⟨a,b⟩:=(digits p.2.isLt t.2.isLt).mp h
-  exact Prod.ext (Fin.ext b) (Fin.ext a)
+ unfold portNumber at h
+ rw [Nat.add_comm (2*_),Nat.add_comm (2*_)] at h
+ obtain ⟨a,b⟩:=(digits p.2.isLt t.2.isLt).mp h
+ exact Prod.ext (Fin.ext b) (Fin.ext a)
 
 theorem inject_key {q:Nat}(bound:q≤7):Function.Injective (@slotAtomKey q):=by
  intro a b same
@@ -5944,36 +5876,27 @@ theorem inject_key {q:Nat}(bound:q≤7):Function.Injective (@slotAtomKey q):=by
  all_goals try first | rfl | omega
  all_goals
   simp (disch:=first | (unfold portNumber;omega) | omega) only [Nat.add_left_cancel_iff,
-   Nat.mul_right_inj (by decide : 8≠0),digits] at same
+   Nat.mul_right_inj (by decide:8≠0),digits] at same
   obtain ⟨a,b⟩:=same
   repeat' obtain ⟨_,b⟩:=b
   congr 1 <;> first | (apply Fin.ext;assumption) | (apply port_inj;assumption)
 
-theorem formula_sat {q:Nat}(v:Atom q→Bool)(xs ys:List (List (Bool×Atom q)))
-  (sat:∀l∈ys,∃p∈l,v p.2=p.1)(bound:q≤7):FormulaSat (formula xs ys):=by
- classical
- let w:Nat→Bool:=fun k=>if ex:∃a:Atom q,slotAtomKey a=k then v (Classical.choose ex) else false
- have atKey (a:Atom q):w (slotAtomKey a)=v a:=by
-  have ex:∃b:Atom q,slotAtomKey b=slotAtomKey a:=⟨a,rfl⟩
-  simp only [w,dite_eq_left ex,inject_key bound (Classical.choose_spec ex)]
- obtain ⟨f,hf⟩:=good_table w xs
- refine ⟨fun n=>f (n-1),?_⟩
- intro c hc
- obtain ⟨l,hl,eq⟩:=List.mem_filterMap.mp hc
- obtain ⟨p,hp,yes⟩:=sat l hl
- exact encode_sat hf eq ⟨p,hp,(atKey _).trans yes⟩
 end
 end CompactForward
 namespace Fano.Holes.Slots
-open LRAT
+open Fano.Holes.Slots LRAT CompactForward
 noncomputable section
 def internFormula {q}(xs ys:List (List (Literal q))):List (List Nat):=
-  if q≤7 then CompactForward.formula xs ys else []
+ if q≤7 then ys.filterMap (RectangleCompile.encode (fun a=>(CompactForward.table xs).fwd.get (slotAtomKey a))) else []
 theorem internFormula_sat {q}(w:Atom q→Bool)(xs ys:List (List (Literal q)))
   (sat:∀c∈ys,∃p∈c,w p.2=p.1):FormulaSat (internFormula xs ys):=by
  unfold internFormula
  split
- ·exact CompactForward.formula_sat w xs ys sat ‹q≤7›
+ ·obtain ⟨v,hv⟩:=good_table w (inject_key ‹q≤7›) xs
+  refine ⟨fun n=>v (n-1),?_⟩
+  intro c hc
+  obtain ⟨l,hl,hit⟩:=List.mem_filterMap.mp hc
+  exact RectangleCompile.encode_sat (fun a i h=>(hv a i h).2) hit (sat l hl)
  ·exact ⟨fun _=>false,by simp⟩
 end
 end Fano.Holes.Slots
@@ -5981,13 +5904,13 @@ end
 section
 namespace Fano.Holes.Slots
 noncomputable section
-def exactDefinitions {q} (I : Finset F0) (mask : Nat) (F : List (List (Literal q))) :=
-  let ds:=if mask=0 then [] else Packing.selectDirections Schema.andIntro Schema.andLeft Schema.andRight (gateLabels F) mask
-  F ++ (ds.filter (schemaOK I)).map (schemaClause I)
-theorem exactDefinitions_sat {q} {I : Finset F0} {w : Atom q → Bool}
-  (mask : Nat) (F : List (List (Literal q))) (base : ∀c∈F,∃p∈c,w p.2=p.1)
-  (law : ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1) :
-  ∀c∈exactDefinitions I mask F,∃p∈c,w p.2=p.1 := by
+def exactDefinitions {q}(I:Finset F0)(mask:Nat)(F:List (List (Literal q))):=
+ let ds:=if mask=0 then [] else Packing.selectDirections Schema.andIntro Schema.andLeft Schema.andRight (gateLabels F) mask
+ F++(ds.filter (schemaOK I)).map (schemaClause I)
+theorem exactDefinitions_sat {q}{I:Finset F0}{w:Atom q→Bool}
+  (mask:Nat)(F:List (List (Literal q)))(base: ∀c∈F,∃p∈c,w p.2=p.1)
+  (law: ∀s:Schema q,schemaOK I s=true → ∃p∈schemaClause I s,w p.2=p.1):
+  ∀c∈exactDefinitions I mask F,∃p∈c,w p.2=p.1:=by
  intro c hc
  rcases List.mem_append.mp hc with h|h
  ·exact base _ h
@@ -5997,7 +5920,7 @@ end
 end Fano.Holes.Slots
 namespace SchemaCatalog1
 def codes : List Nat :=
-  Packing.accumulate (Packing.decode [0,0,0,0,0,30,0,0,0,8,98177,65345,1089,0,0,0,0,55,3521,33,193,0,0,0,46,257,3137,14,0,0,0,0,0,513,98113,0,196609,0,0,0,50,58,56,48,69,22,0,7,0,34,0,385,0,9217,1281,65,0,0,0,0,0,9,61,0,24,0,321,53,0,16,0,0,26,42,1025,0,0,0,17,0,32577,45,0,63,0,0,0,319,393,21,47,3,0,0,0,0,129,0,0,4161,52,36,0,18,0,0,65473,10,32,0,0,11,0,0,65537,0,191,131,0,0,317,127,0,185,25,0,0,0,0,7169,3713,0,2369,38,28,0,1153,0,44,32769,0,0,5,0,0,40,0,0,98241,15,19,0,13,57,0,0,0,0,59,32641,0,0,137,32705,37,0,49,0,41,0,65409,51,0,0,8193,12,20] [0x4bd630edfbaf9775faebf5d7ea7d630e166c61f5b9f3cbd630e567a5eb73c307efd6e7cf2f5b9f3cbd173cecd630f57,
+ Packing.accumulate (Packing.decode [0,0,0,0,0,30,0,0,0,8,98177,65345,1089,0,0,0,0,55,3521,33,193,0,0,0,46,257,3137,14,0,0,0,0,0,513,98113,0,196609,0,0,0,50,58,56,48,69,22,0,7,0,34,0,385,0,9217,1281,65,0,0,0,0,0,9,61,0,24,0,321,53,0,16,0,0,26,42,1025,0,0,0,17,0,32577,45,0,63,0,0,0,319,393,21,47,3,0,0,0,0,129,0,0,4161,52,36,0,18,0,0,65473,10,32,0,0,11,0,0,65537,0,191,131,0,0,317,127,0,185,25,0,0,0,0,7169,3713,0,2369,38,28,0,1153,0,44,32769,0,0,5,0,0,40,0,0,98241,15,19,0,13,57,0,0,0,0,59,32641,0,0,137,32705,37,0,49,0,41,0,65409,51,0,0,8193,12,20] [0x4bd630edfbaf9775faebf5d7ea7d630e166c61f5b9f3cbd630e567a5eb73c307efd6e7cf2f5b9f3cbd173cecd630f57,
 0x394edf58dec2f757e97acdf89beb1896609f5b9cacf587d630f9ec3eb73c3d75ebdfadcacdb9f58c3859b0bd6e72b3d,
 0xd0ef12f7897ba10cd1aeb3beabaae8d755d6752f7dedf58ff196d729c53e5d2f757e97bbef2f76aca71729c5,
 0x134904fae56609f456b33e8ad667d16d7dbe0e09e13eabbefd2f7beabb03dc1ca704fbb95b9f743f776ae56609f76afefa,
@@ -6061,7 +5984,7 @@ def codes : List Nat :=
 0x41460118c61a90d1fda251fe871cf0004bfda251fe871db45c17bbff0f3affc38eaa85578583651292a010b9215496ac5fb60d1a251fe871d60004bd1fe871dc46217b802173fe85caa855e170d9,
 0x10014046080038f7b760346002808c100071a8eed01b1000006c9d04023089a0004ba2370005ef1890118785a80d180000d93a08046113400097443e9203c4]) 0
 def members : List Nat :=
-  Packing.decode [0,0,0,257,0,14,5,0,16,0,0,0,0,133,449,13,137,17,0,129,0,0,0,0,0,401,0,6,261,12,65,0,0,0,321,8,33,0,0,273,393,0,97,0,37,113,0,0,385,0,0,193,265,0,145,0,49,0,18,0,4,10,9] [0x83f6824b7a158307d034d57d200f7c6801eefcdfc57cd74a8eb14ec99aa7a4ff91ed354747bc9e52df338e951d003df82b4d53d7043f49aa3a09001ee00f7,
+ Packing.decode [0,0,0,257,0,14,5,0,16,0,0,0,0,133,449,13,137,17,0,129,0,0,0,0,0,401,0,6,261,12,65,0,0,0,321,8,33,0,0,273,393,0,97,0,37,113,0,0,385,0,0,193,265,0,145,0,49,0,18,0,4,10,9] [0x83f6824b7a158307d034d57d200f7c6801eefcdfc57cd74a8eb14ec99aa7a4ff91ed354747bc9e52df338e951d003df82b4d53d7043f49aa3a09001ee00f7,
 0x2a55e2cddabb8d03571a073579f3ebdb3dbda092dd677bda191e53efbbda09394fbe5294deb4ad2b3ffa36957b4125bc2b06fed0c99d59,
 0xa7fc72a9e9caafa4b4caafafffb7555acab5d5ff6eaaf6d6536babedff7b4a040b37a559c681e64e340f42febc27fced903,
 0x36777ffbfea3875dd51c3aeea8e1d74feebfd7fa8fd51d9f547c3530d416edb7ee7f131f3954f5a5655955f59928caafad09bebc2,
@@ -6124,14 +6047,68 @@ def members : List Nat :=
 0x2aa1553aacd576acd576abd35dfdf2ab3576acd5daaaacd,
 0x3dcaa85550fbefdad6555557edaa755542a87fd555,
 0x15559ce739cfba739ce73]
-def atCase (i:Nat):List Nat := Packing.selectMasks i codes members
+def atCase (i:Nat):List Nat:=Packing.selectMasks i codes members
 end SchemaCatalog1
+namespace StaticSorted
+open LRAT Fano.Holes.Slots
+noncomputable section
+def atKey (bits width i:Nat):Nat:=(bits >>> (width*i)) &&& ((1<<<width)-1)
+def candidate (read:Nat→Nat)(k last fuel:Nat):Nat:=
+ Nat.rec (motive:=fun _=>Nat→Nat→Nat) (fun lo _=>lo)
+  (fun _ rec lo hi=>let m:=(lo+hi+1)/2
+   Bool.rec (rec lo (m-1)) (rec m hi) (Nat.ble (read m) k)) fuel 0 last
+def pieceData (headers body fw iw ow sw ww last n:Nat):(Nat→Nat)×(Nat→Nat):=
+ let desc:=atKey headers fw
+ let field:=fun (x p w:Nat)=>(x>>>p) &&& ((1<<<w)-1)
+ let head:=fun s:Nat=>s>>>(ww+sw+ow+iw)
+ let first:=fun s=>field s (ww+sw+ow) iw
+ let entry:=fun s p:Nat=>
+  let w:=field s 0 ww
+  let pos:=field s (ww+sw) ow
+  let residual:=field body (pos+w*(p-1)) w
+  let d:=Nat.rec 0 (fun _ _=>residual) p
+  head s+((p+d)<<<(field s ww sw))
+ let choose:=fun f (x:Nat)=>candidate (fun j=>f (desc j)) x last (Nat.log2 last+1)
+ let read:=fun i:Nat=>let s:=desc (choose first i)
+  entry s (i-first s)
+ let rank:=fun k:Nat=>let b:=choose head k
+  let s:=desc b
+  let hi:=(if b=last then n else first (desc (b+1)))-first s-1
+  first s+candidate (entry s) k hi (Nat.log2 hi+1)
+ (read,rank)
+def probe (read rank:Nat→Nat)(k:Nat):Option Nat:=
+ let i:=rank k
+ if read i=k then some i else none
+def formula {q}(read rank:Nat→Nat)(F:List (List (Bool×Atom q))):List (List Nat):=
+ F.filterMap (RectangleCompile.encode (fun a=>probe read rank (slotAtomKey a)))
+theorem formula_sat {q}(bound:q≤7)(w:Atom q→Bool)(read rank:Nat→Nat)(F:List (List (Bool×Atom q)))
+  (good:∀l∈F,∃p∈l,w p.2=p.1):FormulaSat (formula read rank F):=by
+ classical
+ let v:=fun i=>if ex:∃a:Atom q,slotAtomKey a=read i then w (Classical.choose ex) else false
+ refine ⟨fun n=>v (n-1),?_⟩
+ intro c hc
+ obtain ⟨l,hl,hit⟩:=List.mem_filterMap.mp hc
+ apply RectangleCompile.encode_sat (v:=v) ?_ hit (good l hl)
+ intro a i found
+ dsimp only [probe] at found
+ split at found
+ next eq =>
+  cases found
+  have ex:∃b:Atom q,slotAtomKey b=read (rank (slotAtomKey a)):=⟨a,eq.symm⟩
+  have same:Classical.choose ex=a:=CompactForward.inject_key bound ((Classical.choose_spec ex).trans eq)
+  simp only [v,dite_eq_left ex,same]
+ next=>contradiction
+def gateSchemas (keys:List Nat)(mask:Nat):List Nat:=
+ let gateKey:=fun d k:Nat=>(if k%8=5 then 1 else 4)+d+32*(k/8)
+ Packing.selectDirections (gateKey 0) (gateKey 1) (gateKey 2) (keys.filter fun k=>k%8==5 || k%8==6) mask
+end
+end StaticSorted
 namespace SmallSlotCuts
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keyData : List Nat := SchemaCatalog1.atCase 6
+def keyData:List Nat:=SchemaCatalog1.atCase 6
 def keyUsage : List Nat :=
-  Packing.decode [0,0,0,0,10,0,29,13,0,41,0,57,0,0,6,8,7,0,9,17,0,33,0,0,0,21,25,3,5] [0x57c19b19e0cd787833c15e0860e1d0346b06416c16319b09209e1e184fdcab1463189e1e08f0f0,
+ Packing.decode [0,0,0,0,10,0,29,13,0,41,0,57,0,0,6,8,7,0,9,17,0,33,0,0,0,21,25,3,5] [0x57c19b19e0cd787833c15e0860e1d0346b06416c16319b09209e1e184fdcab1463189e1e08f0f0,
 0xb1c18aa3170623d10a4e7df04583820787ba73da7e0854622a258ccf8783ff421c1,
 0x2c554b89058aac4622b13b111113a416698c5978319993c9558cc9e0c54,
 0x1ea3d3ab6df0f20f762aab972eca9b2a872554aaac82f,
@@ -6163,91 +6140,94 @@ def keyUsage : List Nat :=
 0x376ddb7776ab6db76db777777776afbf7efdfffff7ffffdff7ffb,
 0x14924aaaaa924a5111454924924aaaa492544511bb6ed,
 0x2aaa92492]
-def keysAt (i:Nat) := Packing.selectMasks i keyData keyUsage
+def keysAt (i:Nat):=Packing.selectMasks i keyData keyUsage
 def plans : List Nat :=
-  Packing.replayData (Packing.decode [0,0,21,0,0,5,0,13,0,1,29,11,3] [0x19d11dd3e8e81ea44be3eb23efb3d4897da,
-0x43e8d97c7074be3a0c74be2c34e88e8823ec6,
-0x3960cd3aeaa2352b8cd3a20eeea88e025e5d072ba,
-0x3dde08a0f6f0a15be6e141edf683a0b8b824a,
-0x25d193efd8757bee828574a03ae8eba30e80ba23,
-0xe45dcdec819d7c1076ebc0310f5ddd47,
-0x1e88afb8ffaea22ec40e80eb7ed8e83d5bd655,
-0x7f8934df7bffddf7da05054005583,
-0xc3f8111be906fbbb7604619fff7,
-0x1dd93fffb37743bfffb337ec,
-0x1026076931f597068a3a274cddc4fe9d,
-0x7fbc4ff87408e3bdfa15fa77b7408,
-0x7c54ebec3fe6080cbfc12fef18b66,
-0x109fdcda1fb7f5f51107bdff9bd0,
-0x761fb577007eaf1fee0ff7fbf8,
-0x76a3b6ccffdb9fdda0c21f34dcd,
-0x2afe288db7fee87b67f77991ee87,
-0x30e6e0ffdfd5df7f661ffe84,
-0x187ff7e0fe7fddccdfdfbf4,
-0xfa11f7a4fbe0fcfddf9bf7f7,
-0xfec2b80f163bbcaece6d9fcafec81e,
-0x7d3fdbd3ffefd9fff737484,
-0xfe7ffffdffff84ad6800033,
-0x1fffbffb0ffff91bdffbf,
-0xffff7d87ff6fc01ffd3ff,
-0x27ff85d6ffe477f007ffbff4,
-0xfffb1bb4fb60affffb8fe3fc,
-0x1f84adf43ffbfdfec015e9f839,
-0x7693feff8f8fdde7b007e3ff,
-0x640363ff7faad9c1ffbf8fff,
-0x1009e093ff7eeefe87fd83df80,
-0x33d821fffc2eb6ec007fddbef1f8,
-0x1fdd00fe69fb7ef1ffdec0ff,
-0x1000000e3e3]) (Packing.decode [0,0,16,18,0,0,0,0,6,8,10,0,0,0,137,27,0,0,0,22,4,17,599,20,0,12,14] [0xd5d9b883cef73957bcac1edcaa86005c7fc8073ce107dcbdd1e0c9f9519f1ebf9e3834b92b7ba399c193f2b4f5b8bdb5bf199ab9cd85cbdd1e0c9f9519f18e4b19f57d7,
-0x91819550c00beb79f201d873947c9dbcaa86074c7fc8073ce1d7fde728e36bfcabddcaff49f42783c282f727fe31c962cccd5d9b883cef734727e54a6523c7c2c291f99,
-0x2856e2fc639e3748e4b266aecdc41e771959199550c0b7a8c2249348e4b266aecdc41e77ba5c95bd99c18cdc8cac8ccaa86024a15919f184472492c9971199550c0e9,
-0xab57f458d1a54e49a045d03309268a7a3c545b6e0f2aa92a7e6b3453d1e2a555252db4abd29370783c528d14f478a8b6a534d55252db4902823982b2d3e31c9678c72584ce3f919,
-0xa4dceb677ba04b37a8d9a226cf2783c4d53459f59b891b3459e4f6722693d0e67ad9e4e36a81b89b3a54dc95ee9537258ca0f077bc644b4dd3cd0953709edc8cb5166ae540,
-0x1b391352a1b9a12a6f944ce589b3a3cb725487517b1b34502cf13189b2a1a2aa226c626ece687b898c4da4952aa226c626decd054cc24e6124a8b6dc1a79e583cb13189ba06625,
-0x9a253479c0633d49f270455ea4f340da7038927d3599a49f4d74fd4ce166b75ae6124ccd14fb38dd3ecf13554b07899c23d2ca68b38dc4d9d6d4a69b3d55133712f63668,
-0x10fad8cb7a50c385620f0f9bc321ec91c3515922cea2f7553d856c5b8187d6c65bd283866b0f64ac202915acfaffc81de08ecf456dd196022207d3b6f7407b9b1bc4999a2ce44deb1b,
-0x3f277439105ead8c320f0f64b2f4cbecf658ae648b3a8bd5d6a0c550a570db2459d45eeaa729b0bf0270d42701eafd9dd091caeb11b2a6dcde190787914c91c3e40ce6031753beb7c2e,
-0xba35bc7c81c1f547e861870747c819cc068ad175b6324117c32f4c58bc1c8a2a58a2b4bac880d5b1456db3ed96f49cdd163070c3856192cbd30b99c1d9245eede5915c63b22f75,
-0x4462ba6e17028722ab630c4569408e5f0f858bc1d92db229922ced7b4b3a8bdaf6a2f46e0c8ebf0f851b8bb25b7b7964514c1c5e0ec97fc4501452bf2a2febf0c5fba2d870456eac90a70,
-0x592b675fe40c0fa0ddebb5da73db71f92804306bf866446c3e0dd88acb523e4468b87dade0a8c9114546488ab0b2f4f5cbd383d220e4565d7da9dd172a3244565eba6072de9c95ce0,
-0x10f80d5b165bae36e0a445c3e65915a237cc1d6c65b26c46ca9488307e85f431a16c68013bb265bafaeddb00ef10c648ae220e40d105b76c03bc431922b8880d0440541e1f17866d2190c,
-0x3c696455cb8326be0509ecd06e68c5002c95514ccbe8726c49edca458d23d2c7e10baf83c2edcd910fb5db45eb5c162301f6ddb08df280cbb365ff896f76ea3e90589d6cb632c07d,
-0x11fc82bfe2e02f91ec6d8c6441280fbe9059104e6bae88ad8b8581aae0b13db6adc85dae011be515a86c530281c11d7f5fc793c0d57058ed5b90bb5c0234bd335230d8affc74e7b6e3c1a,
-0x7f9e253d3f9de4e6bceb7becf0e19cbe297b14a4e6bff2ef0c4458d234798fc9da1576787dfa78fee93ac979f6b3cfee0f394fffee6fd711b25002701279de2956c40ec6d9541014,
-0x1ef87dbea483c9a4e29aad899cfe5f4eb4ce0e1119e44aa12e6cf748a622588719e4937cbe7f74a58a4736ba79ce0e4e743b5040858d5b15217c76ab0b8a5d20e17d3adcfc9e3e1829,
-0x1ce5e0ce0bb7dedaf31761712586e0407f17fc81786e14ac42e2974bbe2914d5d9e1b3cffdf703d2ae50a3320f919366410238e62d7fcb5d8a5fcb15205d0727550f84ceb464e6ab,
-0x26fd6441c9cd70b87ccfe25c27bde26af0e75a1cd7a1258764fb4312061c67d50ff7c24640cbe9d6d3d224fabb3b3b05899d9e1f0baceaf0ce1b3ad2f99e54d32697d3ada7844b1121fc3,
-0x2c80333da12ecc67fdcd94ba4cc6a540aef4b061ba5d74768a4a47a05d56f4b243d6c5f8a5621c5205d6713565f61ceb69e1189386b5d589efff03807665f55ceb69e91abdf149a619,
-0x7f9f7c40337e8b069543f986781bd20fbf06d53d00a10389031206e06401ba4eb01bd20dad9e0754dfb6f0ff7de81fbbc3f7b4e0660ceab7a3a5f7b4e0660ce6bab8967a183,
-0x97c2eeb37d0fe6dcbbec0ff95767746797d8700759be97678189b1c269ed81d6c0e17d3ada7846ccdfba774be291ad0d5890f85d677d3a44f0877cbea7b96bb5bbf998ab9d8a4526b,
-0xd1ae3206072b9e9d2ccd14dede1487a0286cf86c54a5f2df79bff00012429290fb8d3fa3f9fa28907a97b27499be7ab35bcdff800092d48404dc6b3f476dc6c943f3f81dedafb2bf14948d6c8,
-0x1eb8b757099235aca5f67379ac56e3615b0bd908fe8716e921586b09adc8eaa6bd6d2f526228cfae9b796eb3345d72ab52fb38cd6f3771b0ad85eb3f771a09d929ae0e8ad5c86ac1568d3457a37d2793f67f9,
-0x3e8d361dedd1f31a23ebae9f0b75712890be1e96fbcd62a5e8630db97f9e1d1f3166688fa4fade14483d1334c8d7321f5d7305514b11467d74dbcb759850b86910eb8b491467d5bcb7599a2,
-0x42c9e5b93370c5ece0f4652bc48d710c56f3771b2133f476dc6c9428b9c668918c628bede6ee364267eee3413b2523c4c99a48dab7235852ab8747cc598faeb8b75716f2514037d120f46497cddc3a28,
-0x4fa2087bbccd58a13eb945bcde39615edc6c85250989990c93fcb920ca3ea7a1bd2c414bc9188a314ca3e93e748829e95ad779bff0001242928ffb8d3287a433e893b5cd838f4410a507e4593f,
-0x2581738cd6ac56f3771b2133f476dc6c95b7b6d723f736f11f22677733ae993845862b79bb8d3da0aa3f003084276d5b9204f783f1cb0866ea8a588a31448651f4481499aab0d760df824a3,
-0x60e0313c1d09c5711cbf0c52196f8c4c9c2e3ebbcddc68a7d75d3ec62b4e76a2d671662354215b91cdd1d891f328e20ddab72328fa97b4adc52c317b1065204652cc47f22677733afc7,
-0x16b91f6452c474b6c6555c3a31566e61959ce627ce92183b15297c266428be6f3ea64e14bcc659b2f8c55b8a30c559ba40646b8fab15297c2664232895ad509ec764f6baa1eff8,
-0x48e6e8cce33dbaa29620ca31baf9ce621833746654a265174cbf5628566b79bab14297cb70b2cab3518b1a67a2790d2fc4195cc4f9d24307a8acd2dd5197a397af568637,
-0xb9cf1670ca233d849a97ccd6428fe449073877731d2d4566b79bff000125a90809b8d67e8edb8d92b6f386509d18b4860ca243275ead0c9f492a3f03d2dd66039ba35587a598fa42b7,
-0x1ebcbfe44f99d79bd31b93c4f39b666860ca26b728a0ec5670ca1217cb759852fb38773a4654ab34bc3dae1df9160a3e44ceee675e0fc72c3145f6725ed3b72fdbc3431d51b3d6a,
-0x4a8c7284dece4814aae199a18e84d6f479713]) (Packing.decode [0,0,18,16,0,0,4,0,8,0,20,6,0,0,10,12,14] [0x2dba30be6315ef5103ca16e88ff6e126dd2c58d4cb64b1f86c450e7f2f2575f18a1e98ce5da8cbdebd15f88887c2e239bbd9d19059d1039,
-0x127c2ecd0c68dce295ba22471fb99bb45d4ecaab56f3a5f2bc593effadb99c4ba1570a5d0f295c3838ebbcd7cf147bd838abd1e7f137a16ae5ead62bd1f3,
-0x1210988d250b31821fc721c04ba7d8005210701a858118c227154286df2e0e7581df2efdbba5ca35a182ce82a7c063164b3dabf466656a31569c543a1337dee1c428a1c2e671,
-0x12708c1c38881a7fafdd66dda8b6cb25c1859dd54c7e3b41dce22037dece3cb6bb3c8fc66fbd8dfb7bb7db6cb620bf3cbd729df601ddc720f2b7d9f70a35df18adb7eb83c094,
-0x2d4331c25212c1fa0874408e928461103839c99f810fb01e2a9d367d3582427073d1b7fceeef1385f370622ce459b60d46a10ed9b8cca411d445c15c9b290a02687c1acc8310cc24a,
-0x4f4baae6ab1a0af112cd090189fa9a446d6955aae720a4d0f911b0b750f5af23941f19e4146849a0c6f496ff67b14716be3eeca3ba816797d90323d03f30491204410e3f062]) (Packing.decode [0,0,8,4,0,0,12,0,14,0,0,20,18,16,0,10,6] [0x2be4f420464499abc2d257d02d2e4939df7bc1f2c8cb6d89a4924f4963adce9b239dfb2,
-0x14e3a077d59d424165f9ad181f8477e5391003df52a82f3ea80e3f9aba6758e2a415ec6864fc74573ac95ce8,
-0x139f00e916cbb293ea9fb6ef889e7d4a3203ad02d7d02bc3834c18c83624d7a53af292ba27252ff6ffbb45c0f16c2ef9ea83a5dd,
-0x136c40baa17717662c00303cf3e7d02f6df8aa2170f7d535895fd4033fb08742263d816957a0fbed3dfe51d01d7d435c57e5c51bf08a,
-0x20a510cf325cf4f9f7d7d973ef895ac7ebe5d0b61c9b2312888812b43cbe30e76c1dd5cff41e8fd847c52dc3d25d29,
-0xa406a2d183647dcf52036eeb29aec385c4c6e02ddd93a27ab27751260c9e1ea613967009a3204a602ae4cb562aab385db27a67a03a12acbb377,
-0x29034766fd5b936bd5a43a1afcab438e9d41ae59b448dd9ad6959e1e5bb87b4d95cdd9d766f10229eadef498a5edd6761ab168613853cca228ce376fd3d])
+ Packing.decode [0,1,0,0,0,0,6,8,0,22,10,20,0,0,14,16,0,0,0,0,49,0,24,5,3,12,18] [0x1033de2ccf9845e84a2a3654d09cfa99536e51b86472cdf6bfe3aa33a78f8f3de7cc22f9ca20dcd5d1be95f31b526e76,
+0x2d4c0ad729f97fe7020af1d15ef1f9c0b4dbf6559b1017e3aa33a78f8f3de7cc22f9ca20dcd5dcedded1be0b8cf8154624ce981,
+0xce55e79c0bc36f9d51cf3cf7845f394418d0ad70fb45b0261984f84716e74473d26ace72af3ce05e1b7e3aa321cddd321bddf3,
+0x26dcacb4dbd366fca73ee70abc742b5f8e51c73ab435be396bda3f3fcf88d805e09f09b76fae736cd5d1be95f2c9239d11cf49ab3,
+0x108f1d6b94fe75ff26763fcee475e8b440ad729f97ff1e70573b95e3b6ef1f01695966fa7daf7c8f5de3ad729fb8affa8b63c7457bc7e702d,
+0x4dbe0ae571d5189340dd316679be60dcbdd6e0dca291811c2eb5ca7eebaffb4638f37164c49183735741fa37d23e95f223ecf655782,
+0x195f9d11cf49ab39cabb65b205eb95c9b783716e91811e3ad729f97fc4bd9787335d07e1bc8f8e532a8df4afce88e7a4d59ce55e79c0bc,
+0xbe401af3f288a39cd9fdc7348c096335746fec72be6ae8df0972bf4b895445baddb8119b72c9534266af4bc6fa65ab98ae551be,
+0x51fe5ed919de70379096ae383d5e25eb3c8fa3fd1b9f2edf4bfce1c9219fff7ffe8adece06f0896ac107a8117aa372dec17ccf23e8ff46e,
+0x1910e49c73ba98df3ce86a1aaa13379734cdacdff253e7cb6fd7e5c99dd6737cc99bec456a5cce06f0896ac107a8117aa370e6fe7ffe791f,
+0x8a69b7f15ae842524391b5ec872490f6572224aab11b5ac87248176673bae8e8d8af8f8d8ace255b17177591911892b96c62df03bc70dae88724e3a1755,
+0x178e16c6c7739a303b5e425a86e7d63ebc87303b80c4b58edbbd8ad71134607612d5cfa7129209d3afaa747e01f63b096a2773e6dcf3,
+0x2040de622f55115a815c888ad4b9022f58288c39b8ee994a8c7cd7f158ff27e2bca2b5bba766fa4c56af12e5f931bd0344c4a4f8ae333b,
+0xa2e68c0edc4cdf042527c56ba2b5bbee45ea994c837a47c13a8add1ddc44252406f42b8f1d6ba2b4c777c0d7222c1d97aa47c13a8ad6eff1ae3,
+0x6372de9f27362525c5c8faf2b2d75ec6bcaf7513460769c4a4827437e21f01bc1b539fabb3100fbc5799c252670ff08f86fd23a3f18af7,
+0xd6b3cdb4f1d8e456a5cb06015c7037e116a9e6044a4a89a3022d59c2525759676b94723ef158faf25b716c3fd33f17cfc67037b8badc4a4889a3776b5c25a,
+0x41dbc5f2f906f5118a9afe080546ef1bcebeb9f126e8bedd8efc5d7c440de6dc798dd9727ed4ee84080a9727ed4ee9565aa6379dde43f,
+0x5fbc1bbf0fb31b22695cf9934d6ca252dede9ca378c319260355ee9d9bf575c67bb632dc42a856bfe402a07620c4a48e613a84b1e1346,
+0x32de85f7141798f671baa64af426e731c99cb1491548af49eeb35fab5f2bb7cfee0ed5af9935e7a7cd0be2bd41b31eabf64407489a4c58daadbb7,
+0x38ba570a629facb558652de85f3fb1dd05e21d31e8dfddbbf71c6bf709b15e8ed49adc2e15a0ed5af9935e7a85f1bfaafcfeef306c32,
+0x42a93398e4ce58a48aa4b9a481a2253a1361549c2157398e4ce58a48aa457a4f6818eeafd08fefc25a618cece25afcc931cbd31bb04c59e5c3de1549,
+0x20762cd09fbcc7a455351b55a1c4c43adcc39a45538195ebb71bb1dc5963e82e06fdc8570742f9fda0d98f589b33511578e4c5e3249,
+0x107d7bfb131579984da1dce7efd0c87453e2ac391348eb2dd63e965a38e15c1c4da2695afbd3326bcf4d99cfc1cf9a17c6feabf31eb136cf33,
+0x25af39fad7c6fe44d22bdacb1e84dde46ea73f3c95eaefcadf6efceb206c390db7c8b285ff11ba9cfddbbf71c6bf7226909b15ead7cc7a,
+0x1056f9e387bc0596be7d87684d988558330df398e4ec73eabd8daad899888648778b6f9a1de13f798f5fdb38864a5b01d0eef6d6d8a7eb35b762aaf42fe1,
+0x21981bf1368fee2cb1f5d70ae0e85f4c91323a113ae387bc56cd70ed4c89b43b15cfde63d9daac1721d0263922c52aed20409624722a9576911523853,
+0x58983fe662bd626ccf4df5b7efc2a3503b7ef10eb135768af7e59d6a1de38a54c7bd990eb1315edbbccfa5fe62d53cacb7156a8b37a80b08490aa4be696f,
+0x386e175c63ff6dc593e65b685f63e8d7c7be14c1c26d7264938ea3576e29e21a877220e92845724bb58229531eec643b8e29531ee4643aafd,
+0x5aacc56aafdcbb542f98f455a21f02e9c783e8074fecd7e0dce86f2cf85f36548fe17d0be63d636b55617ceddbbf701a9032973b27f6ad6969eb4aab,
+0x1b8d7da570a629f51f9f303a905a905e90265ce71fa82b12d05dd72464933edcdf222b93196ab5afbf72ed50be63d156887c37a05d42f1fdb1,
+0x12d52d763cbcf409ce1292e5f6beb5f326b8781a9076906d1d10ae0e64d73b0a684dea48e8d50edf307494cd33649244d210d76ec1f05ab5f326c6e,
+0x1a3f8df0f29f47ef3d61b58813bcde6abc06c0ecdba4f9076a72b926ab11523a13549c4c0ac21afde0bfb35d9a10d7ffedc7fecad66696db72,
+0x4f5a586c0badccf3d137dc4327b2a8fc4deabdf0aabd84623cd33f9b7c97f4344fec263d9c2b90f89b26f2cc56c445982b8c1c46cdbe,
+0xb7a8435dbdc689a444590725f84fc37e1f65b78df56d86eb723619688885737f83b675b7a16d26ff6cc4352da98d51fac41cb6ebbf72d2d,
+0x1ab7c9fb937f8adc887be0a575af97310f8475e581a979e8135a642a12db0dab573fb9e89a5d7437be40acd768b885737f838f35b3adbd0b6951b,
+0x58d8ed9bfc29eeefc3618df6de992b4b796ee6f0869e571b88fd425ac223637689f9c2bfb7877ee0ad2b83bb5f0e407e09f9c35fddf1fe,
+0x98d82e1bff92f7a25da1dce9e884e4a4b4ced45faab4d79bc42be5dc33e6dd16fc63de8b3fa93566bcf0babd4da3b673d3a691d819ed2,
+0x607fb707f07ddc720e51f15b0e6a8a9582b43b8e724083545da9cd2fbe5b47b6de2d82fec431a17eab7229523b65b9bb49699da79cc8f8eeaf,
+0x4ca4ce0d568c87d936364190f872fc9b331b39e8a3443e0fd90df31b34c8f4d6e08abc08ebce7a95fbdd47c636ccc9a9b709b59f34969cfceba,
+0x44e4c8bf541ca3e0ad3e692d0e416df94e6906f619c6a93ecbabef20af35b0c94553beb646a4b451a1c838bd8edc1174972f3991c,
+0x10705687739ec07d6c27a1dd49ab35e66363b670fabcdfe22de7d49af209f036cbe7cdc7ec8d65e81ffe322d16e84de32d7b93569fae,
+0x167663a45da9cd2a6d78f895f9f705b5e6cdf53777e32d55c0de6b62b9d588995b2fd6982b6711c93f7799bfced9ffae5faaa25af71f85b435a13d,
+0x7f706f98d8720b6eb6fc988237ee2ed4e695369f2236a4c97acd59c1baff0717b31b7105782b559cea573de637d29cd22ed31b14e9,
+0x5f21cbad84f4d1a0ded59ba931f9f349699d8e40dee20af17b6e45be2367767dd49af34e692dc3749e7c47abcd63ecbfa67b8b2793c6,
+0x61b437ed7f725aff109c90706f947c15aaccfbc152b176af34e69536ffbf13ef7ecdf49930e4fbbadbf7c1bf3be3eb7598bb549a734a9b5b7,
+0x17d78e6357ee2f64ff67e47665f23f636f4f0a558318979ce4997cd3ea7f9c9d9e7d5ff81de673d7173791b4a109c928f9e7c15a23f499e7d63e,
+0x385f18723752b37382bccbfad98fbcf82dad3c2acbd36cfb7fd97e32d33749a779539ebd36cfb7fd97e4accb4c9a93713c6637045902,
+0x10e54bc2d90797e04c5e51ff8cf3eb9ef9d8babf09f58134c93cfb0abf989f1cdb7df1da27dd4bff737fa87b1fbf739ea6fba68fbfe33cf9aef999331b,
+0x12c8727dc16c15aacd7ba73d11b03fbad8bb7b7a6d726ad32d6cefd537797ea4ccdce68771dc2724c9f65faa62f56e1f82f8c6ea42be19f,
+0x693566b9f31b176c5fde7b6dffce9a6b61ad1d98dd8b44fb83b07d99b53016ad7c1be2ed4e69536c6bf15663752ccd73f09f7be51f32762,
+0x116d2045ac2569caa4ceced7905fbf5c9b3ab33666f016c8c232d7aee1392f928a9e4cacc7e2b7040de74d35b1fb796967fcad7a622f8dfbe,
+0x109d6af8035efe8b61cd36c5fe27d1568ed8935e427f1975d78fbefc0da1ddcda65d76efff056a2d8734db17fa2b44fa2ff126,
+0x221956897d0ba423ecd0ef8efcc1a4c7a4c2a56beb9f6679bc3f81fc17ea5d07e95324ebad86b40fa0bd39fbcb572f950369086da1fdd7e,
+0x409a5b3ef7f588b74897dd3edd0ee5cc380a4ae416a0ed17b796bdfc0fa0bd0759fbffc01a03d056a2d893686968a90b690958a6395,
+0x195d52e95da07ff331d2679b82d41daf2d7bf81f417a0e79f52e85b48fafff6af803407a8b609d126d0d2d15227d5e4e33b679f2663bf,
+0x47776f62eb57105a81340fa0bd076bd3796bc7df7e06d076cba87f7c4befdf076838db54e1768a96ef9591014914c16a0ed17b796bdfc0fa,
+0x15afbebfbf036bf7c3b9cfc61a95d5aa94ceb5b1ff66e1b82d409a0bd07683bd33cfa975abefbf00681b5efe8b612c2743b877d2da21e6e,
+0x413a00d45b12627d0b69095ce395156d3b13f6cf99749980748094cdb04d2cbbe54f768ab65d6b220b502681f41da0e79f52ebcb557eb1f,
+0x20fe75f1eeb4d73ef7f32e965d6a1902c901e81b41ba0364cdffe02d04ea2d89313e85b49645ac25786c32552715f8fbc7c07a0ad266c1d,
+0x102925905a83f8a83741daf4c56c3ba6f624d7ffa2d8734db17f89f455abc9fb24c1ba09e0db043aa0ed356978296db036fdb1dd55df2aff6,
+0x11dd44fd88124bffc13ad9f072268b6e76f3603624c4fb02cab40ecfced9525ffdf7ef91f9ee45ef9266841b241da6f64dd1cf2bd2f91dd0ee4cd72,
+0x8de807480948214b4db6db9da5ff9b0db1bb75da2a6bbe56080a48060b50e7e2afbf06ea0f87693382f1532e88f55fe9ccebedfdf2fb52c82d41da,
+0x44fa16d26ac5ac2563165525abf3766e25f276b37e6eb37910149e5c0ead9f00e81341c2da46d79b04ea2df0b24db9bfdacd85742fa19d52f,
+0x20252041b241da1de23d5dc3ffbfd6ef9505dd6b7902c98202920dd042906e81f5fbec56303ab67c03a04d0773b79b78f80f415afff04ea2d893,
+0x2c1d0b691b5cedffe8b67be49bc7c1da0ef4d83a24d256867ffe842ac07a07d58cc7d9b821af7bfac46ec17f25f19ac643c1349ba7700e9,
+0x79dbffc13ad5fb0c035b3efdf58913126ca7fffa21af6e61ff3bb12facdb4d8575b6c2fab9f71e86f6cbeffc65d88773cbad5e3e62e992f7f,
+0x81e8135e98ad86db6d8275abf7de01ad9f7ef91309b5a690b6fc68da1dccaf159c60fa3dd1f6866f157bfa87cae8e5d6aa2f1503e8bd85f48fa,
+0x2f1fe9615ab1fbff06b2f0275c17ed5ffbf0e67f0ef93744bfede9db31bb221be5477014917bcc83248375f2d1542eb5d360b59de2b5907d8b609aa20d92,
+0x45ec3bbffc13af1f056f1b8b6fff04ebc7c01af2c1dbc7c29757dabe12a0fa0bf3af95d9bd9dd832f4e8777101493106c9026bd315b0db4e6fff,
+0x41b40faf2c3b54d86bdefeb11bb05f9cb03d2b6c2ebdbb2335da2a96df2b0405241bab2d8ac1c07b1904d8c86bd72fef1bb1c82d41baa2d556cf913,
+0x22d612bd9655a55255de6ee5e07a0dd295d9f0cc2fdf2156790d7e8bfbe45aaa62fb57ef8399fc3be776af6b3644a2ba06d85fdfdd583e98fc6ec17e3da47a,
+0x80f41bab16e605f6afff006c8b0ad36d0fd0e0b57c81d5f7f0fefef3c80e4807409a2b6fff78f82b516c39a6d8bfd15a27d17f8930b692bd,
+0x43b9dfc27cc340fe75f06f95d66f03ab67c03a04d076db73b79b04e80367303d0ee576a6f370eecddb775aaee1aff16c60bf2be8a7495a4cd,
+0x135b26eababbb6cfab281eb37dc85d4386bcf2fef516aab67defe44db6c13a03d06ecaefb505601af7f820792f1f00680f403be3e56d2d4375abe07d,
+0x521536a3ba235faf1bae4f9cd5ebd0ea42c9ac337cafeed155cbad5442eaeb86bf1db1b67cf7fdfe7305a9f2d9f07823b8881d5b3e04d071bb]
 theorem reject {q:Nat}{I:Finset F0}(source:q=0 ∨ I.Nonempty)(keys:List Nat)(dir:Nat) (p:Plan)
   (ok:checkPlan (internFormula (q:=q) (parseTheory I keys) (exactDefinitions I dir (parseTheory I keys))) p=true){E:Nat}{T:Tables q}(V:Valid I E T):False:=by
  obtain ⟨w,law⟩:=schema_sound_of V source
  apply checkPlan_sound ok (internFormula_sat w _ _ ?_)
  exact exactDefinitions_sat dir _ (parseTheory_sat keys law) law
+theorem rejectStatic {q:Nat}{I:Finset F0}(bound:q≤7)(source:q=0∨I.Nonempty)
+  (data:(Nat→Nat)×(Nat→Nat)×List Nat)(p:Plan)
+  (ok:checkPlan (StaticSorted.formula (q:=q) data.1 data.2.1 (parseTheory I data.2.2)) p=true)
+  {E:Nat}{T:Tables q}(V:Valid I E T):False:=by
+ obtain ⟨w,h⟩:=schema_sound_of V source
+ exact checkPlan_sound ok (StaticSorted.formula_sat bound w _ _ _ (parseTheory_sat _ h))
 end
 end SmallSlotCuts
 namespace SchemaQ0Packed
@@ -6257,17 +6237,21 @@ def S:Finset F0:={}
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 0}(V:Valid S E T):False:=
-  SmallSlotCuts.reject (Or.inl rfl) (keysAt 0) 0x1041041041041041041041049049049248208208248248249249248241249041041041049048208208241241049249049241249248241249 (readPlans 208 ((plans.drop 0).take 506) []) (by decide +kernel) V
+ SmallSlotCuts.reject (Or.inl rfl) (keysAt 0) 0x1041041041041041041041049049049248208208248248249249248241249041041041049048208208241241049249049241249248241249 (readPlans 208 ((plans.drop 0).take 506) []) (by decide +kernel) V
 end
 end SchemaQ0Packed
 namespace SchemaQ1Packed
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay SmallSlotCuts
 noncomputable section
 def S:Finset F0:={0}
+open StaticSorted
+def indexed:=pieceData 0x1a3c25af6e42ba32695b5e5c7c63540276b9b81cd4a280cd706fad9d34c99adedf5b022090358fab76e3c0206af7484da7240cd55e661a8e0081a91c29b69a010351780d6e2d22669f6f16d458200d32d981b484c99a52aa03810782b4854aa6a2090368e28a0d440040d16cf89ac70881a209a3368a511b40b1f46d1410067ea320d422410cf844b5ac404819dd821b686505b39ef9a6d0c027670de42d611814cd93945b4208019ac7173382491b324ce96d04100663198cce0280cac131b02804c1957a61db3809032ad8bb90a010055591710ce01e0aaad2cb828030915435080680204aa528990f00286347d0b40e0040a67f1be82c007810f134d04000e261cc69a60001843340b9014002c78619661900048ccb02720500082a14448907000e042608a6cc001602471107080028d083211b18003220c42e30a0003411444a6120004a41986201c000504260940400000080000008 0x1b0fddb0fdd5f3e55f3e52e7dd2e7dcb03d8b03d8a0be0a0be040fe440fe4400884008840068400681e7e41e7e40000120ef3bc81a067f1fc6f9be0300c0023467cf804c03300cbf32fcc3ff0ffc3fb0febb7aedeb016c05affebffac2ab0aac06b01a3a68e9801e007d03a81d400a00482a4152040068037f0fc2388e2348d1fc7f1f87e03e0f83c0f00200800efd77ebbe9df4edef6df7edbf6cdc66e24012008fd470a3787c93e488244121fa0e6073037a00d006c7991e63428d0a001dda768fe3f8fc3f0e0380de378010040077fbbfdbfedff612b095838c1c5feaff5648b2458fac7d43ea1f093849c23b026813407c00ffdb3fdb3edfbedfb8203820381f581f57407740773f573f56e0b6e0b6df76df7000500008f23c8d234802007e1f8108420f03c01806002489223a8e8441103e0f807f93f2606c0d7f4f41e83bd01a036c1760baffd7fe81b40da01d00dfa6fd3009804e7ef3f79f7cfbe3631b17fbbfddfeaff57ddbeedf72fb95e1af0d776bbb4dea6f4b965cb1e58f2c01e00f92e378360d7e84c1303d03c0f8891122044080500900200001dc3ee1e01f00f7fbbfdd826c135ffaff982cc165cd2e688444221fe00850d285742b8f6c7b4fd67eb31d98b8c5c5fd2f80002024047fcff9042083fc7f80600c00103381540a9878c3c61730b97e0bf03fd1fe848824412009000014283d264ebfd5feafd57eab795bca0250127f93fc90448223fd1fe8e04701786bbd10508283f81fc00a00500013263d1e3e509424980e037f055138078101e3c081004f93ac3b0b401003f4fd0460e00c030011223c78204008fe38805fa110440f40701ffe5febefa77b60cf067830c185ff6ffb7fa39b5cccdff6fc028813606302e001800c000ffffffe38c8f18ac42788330cae18ec03180630096012bf2747728ead19ea32f3f827eccfa29f36802c10281fe000fffc52a5326060c033c671c5588efedfdbef7de4047984506e023fd50ea012ca5249891516a2641e820f89ea3561542a04f09c01f6f52ba9e3e21c9ad4d30d8bff3fb7edf9fb0a62919ae6b996658be28801f96eca32706517807aa4444442200fdbf0fc3c2aaaa39f67d9de777e0b12a855138450f807b7526c67ee192b4670a8e0ff7dca28a288e3d4aa9fff6b6df41af5bf5051942cc72fcb128c9521c871ec7b1bc60fcbe4d9a625913c4b8e0348c42d8721283c03fc3399ccb65ae169b158ab95c9347dfac11ffdfbdfbd6a54664b88f5b3160ad52548911224074e9b2834407fdf8f7f2f1ecebc0bfbebe7fdbc7c7c1c1a09c9b96958e8782817a736c6c686762615c5b5655504f4843423b3b352e0100 55 10 13 3 5 49 778
+def keyList:=(List.range 778).map indexed.1
+def stuff (base:List Nat):=(indexed.1,indexed.2,base++gateSchemas keyList 0x24a249249249249249249249249124924924924a4493244912492492495092492492492492492522492a12492494892562492492494949324892492492494894924924922492492492492492492492a12492492492494892492b124924924ac9244924924924c89249249124924924924924a4a12494924b6492489322492d224912493b2492496c92c4924ed9124926d26c96924db6ec6a2acaaaa4936d24906d369309269365936275564249154509244b29349168921061)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 1}(V:Valid S E T):False:=
-  SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 1) 0x514575c3092c555551c30b64431c30d54551d91450412555c30b545154608355524a4510410510c304114104a151554a492aaa4948925aab92515b5541041545255148a492d24aaa592512511a929224924a2892492492494411410492492912449249249249241249249249249249249249209049249249249249249249249249249249249249249249249249249249249249249249249048249249249249249249249249249249249249249249249249249249249249249249249249249249249249 (readPlans 261 ((plans.drop 506).take 631) []) (by decide +kernel) V
+ SmallSlotCuts.rejectStatic (by decide) (Or.inr (by decide +kernel)) (stuff (keysAt 1)) (readPlans 261 ((plans.drop 506).take 631) []) (by decide +kernel) V
 end
 end SchemaQ1Packed
 namespace SchemaQ2SamePacked
@@ -6277,7 +6261,7 @@ def S:Finset F0:={0,1}
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 2}(V:Valid S E T):False:=
-  SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 2) 0xb129244adb50b12555cb2d31cb2c309244945524b0c215145124975524a0824912412d22db6d869ae3965860aa8948ac396504090514d34934d64db5534d228b5d72cb0c14520820835515c76922892511cb2c30aa2396586082112aa2a8a522aaa5223a6926db6cb4922492914da44929129245b6d92912492d928948a252249492249488c50a892d92492914432c904124924924924924928924a22924820a28924924124925028925128a249444924924904824924924124920924924924924924904824924924924924924924824924924924924924924924924824124924924924924b2492492492492492492c9048249249249249249249249249249249279249 (readPlans 519 ((plans.drop 1137).take 1161) []) (by decide +kernel) V
+ SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 2) 0xb129244adb50b12555cb2d31cb2c309244945524b0c215145124975524a0824912412d22db6d869ae3965860aa8948ac396504090514d34934d64db5534d228b5d72cb0c14520820835515c76922892511cb2c30aa2396586082112aa2a8a522aaa5223a6926db6cb4922492914da44929129245b6d92912492d928948a252249492249488c50a892d92492914432c904124924924924924928924a22924820a28924924124925028925128a249444924924904824924924124920924924924924924904824924924924924924924824924924924924924924924924824124924924924924b2492492492492492492c9048249249249249249249249249249249279249 (readPlans 519 ((plans.drop 1137).take 1161) []) (by decide +kernel) V
 end
 end SchemaQ2SamePacked
 namespace SchemaQ2MixedPacked
@@ -6287,17 +6271,21 @@ def S:Finset F0:={0,9}
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 2}(V:Valid S E T):False:=
-  SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 3) 0x10912425490872cb0c244244ad4acb32b6d4b6d95d72cb0c2cb36d34cb2d35cb2c30b244968a4512bac9265b2db6db6aa6dae3b6c820ad514ca4524910cb6db5576d944a4db6d94412490414412490414452490414552490414552490416924496cb6db25b6c92492531492c304929105524929124924b6d924924948924b6d92492b52924894896c925224949244929124b6492514492492492492492492492492492492492d924b649244124924924924924920904924924b249249249249241209249249249241209249249249249249249048249249249249209049249249249249249249249249249249 (readPlans 437 ((plans.drop 2298).take 951) []) (by decide +kernel) V
+ SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 3) 0x10912425490872cb0c244244ad4acb32b6d4b6d95d72cb0c2cb36d34cb2d35cb2c30b244968a4512bac9265b2db6db6aa6dae3b6c820ad514ca4524910cb6db5576d944a4db6d94412490414412490414452490414552490414552490416924496cb6db25b6c92492531492c304929105524929124924b6d924924948924b6d92492b52924894896c925224949244929124b6492514492492492492492492492492492492492d924b649244124924924924924920904924924b249249249249241209249249249241209249249249249249249048249249249249209049249249249249249249249249249249 (readPlans 437 ((plans.drop 2298).take 951) []) (by decide +kernel) V
 end
 end SchemaQ2MixedPacked
 namespace SchemaQ3PurePacked
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay SmallSlotCuts
 noncomputable section
 def S:Finset F0:={0,1,2}
+open StaticSorted
+def indexed:=pieceData 0x885016823d87735c80d680bd3a675c60867f3ce2685850d67dbc95675830767c3c3d68540076793b576a40862677fab5723110c6773a9267301686763a7664300676753a5a642c0006745a066e2916567359e36528000671f96b6c2056d670f96b601c50166fd8f36f1c00066c57ca6b1916e66b97ca601870266b37b06d1816866a379464180676693778641486d66837786014000667f76d8b1116c666f75f621110c6657712671046166276156b1000065ff5446b0d16565f7538640c40165d347d6b0c30165bd42d680c1086595395680c007656d2fd680910c65612da670880265492826808000651113e6c04f656509135630486d64f9135600480d64e10e8670476c64d10da620466e64c50da6004461648efd66a040006470f3c6b011655458ee40800f65543ce626a008026402d2e0b0076263f0cee080060853cac4c690057063c4c3a690056d53acc03050054d5394bcc050050d5380b720a004695364b1707003675348aaf08003475330a6207003075324a3f67002804318a26650022c3308a1862001e532e89730b0018742da95b640016842c691c070014042a088c080012852988806400108527881707000e0425a79909000c8323872907000a5420e689080009811f665d640008041be585080006c21905010600060215c4520700054114a432640004020fc302080002c10c826c0600020208a19a07000141076176640000c10420e00600000100000007 0x47ff46f0a0de141bc1ab77f660bf67d954fb2a9f63a3ebf6408003dfffaf5ebd7af4f9f3e7c0212121211e9e92120f8f803d7af5ebd7a7cf9f3e010d0d0d0cf4f494947c7c013d4f53d4f5384e11f47d1a468fb3ec4310c4310c3d0f4250941f07c004001cfffc3e008f7fb0e00c37fc0200808020002d0203e7c02aaaaa833333302257895e2558956217885e108421006fd66c66c65ed6ad5e96e96e96795ff7f630a86150c29185230286050300eb4d69aa73be77cd98eb1d62fbfb7f6f924e49c8ccfa0c41882dc438870f41282503d01a03698b4c5aaaaaa0cccccc08015547cf9f3e7af50203e7c03c2784edbcbb025f07fcff9f9bc1782ed9c23846f2d1da3b3c32c658be93e02192b25631be4b09612b350aa153b2484908e505a0b3f81682d03fcc0fe3b1f63eb498530a5bc8590b1ea2444887b02e05c003ff8787710d0cf6907a16177d7d7d7d7d7d696909090908f4f490907c7c0181818181818169690d0d0d0cf4f494947c7c010203e7c033332de3e3de94948f45457afbafbaaefb2b12b12ab6a1ea1e9c292a92a8ce8368367da3223222e57e89589588ec7f01681680ff61ebd7af5ebd3e7cf9f00aaa3f5fd7c5f17c5f17bbeef89e277fdfe0b82df4739ce6dd916457a551544f40f03efa2d45a8b19632b7512a253d24c4988f5079ff9d968f8872726c6c060600f0bc2e2388e1b86d23487f1fc018060035deb4d5ba9b506a0d35a6af64c497b2da57ca995328e51bf557aad9582b0554aa8fe0b516a2bb3f2306ea92927a7becbe5f2f97cb45a2110884421e8f448240f87c0091003dec6252630c607bd8c4a4c618c08421082a0a812047f9fe01f665bd7ac58a54a64c0c1804642bf3f3c3c393936360303007efde3c72e5b36060c0254a7cf805acc60eaa883504dfdbf474c9fd3c2014027ecfd9cd08a0f803eeeeeef0d38b15cb934380f6efe9e9e3e3ddddd7d7d0c983837d7d1e0faa0f1e3972d9b3366c182d5aa7303fd1f4f376395bedf6cb6584bb3a9b81ffbd7af3d7af4e1c356ac992f5e0f49493d3d3131252519190d0cfef0eee0d2746659fff554aaa01e5dddddbd3d3d1c9c9bdbdb1b1a5a5837b776f6b231506f8f43c1fa699df7d55552cb2c1040db6da660e303ffc73e5b7669d3a74e9cd9b366cd4684b9474e0f1c0eaa955403675b3f23230b0aeeead6d2bebaa6a20e09f5f1d5b9adada5999991351918fc6c68343030140f7cf3caebada698e379e7996594d234c145040f9efb75ebc78f1e3b76eddbaf5e9cd9b24f9d26419182c5840407eaa9554037cf3caebada698e375d5d74502ca286145040f3cb96cd99b364c993264c3870e1c3325c68b15f37366858b0808080 56 11 13 3 5 75 1054
+def keyList:=(List.range 1054).map indexed.1
+def stuff (base:List Nat):=(indexed.1,indexed.2,base++gateSchemas keyList 0x2492492492492492492492492492492492492492492492492492492492492492249249252492492912924492d92496db6c922492492b6db649489249124924924c89124924924c892492db6d92912492db6d924a4db68a49129124b648924924924991225248924924927648925124924924925224924924edb6db6db6d228a6db6db6db2c928a48924492492492494492492492494925b24493b6db6c96db6cb29b6db25b6db6db6cb6cb1249249249251249249249492449a69b2252484924a49126149234c291a6932949234c2524ad492b129655b6596596bae5965969a6596aacbb65965920a6d9659658ea924925ae895a6a49589256256ca9248930a491a6148c309869)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 3}(V:Valid S E T):False:=
-  SmallSlotCuts.reject (Or.inr (by decide +kernel)) (keysAt 4) 0x12252a495885a94a9256d4b4d524924b5c72cb2cb0c14432cb2cb0c2cb525b6d34cb2cb2d75cb2cb2c3042c4ad4a5492410cb6d15cb2cb2d75cb2cb2c30515cb2cb2c30954cb6db64b4c72cb2cb0c121b24124945145228a2912596db698e5965961845149b6db69ae596596185410412d92092424486c925228a4104102b0e596594102496db6c92494896db6d5055549291290a4925224b6db6492db6d92496c925248948924924924924924924924924924524924924924924924a2492492492492492492492492489249248241249249249209049249249249249249249249048249249249048241249249249249249249249049249249249209249249249249249209049249249209049249249249249249249249249249 (readPlans 714 ((plans.drop 3249).take 1549) []) (by decide +kernel) V
+ SmallSlotCuts.rejectStatic (by decide) (Or.inr (by decide +kernel)) (stuff (keysAt 4)) (readPlans 714 ((plans.drop 3249).take 1549) []) (by decide +kernel) V
 end
 end SchemaQ3PurePacked
 end
@@ -6311,9 +6299,9 @@ section
 namespace SchemaQ3MixedDenseShared
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keys : List Nat := SchemaCatalog1.atCase 7
+def keys:List Nat:=SchemaCatalog1.atCase 7
 def masks : List Nat :=
-  Packing.decode [0,0,0,14,0,0,12,0,6,327,0,991,0,769,463,0,16,0,0,0,641,5,0,385,887,257,0,18,0,0,129,1023,0,0,0,495,0,511,33,0,8,0,10,3,513] [0x465a17a5235cfb7bed47509210faf6735dddaf3f0d804dbd961bf516c4df9a64f98e71f951d174284f45a2dff5f8a65aa3a2bf8509e8ad3f5f8abb,
+ Packing.decode [0,0,0,14,0,0,12,0,6,327,0,991,0,769,463,0,16,0,0,0,641,5,0,385,887,257,0,18,0,0,129,1023,0,0,0,495,0,511,33,0,8,0,10,3,513] [0x465a17a5235cfb7bed47509210faf6735dddaf3f0d804dbd961bf516c4df9a64f98e71f951d174284f45a2dff5f8a65aa3a2bf8509e8ad3f5f8abb,
 0x9dd9dd9da37137e13b3b3201a809042b0a0d5825dbd66d8addf4fa57848216c12eec56e8c9cd05848c9cd05849e00e85e957973eddbbedf4fe796eab7,
 0x3b8ddee36b1dfc3c4fe277f0fe3b8ddee377fcfeb7fcfeb2ca656ecf8928a30220c93c874850361d215a2ee7d8711182ade9ffbc5ee807b024b14885be1,
 0xa7d4d2a603fc49d8ce6319ccffffff46a8dfb179caee8bac5e72bba2e4f4fbae868a383070e1f7b38a3aa9387243f3d15eca433a22d6,
@@ -6333,7 +6321,7 @@ def masks : List Nat :=
 0x3e301bc5dcbcf3c5205c3baee0301c78adca829ef0898940220a62c685414f6a561450bef73908180e1c615394f78638048e032e30abcafa327ac60b4d3dca689a2,
 0x26666666714fdb05e78b2ecb169a783c1af52b4113ff4af3cee400b7eee0301c262ca07928ee438]
 def actions : List Nat :=
-  Packing.replayData (Packing.decode [0,0,0,0,0,0,1,5,29,13,11,21,3] [0xfffcee5082ce6aba7cece79fcc0,
+ Packing.replayData (Packing.decode [0,0,0,0,0,0,1,5,29,13,11,21,3] [0xfffcee5082ce6aba7cece79fcc0,
 0x6fe72bfc2adfe7e5b33d547f3,
 0x342f1cb3a08cf9d5573e9733543943ca,
 0xd8bd449b2a39cf7bb99cf729cd5d,
@@ -6415,10 +6403,10 @@ def actions : List Nat :=
 0xeaf84a56ac6a36d4ebd197dc4b224c1ae0635018d2e83bf4db8bd6c2d68ef42d59159a60dcb020d2851a4f9f273,
 0xab06b72a2dfa3e2fb488830d50777320022d9701599d894867764495b70d588d19530edae42ebfa55e6d81dc4655926e,
 0x25470fd04874d89472f301f9ddad7b1eba6af420ecdfff0ebf7f])
-def S : Finset F0 := {0,1,11}
-def schemaAt (n : Nat) := Packing.selectMasks n keys masks
+def S:Finset F0:={0,1,11}
+def schemaAt (n:Nat):=Packing.selectMasks n keys masks
 def directions : List Nat :=
-  Packing.decode [0,0,19,0,0,0,0,97,109,0,43,77,0,65,9,0,0,0,17,0,93,3,0,85,0,35,0,0,0,25,29,0,0,11,83,91,0,1,75,69,0,37,0,0,0,45,73,0,101,0,0,107,105,0,13,0,21,0,89,0,99,67,0,41,0,5,33] [0x100000cc00000000c000066000cc000001981800,
+ Packing.decode [0,0,19,0,0,0,0,97,109,0,43,77,0,65,9,0,0,0,17,0,93,3,0,85,0,35,0,0,0,25,29,0,0,11,83,91,0,1,75,69,0,37,0,0,0,45,73,0,101,0,0,107,105,0,13,0,21,0,89,0,99,67,0,41,0,5,33] [0x100000cc00000000c000066000cc000001981800,
 0x566aabdcf6b4f5ed69eaf7aaa8d555555faf6abaaaa0c66,
 0x1895aab5de5973557366b366a49294ed96b5ac20adbf73a4a52d6eeb5ad6104b7dbdab3,
 0x2f6d6b5ac20bff1d9ddfb49d276dffadd93cedbfffff76dd930d6fad3afd5794da46edcdedce6e94e2,
@@ -6461,42 +6449,42 @@ def directions : List Nat :=
 0x46e6d24cb265b25964cb0edf3dfddd3595e5957d3def7f73dcf57a7ad6b5ad3bcdf5ad3b8a2,
 0x3f36f6ddd276cee94de73fb33b6ce7366fffffce25296b6dfdad6b58414dcdad6b5841246d6b5ac20927,
 0xfdf7ffbbaa95f]
-def exactMask (i:Nat):Nat :=
-  let ranges:List (Nat×Nat):=[(0,305),(305,300),(605,270),(875,258),(1133,217),(1350,291),(1641,365),(2006,358),(2364,335)]
-  let (start,count):=ranges[i]?.getD (0,0)
-  ((directions.drop start).take count).foldr (fun x d=>x+(d<<<6)) 0
+def exactMask (i:Nat):Nat:=
+ let ranges:List (Nat×Nat):=[(0,305),(305,300),(605,270),(875,258),(1133,217),(1350,291),(1641,365),(2006,358),(2364,335)]
+ let (start,count):=ranges[i]?.getD (0,0)
+ ((directions.drop start).take count).foldr (fun x d=>x+(d<<<6)) 0
 def formula (n : Nat) (us : List (Fano.Holes.Slots.Literal 3)) := internFormula ((requireSupports [7] (parseTheory S (schemaAt n))) ++ us.map (fun p => [p])) ((requireSupports [7] (exactDefinitions S (exactMask n) (parseTheory S (schemaAt n)))) ++ us.map (fun p => [p]))
 def plan (k lo cnt : Nat) := readPlans k ((actions.drop lo).take cnt) []
-theorem finish (n : Nat) (us : List (Fano.Holes.Slots.Literal 3)) (p : Plan) (ok : checkPlan (formula n us) p=true) (w : Atom 3→Bool) (hv : ∀ s : Schema 3,schemaOK S s=true → ∃p∈schemaClause S s,w p.2=p.1) (sup : ∀x∈([7] : List F0),∃f:Fin 3,w (.value f.castSucc (singletonTest x))=true) (hu : ∀p∈us,w p.2=p.1) : False := by
+theorem finish (n:Nat)(us:List (Fano.Holes.Slots.Literal 3))(p:Plan)(ok:checkPlan (formula n us) p=true)(w:Atom 3→Bool)(hv: ∀ s:Schema 3,schemaOK S s=true → ∃p∈schemaClause S s,w p.2=p.1)(sup: ∀x∈([7]:List F0),∃f:Fin 3,w (.value f.castSucc (singletonTest x))=true)(hu: ∀p∈us,w p.2=p.1):False:=by
  apply checkPlan_sound ok (internFormula_sat w _ _ ?_)
  intro l hl
  rcases List.mem_append.mp hl with h|h
  ·exact requireSupports_sat _ (exactDefinitions_sat (exactMask n) _ (parseTheory_sat (schemaAt n) hv) hv) sup _ h
- ·obtain ⟨p,hp,rfl⟩ := List.mem_map.mp h
+ ·obtain ⟨p,hp,rfl⟩:=List.mem_map.mp h
   exact ⟨_,List.mem_cons_self,hu _ hp⟩
 end
 end SchemaQ3MixedDenseShared
 namespace Fano.Holes.Slots
 
-theorem splitPath {q} {w : Atom q → Bool} {u : List (Literal q)} (a : Atom q)
-  (off : ¬PathSat w (u ++ [(false,a)])) (on : ¬PathSat w (u ++ [(true,a)])) : ¬PathSat w u := by
+theorem splitPath {q}{w:Atom q→Bool}{u:List (Literal q)}(a:Atom q)
+  (off: ¬PathSat w (u++[(false,a)]))(on: ¬PathSat w (u++[(true,a)])): ¬PathSat w u:=by
  intro h
- have extendWith (b : Bool) (v : w a=b) : PathSat w (u ++ [(b,a)]) := by
+ have extendWith (b:Bool)(v:w a=b):PathSat w (u++[(b,a)]):=by
   intro p hp
   rcases List.mem_append.mp hp with old | unit
   ·exact h _ old
-  ·have id : p=(b,a) := by simpa using unit
+  ·have id:p=(b,a):=by simpa using unit
    exact id ▸ v
- cases hv : w a with
- | false => exact off (extendWith false hv)
- | true => exact on (extendWith true hv)
+ cases hv:w a with
+ | false=>exact off (extendWith false hv)
+ | true=>exact on (extendWith true hv)
 
 end Fano.Holes.Slots
 namespace SchemaQ3MixedDense
 open Fano Fano.Holes Fano.Holes.Slots
 noncomputable section
-def S : Finset F0 := {0,1,11}
-def A (k : Nat) : Atom 3 := (parseAtomKey 3 k).getD .truth
+def S:Finset F0:={0,1,11}
+def A (k:Nat):Atom 3:=(parseAtomKey 3 k).getD .truth
 open SchemaQ3MixedDenseShared
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
@@ -6520,21 +6508,22 @@ theorem impossible (w : Atom 3 → Bool) (hv : ∀ s : Schema 3, schemaOK S s = 
   (finish 7 _ (plan 215 3702 467) (by decide +kernel) w hv support))
   (finish 8 _ (plan 368 4169 809) (by decide +kernel) w hv support))
   exact blocked (by simp [PathSat])
-theorem excludes {E} {T : Tables 3} (V : Valid S E T) (sup : ∀x∈([7] : List F0),∃ f : Fin 3,T.value f.castSucc (singletonTest x)=true) : False :=
-  impossible _ (tableSchema V (Or.inr (by decide +kernel))) sup
+theorem excludes {E}{T:Tables 3}(V:Valid S E T)(sup: ∀x∈([7]:List F0),∃ f:Fin 3,T.value f.castSucc (singletonTest x)=true):False:=
+ impossible _ (tableSchema V (Or.inr (by decide +kernel))) sup
 end
 end SchemaQ3MixedDense
 end
 section
 end
 section
-namespace Fano.Holes.Physical
+namespace Fano.Holes
+namespace Physical
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q) (ord:Ordering pos)
-def whereRaw (T:Tables q) (z:F0):Nat:=(T.host (Fin.castAdd q z,0)).val
-theorem view_where {v:F0} (iv:v∉aW 14 D) (A:OwnerView (net h hb pos hD ord) v) :
-  (net h hb pos hD ord).atWire A.site=whereRaw (compile h hb pos) v := by
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)(ord:Ordering pos)
+def whereRaw (T:Tables q)(z:F0):Nat:=(T.host (Fin.castAdd q z,0)).val
+theorem view_where {v:F0}(iv:v∉aW 14 D)(A:OwnerView (net h hb pos hD ord) v):
+  (net h hb pos hD ord).atWire A.site=whereRaw (compile h hb pos) v:=by
  let s:Cell D b:=A.site
  have nm:=(raw_name h hb pos s v).mp A.tag
  have id:portID h hb pos s=(Fin.castAdd q v,0):=by
@@ -6544,8 +6533,8 @@ theorem view_where {v:F0} (iv:v∉aW 14 D) (A:OwnerView (net h hb pos hD ord) v)
  rw [id] at c
  exact (congrArg Fin.val c).symm
 end
-end Fano.Holes.Physical
-namespace Fano.Holes
+end Physical
+section
 open Finset Surplus Slots
 noncomputable section
 local instance (i j:F0):Decidable (aH i j):=decidable_of_iff _ (aK i j)
@@ -6573,11 +6562,11 @@ theorem single_port_flags {q E:Nat}{T:Tables q}(W:Valid ∅ E T)(v:F0)
  have geom:∀v z:F0,∀f:Fin 21,aQ v z=true → testInput (criticalTest f) z=true →
    ∃e:Fin 21, OneDifference v (flagRow e) (criticalTest f):=by decide +kernel
  obtain ⟨e,df⟩:=geom v z f ((aK ..).mpr vz) zf;exact (get e f df).2
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat} (pos:Ticket D b≃Fin q) (ord:Physical.Ordering pos)
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}(pos:Ticket D b≃Fin q)(ord:Physical.Ordering pos)
 theorem finite_read (f:Fin (q+1))(t:Fin 56):(compile h hb pos).value f t=Physical.read h hb pos f.val (testInput t):=by
-  let n:=hosts h hb pos f
-  have k:Physical.index h hb pos n=f.val:=congrArg Fin.val ((hosts h hb pos).symm_apply_apply f)
-  rw[←k,Physical.read_index];rfl
+ let n:=hosts h hb pos f
+ have k:Physical.index h hb pos n=f.val:=congrArg Fin.val ((hosts h hb pos).symm_apply_apply f)
+ rw[←k,Physical.read_index];rfl
 include hD ord in
 set_option maxHeartbeats 0 in
 theorem validFor:Valid (aN 14 D) (bu 14 D) (compile h hb pos):=by
@@ -6627,9 +6616,10 @@ theorem validFor:Valid (aN 14 D) (bu 14 D) (compile h hb pos):=by
     change T.value (T.host p) (singletonTest z)=false
     rw[last,W.output];simp[singletonTest,show ¬35≤21+z.val by have:=z.isLt;omega]
 theorem compact_witness {D:aJ} (h:a9 14 D) (hD:be D) (size:D.length=27) {b:F0→Nat} (hb:dz 14 D b) :
-    ∃T:Tables (aN 14 D).card, Valid (aN 14 D) (bu 14 D) T := by
-  obtain ⟨pos,ord⟩:=ordered_features h size hb
-  exact ⟨compile h hb pos,validFor h hD hb pos ord⟩
+  ∃T:Tables (aN 14 D).card, Valid (aN 14 D) (bu 14 D) T := by
+ obtain ⟨pos,ord⟩:=ordered_features h size hb
+ exact ⟨compile h hb pos,validFor h hD hb pos ord⟩
+end
 end
 end Fano.Holes
 namespace GateLowerBound
@@ -6645,9 +6635,9 @@ section
 namespace Fano.Selective.Five
 open Finset
 set_option maxHeartbeats 0 in
-theorem four_rows:∀z:Fin 5,z.val≠0 → ∀s:Finset (Fin 7),s⊆({0,1,2,3}:Finset (Fin 7)) → 4≤s.card+z.val →
+theorem four_rows:∀z:Fin 5,z.val≠0 → ∀s:Finset (Fin 7),s⊆({0,1,2,3}:Finset (Fin 7))→4≤s.card+z.val →
   ∃t:Fin 15,let j:Fin 260:=⟨245+t.val,by have:=t.isLt;omega⟩
-   (members j={0,1,2,3} ∧ 5≤quota j+z.val ∧ ∀v:Fin 7,safe j v=true → v∈s):=by decide +kernel
+   (members j={0,1,2,3}∧5≤quota j+z.val ∧ ∀v:Fin 7,safe j v=true→v∈s):=by decide +kernel
 theorem four_zero {D:aJ}(h:a9 14 D)(hd:be D)(sz:D.length=27)(id:aN 14 D=({0,1,2,3}:S0)):bu 14 D=0:=by
  let I:Finset (Fin 7):={0,1,2,3}
  obtain ⟨P,A,count,budget⟩:=Holes.Physical.actualData h hd sz I (by rw[id];decide)
@@ -6665,15 +6655,16 @@ theorem four_zero {D:aJ}(h:a9 14 D)(hd:be D)(sz:D.length=27)(id:aN 14 D=({0,1,2,
 end Fano.Selective.Five
 end
 section
-namespace Fano.Holes.Physical
+namespace Fano
+namespace Holes.Physical
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-variable (pos:Ticket D b≃Fin q) (ord:Ordering pos)
-def singletonAt (T:Tables q) (f:Fin q) (z:F0):Bool:=T.value f.castSucc (singletonTest z)
-def knownSafe (T:Tables q) (I:Finset F0) (v:F0) : Prop :=
-  whereRaw T v=q ∨ ∃j∈I,∃n:F0,v≠j ∧ aH v n ∧ aH j n ∧ whereRaw T j=whereRaw T v
-theorem singleton_read (f:Fin q) (z:F0) : singletonAt (compile h hb pos) f z=read h hb pos f.val (single z) := by
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+variable (pos:Ticket D b≃Fin q)(ord:Ordering pos)
+def singletonAt (T:Tables q)(f:Fin q)(z:F0):Bool:=T.value f.castSucc (singletonTest z)
+def knownSafe (T:Tables q)(I:Finset F0)(v:F0):Prop:=
+ whereRaw T v=q ∨ ∃j∈I,∃n:F0,v≠j∧aH v n∧aH j n∧whereRaw T j=whereRaw T v
+theorem singleton_read (f:Fin q)(z:F0):singletonAt (compile h hb pos) f z=read h hb pos f.val (single z):=by
  let t:=pos.symm f
  have same:pos t=f:=pos.apply_symm_apply f
  rw [←same]
@@ -6689,18 +6680,18 @@ theorem safe_center {v:F0} (iv:v∈aN 14 D) (V:OwnerView (net h hb pos hD ord) v
    (view_where h hD hb pos ord (cl.mp ij) J).symm)
 include hD ord in
 set_option maxHeartbeats 600000 in
-theorem pair_profiles {i j n:F0} (ii:i∈aN 14 D) (jj:j∈aN 14 D) (di:i≠j) (ia:aH i n) (ja:aH j n) :
+theorem pair_profiles {i j n:F0}(ii:i∈aN 14 D)(jj:j∈aN 14 D)(di:i≠j)(ia:aH i n)(ja:aH j n):
   let T:=compile h hb pos
   (∃f:Fin q,singletonAt T f n=true) ∧
-  (knownSafe T (aN 14 D) i → knownSafe T (aN 14 D) j →
+  (knownSafe T (aN 14 D) i→knownSafe T (aN 14 D) j →
    ∃f:Fin q,singletonAt T f n=true ∧ ∀z,shore z=shore n→singletonAt T f z=true→z=n) ∧
   (knownSafe T (aN 14 D) i → ∀k:F0,aH k n→k≠i→k≠j→
    ∃f:Fin q,singletonAt T f n=true ∧ ∃a∈({i,k}:Finset F0),∀z,
-    shore z=shore n→singletonAt T f z=true→aH a z) := by
+    shore z=shore n→singletonAt T f z=true→aH a z):=by
  let P:=net h hb pos hD ord
  obtain ⟨I⟩:=hasView h hD hb pos ord (cl.mp ii)
  obtain ⟨J⟩:=hasView h hD hb pos ord (cl.mp jj)
- have joint (eq:I.weak.owner=J.weak.owner):isSafe I.weak ∧ isSafe J.weak:=
+ have joint (eq:I.weak.owner=J.weak.owner):isSafe I.weak∧isSafe J.weak:=
   ⟨I.shared J ia ja di eq,J.shared I ja ia di.symm eq.symm⟩
  have align (f:Fin q)(z:F0):singletonAt (compile h hb pos) f z=P.signal f.val (single z):=
   singleton_read h hb pos f z
@@ -6720,15 +6711,15 @@ theorem pair_profiles {i j n:F0} (ii:i∈aN 14 D) (jj:j∈aN 14 D) (di:i≠j) (i
   ·exact ⟨i,by simp,fun z side yes=>left _ side ((align _ z).symm.trans yes)⟩
   ·exact ⟨k,by simp,fun z side yes=>right _ side ((align _ z).symm.trans yes)⟩
 end
-end Fano.Holes.Physical
-namespace Fano.Selective.Five
+end Holes.Physical
+namespace Selective.Five
 open Finset Holes
 set_option maxHeartbeats 0 in
-theorem companion_geometry : ∀i n z:F0,aQ i n=true→z≠i→z≠n→
- ∃e:Fin 21,∃k:F0,aQ k n=true ∧ critical (ends e).1 (ends e).2 k=true ∧
+theorem companion_geometry: ∀i n z:F0,aQ i n=true→z≠i→z≠n→
+ ∃e:Fin 21,∃k:F0,aQ k n=true∧critical (ends e).1 (ends e).2 k=true ∧
   critical (ends e).1 (ends e).2 z=true ∧
-  ∃u:F0,aQ i u=true ∧ critical (ends e).1 (ends e).2 u=true := by decide +kernel
-abbrev hitBy (v:F0)(x:X):Prop:=∃k:F0,aH v k ∧ x k=true
+  ∃u:F0,aQ i u=true∧critical (ends e).1 (ends e).2 u=true:=by decide +kernel
+abbrev hitBy (v:F0)(x:X):Prop:=∃k:F0,aH v k∧x k=true
 theorem second_source {P:Net}{i n:F0}(V:OwnerView P i)(hn:aH i n)(A:P.S)
   (ar:P.atWire A=P.atWire V.site)(atg:P.tag A=.inl n)(row:P.row A (aL i n))
   {k p l:F0}(kn:aH k n)(pl:aH p l)(ck:critical p l k=true)(hit:hitBy i (critical p l)) :
@@ -6791,12 +6782,12 @@ theorem comparison_profile {P:Net}{i n:F0}(V:OwnerView P i)(ia:aH i n)
   intro z cz
   have off:=P.colOff a c lim ac
   exact Bool.eq_false_iff.mpr (fun y=>by have v:=P.mono _ lim z c cz y;rw [off] at v;contradiction)
-end Fano.Selective.Five
-namespace Fano.Holes.Physical
+end Selective.Five
+namespace Holes.Physical
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-variable (pos:Ticket D b≃Fin q) (ord:Ordering pos)
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+variable (pos:Ticket D b≃Fin q)(ord:Ordering pos)
 include hD ord in
 theorem root_comparison_profile {i n:F0}(ii:i∈aN 14 D)(ia:aH i n)
   (root:whereRaw (compile h hb pos) i=q)(c:Input)(negative:¬eA c)(ci:c i=true)
@@ -6826,10 +6817,10 @@ theorem root_comparison_profile {i n:F0}(ii:i∈aN 14 D)(ia:aH i n)
  obtain ⟨k,lt,yes,no⟩:=comparison_profile V ia zero ⟨_,f.isLt,posf⟩ c ci cn compare
  refine ⟨⟨k,lt⟩,(singleton_read h hb pos _ _).trans yes,fun z cz=>(singleton_read h hb pos _ _).trans (no z cz)⟩
 end
-end Fano.Holes.Physical
-namespace Fano.Selective.Five
+end Holes.Physical
+namespace Selective.Five
 open Finset Holes
-abbrev missing (P:Net) (n:F0):Prop:=∀h<P.last,P.signal h (single n)=false
+abbrev missing (P:Net)(n:F0):Prop:=∀h<P.last,P.signal h (single n)=false
 theorem anchored {P:Net}{i n:F0}(V:OwnerView P i)(adj:aH i n)(off:missing P n) :
   ∃A:P.S,P.atWire A=P.atWire V.site ∧ P.tag A=.inl n ∧ P.row A (aL i n) := by
  obtain ⟨a,le,tg,ro,_⟩:=P.source V.bound (V.comparison n adj) (n:=n) (by
@@ -6842,8 +6833,8 @@ theorem anchored {P:Net}{i n:F0}(V:OwnerView P i)(adj:aH i n)(off:missing P n) :
  have lt:=lt_of_lt_of_le early V.bound
  have pos:=(V.early _ early n) ▸ P.rowOn a _ lt ro
  rw [off _ lt] at pos;contradiction
-theorem paired_geometry : ∀i n m:F0,aQ i n=true→aQ m n=true→m≠i→
-  critical i n m=true ∧ ∃u:F0,aQ i u=true ∧ critical i n u=true := by decide +kernel
+theorem paired_geometry: ∀i n m:F0,aQ i n=true→aQ m n=true→m≠i→
+ critical i n m=true ∧ ∃u:F0,aQ i u=true∧critical i n u=true:=by decide +kernel
 theorem second_slot {P:Net}{i n m p l:F0}(V:OwnerView P i)(hn:aH i n)(mn:aH m n)(diff:m≠i)
   (off:missing P n)(pl:aH p l)(hi:hitBy i (critical p l))(hc:hitBy n (critical p l)) :
   ∃A B:P.S,P.atWire A=P.atWire V.site ∧ P.tag A=.inl n ∧ B≠A ∧
@@ -6886,12 +6877,13 @@ theorem absent_adjacent {P:Net}{i j n m p l:F0}(I:OwnerView P i)(J:OwnerView P j
  have bs:=P.unique b v (aL n m) (critical p l) same rb cb rv cv
  rw [bs,tv] at tb
  exact bW n (Sum.inl.inj tb ▸ nm)
-end Fano.Selective.Five
-namespace Fano.Holes.Physical
+end Selective.Five
+namespace Holes.Physical
+section
 open Finset Surplus Selective Selective.Five
-abbrev Sign := Fin 4 → F0 → Bool
-abbrev active (s:Sign)(n:F0) := ∃f,s f n=true
-structure ZeroModel (I:Finset F0)(s:Sign) : Prop where
+abbrev Sign:=Fin 4→F0→Bool
+abbrev active (s:Sign)(n:F0):=∃f,s f n=true
+structure ZeroModel (I:Finset F0)(s:Sign):Prop where
  marked:∀i∈I,¬active s i
  common:∀i∈I,∀j∈I,∀n,i≠j→aH i n→aH j n→
   ∃f,s f n=true ∧ ∀z,shore z=shore n→s f z=true→z=n
@@ -6899,7 +6891,7 @@ structure ZeroModel (I:Finset F0)(s:Sign) : Prop where
   ∃f,s f n=true ∧ ∀z,c z=true→s f z=false
  cover:∀i∈I,∀j∈I,∀n m p l:F0,aH i n→aH j m→aH n m→m≠i→n≠j→aH p l→
   hitBy i (critical p l)→hitBy j (critical p l)→hitBy n (critical p l)→hitBy m (critical p l)→
-  active s n ∨ active s m
+  active s n∨active s m
 noncomputable section
 theorem actualZero {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b)
   (pos:Ticket D b≃Fin 4) (ord:Ordering pos)(zero:bu 14 D=0):
@@ -6936,53 +6928,54 @@ theorem actualZero {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b)
   exact absent_adjacent I J (last I) (last J) ni jm nm mi nj pl hi hj hn hm
    ⟨none (fun a=>bad (.inl a)),none (fun a=>bad (.inr a))⟩
 end
-end Fano.Holes.Physical
-namespace Fano.Holes.Physical.ZeroCheck
+end
+namespace ZeroCheck
+section
 open Finset Selective Selective.Five
 structure Rq where
  k:Fin 10
  kind:Nat
  i:F0
  a:Nat
- deriving Inhabited, DecidableEq
-def family (w:Bool) : Finset F0 := if w then ({0,1,2,11}:Finset F0) else ({0,1,11,12}:Finset F0)
-def vertices (w:Bool) : List F0 := if w then [3,4,5,6,7,8,9,10,12,13] else [2,3,4,5,6,7,8,9,10,13]
-def vertex (w:Bool)(k:Fin 10):F0 := (vertices w).getD k.val 0
-def no (w:Bool)(d:Rq)(z:F0):Bool :=
-  if d.kind=0 then false else if d.kind=1 then shore z==shore (vertex w d.k) && z != vertex w d.k
-  else d.a.testBit z.val
+ deriving Inhabited,DecidableEq
+def family (w:Bool):Finset F0:=if w then ({0,1,2,11}:Finset F0) else ({0,1,11,12}:Finset F0)
+def vertices (w:Bool):List F0:=if w then [3,4,5,6,7,8,9,10,12,13] else [2,3,4,5,6,7,8,9,10,13]
+def vertex (w:Bool)(k:Fin 10):F0:=(vertices w).getD k.val 0
+def no (w:Bool)(d:Rq)(z:F0):Bool:=
+ if d.kind=0 then false else if d.kind=1 then shore z==shore (vertex w d.k) && z != vertex w d.k
+ else d.a.testBit z.val
 local instance (i j:F0):Decidable (aH i j):=decidable_of_iff _ (aK i j)
 local instance (i:F0)(c:Input):Decidable (hitBy i c):=by unfold hitBy;infer_instance
 local instance (c:Input):Decidable (eA c):=by unfold eA;infer_instance
-def valid (w:Bool)(d:Rq):Prop :=
+def valid (w:Bool)(d:Rq):Prop:=
  let n:=vertex w d.k
  if d.kind=0 then True else if d.kind=1 then
   let j:F0:=Fin.ofNat 14 d.a
-  d.i∈family w ∧ j∈family w ∧ d.i≠j ∧ aH d.i n ∧ aH j n
- else d.i∈family w ∧ aH d.i n ∧ ¬eA (fun z=>d.a.testBit z.val) ∧ d.a.testBit d.i.val=true
+  d.i∈family w∧j∈family w∧d.i≠j∧aH d.i n∧aH j n
+ else d.i∈family w∧aH d.i n ∧ ¬eA (fun z=>d.a.testBit z.val)∧d.a.testBit d.i.val=true
 instance (w)(d):Decidable (valid w d):=by
  unfold valid
  dsimp only
  split
  ·infer_instance
  ·split <;> infer_instance
-end Fano.Holes.Physical.ZeroCheck
-namespace Fano.Holes.Physical.ZeroCheck
+end
+section
 open Finset Selective Selective.Five
 def encode {n:Nat}(a:Fin n→Bool):BitVec (List.ofFn a).length:=BitVec.ofBoolListLE (List.ofFn a)
 theorem encode_bit {n:Nat}(a:Fin n→Bool)(i:Fin n):(encode a).toNat.testBit i.val=a i:=by
-  rw [BitVec.testBit_toNat,encode,BitVec.getLsbD_ofBoolListLE]
-  simp [List.getD_eq_getElem?_getD,i.isLt]
+ rw [BitVec.testBit_toNat,encode,BitVec.getLsbD_ofBoolListLE]
+ simp [List.getD_eq_getElem?_getD,i.isLt]
 theorem encode_bound {n:Nat}(a:Fin n→Bool):(encode a).toNat<2^n:=by
-  simpa using (encode a).isLt
-def united (w:Bool)(s:Sign)(k:Fin 10):Bool := (List.finRange 4).any (fun f=>s f (vertex w k))
-theorem united_on (w:Bool)(s:Sign)(k:Fin 10):united w s k=true ↔ active s (vertex w k):=by
-  simp [united,active,List.any_eq_true]
+ simpa using (encode a).isLt
+def united (w:Bool)(s:Sign)(k:Fin 10):Bool:=(List.finRange 4).any (fun f=>s f (vertex w k))
+theorem united_on (w:Bool)(s:Sign)(k:Fin 10):united w s k=true↔active s (vertex w k):=by
+ simp [united,active,List.any_eq_true]
 def total (w:Bool)(s:Sign):Nat:=(encode (united w s)).toNat
-theorem total_on (w:Bool)(s:Sign)(k:Fin 10):(total w s).testBit k.val=true ↔ active s (vertex w k):=by
-  rw [total,encode_bit,united_on]
-def meets (w:Bool)(s:Sign)(d:Rq)(f:Fin 4):Prop :=
-  s f (vertex w d.k)=true ∧ ∀z:F0,no w d z=true→s f z=false
+theorem total_on (w:Bool)(s:Sign)(k:Fin 10):(total w s).testBit k.val=true↔active s (vertex w k):=by
+ rw [total,encode_bit,united_on]
+def meets (w:Bool)(s:Sign)(d:Rq)(f:Fin 4):Prop:=
+ s f (vertex w d.k)=true ∧ ∀z:F0,no w d z=true→s f z=false
 theorem disjoint_meets {w:Bool}{s:Sign}{a b:Rq}{f g:Fin 4}
   (aa:meets w s a f)(bb:meets w s b g)
   (clash:(no w a (vertex w b.k) || no w b (vertex w a.k))=true):f≠g:=by
@@ -6990,13 +6983,13 @@ theorem disjoint_meets {w:Bool}{s:Sign}{a b:Rq}{f g:Fin 4}
  rcases Bool.or_eq_true_iff.mp clash with ab|ba
  ·have off:=aa.2 _ ab;rw[bb.1] at off;contradiction
  ·have off:=bb.2 _ ba;rw[aa.1] at off;contradiction
-end Fano.Holes.Physical.ZeroCheck
-namespace Fano.Holes.Physical.ZeroCheck
+end
+section
 open Finset Selective Selective.Five Surplus
-def rawUnion (w:Bool)(u:Nat)(v:F0):Bool :=
-  (List.finRange 10).any (fun k=>vertex w k==v && u.testBit k.val)
-end Fano.Holes.Physical.ZeroCheck
-namespace Fano.Holes.Physical.ZeroCheck
+def rawUnion (w:Bool)(u:Nat)(v:F0):Bool:=
+ (List.finRange 10).any (fun k=>vertex w k==v && u.testBit k.val)
+end
+section
 open Finset Surplus
 noncomputable section
 open Finset Selective Selective.Five Surplus
@@ -7008,10 +7001,10 @@ def freeP:S0:={3,4,6}
 def freeL:S0:={9,10,12}
 set_option maxHeartbeats 0 in
 theorem crossProfile {s:Sign}(M:ZeroModel (family true) s){p l:F0}
-  (link:(p,l)∈([(3,12),(4,10),(6,9)]:List (F0×F0))):active s p ∨ active s l:=by
+  (link:(p,l)∈([(3,12),(4,10),(6,9)]:List (F0×F0))):active s p∨active s l:=by
  have G:∀p l:F0,(p,l)∈([(3,12),(4,10),(6,9)]:List (F0×F0)) →
-   ∃i∈family true,∃j∈family true,∃e:Fin 21, let c:=critical (ends e).1 (ends e).2
-    aH i p ∧ aH j l ∧ aH p l ∧ l≠i ∧ p≠j ∧ hitBy i c ∧ hitBy j c ∧ hitBy p c ∧ hitBy l c:=by decide +kernel
+   ∃i∈family true,∃j∈family true,∃e:Fin 21,let c:=critical (ends e).1 (ends e).2
+    aH i p∧aH j l∧aH p l∧l≠i∧p≠j∧hitBy i c∧hitBy j c∧hitBy p c∧hitBy l c:=by decide +kernel
  obtain ⟨i,ii,j,jj,e,ip,jl,pl,li,pj,ci,cj,cp,cl⟩:=G p l link
  exact M.cover i ii j jj p l _ _ ip jl pl li pj (end_edge e) ci cj cp cl
 set_option maxHeartbeats 0 in
@@ -7172,33 +7165,38 @@ theorem starClose {I:S0}(count:I.card=4)(mark:∀j:Fin 3,j.val<2→peg j∈I)
   {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)(id:aN 14 D=I)(zero:bu 14 D=0):False:=by
  obtain ⟨b,hb⟩:=dB bn h.1 (bl hD)
  obtain ⟨p,o⟩:=ordered_features h size hb
- let pos:=p.trans (finCongr (id ▸ count : (aN 14 D).card=4))
+ let pos:=p.trans (finCongr (id ▸ count:(aN 14 D).card=4))
  have ord:Ordering pos:=fun u v=>o u v
  have M:=actualZero h hD hb pos ord zero;rw[id] at M
  obtain ⟨off,five⟩:=prof M
  exact commonZeroAt h hD hb pos ord (id ▸ mark) zero off five
 theorem closedThreeOneZero {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)(id:aN 14 D=family true)(zero:bu 14 D=0):False:=by
-  apply starClose (I:=family true) (by decide) (by decide) _ h hD size id zero
-  intro s M;obtain ⟨off,five⟩:=threeProfilePlus M
-  exact ⟨fun j _=>off _ ((by decide:∀j,arm j∈freeL) j),five⟩
+ apply starClose (I:=family true) (by decide) (by decide) _ h hD size id zero
+ intro s M;obtain ⟨off,five⟩:=threeProfilePlus M
+ exact ⟨fun j _=>off _ ((by decide:∀j,arm j∈freeL) j),five⟩
 theorem linePlusOneClosed {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)(id:aN 14 D=({0,1,2,3}:S0)):False:=
-  starClose (I:={0,1,2,3}) (by decide) (by decide) fourProfilePlus h hD size id (Selective.Five.four_zero h hD size id)
+ starClose (I:={0,1,2,3}) (by decide) (by decide) fourProfilePlus h hD size id (Selective.Five.four_zero h hD size id)
 end
-end Fano.Holes.Physical.ZeroCheck
+end
+end ZeroCheck
+end Holes.Physical
+end Fano
 end
 section
-namespace Fano.Holes.Physical
+namespace Fano.Holes
+namespace Physical
+section
 open Finset Surplus Selective Selective.Five
 noncomputable section
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b) {q:Nat}
-variable (pos:Ticket D b≃Fin q) (ord:Ordering pos)
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b){q:Nat}
+variable (pos:Ticket D b≃Fin q)(ord:Ordering pos)
 include hD ord in
 theorem shared_comparison_profile {i j n:F0}(ii:i∈aN 14 D)(jj:j∈aN 14 D)(ia:aH i n)
   (same:whereRaw (compile h hb pos) i=whereRaw (compile h hb pos) j)
-  (c:Input)(negative:¬eA c)(ci:c i=true)(hit:∃k:F0,aH j k ∧ c k=true)
-  (active:∃f:Fin q,singletonAt (compile h hb pos) f n=true) :
+  (c:Input)(negative:¬eA c)(ci:c i=true)(hit:∃k:F0,aH j k∧c k=true)
+  (active:∃f:Fin q,singletonAt (compile h hb pos) f n=true):
   ∃f:Fin q,singletonAt (compile h hb pos) f n=true ∧
-   ∀z:F0,c z=true→singletonAt (compile h hb pos) f z=false := by
+   ∀z:F0,c z=true→singletonAt (compile h hb pos) f z=false:=by
  by_cases root:whereRaw (compile h hb pos) i=q
  ·exact root_comparison_profile h hD hb pos ord ii ia root c negative ci active
  let P:=net h hb pos hD ord
@@ -7215,7 +7213,7 @@ theorem shared_comparison_profile {i j n:F0}(ii:i∈aN 14 D)(jj:j∈aN 14 D)(ia:
  have before:u.1.val<D.length:=by
   have bound:=u.1.isLt
   have ne:u.1.val≠D.length:=fun eq=>by
-   have qq: P.atWire s=q:=(root_iff h hb pos co).mpr eq
+   have qq:P.atWire s=q:=(root_iff h hb pos co).mpr eq
    rw [se,←site] at qq
    exact (ne_of_lt less) qq
   omega
@@ -7237,16 +7235,16 @@ theorem shared_comparison_profile {i j n:F0}(ii:i∈aN 14 D)(jj:j∈aN 14 D)(ia:
  obtain ⟨k,lt,yes,no⟩:=comparison_profile V ia zero ⟨_,f.isLt,posf⟩ c ci cn req
  exact ⟨⟨k,lt⟩,(singleton_read h hb pos _ _).trans yes,fun z cz=>(singleton_read h hb pos _ _).trans (no z cz)⟩
 end
-end Fano.Holes.Physical
-namespace Fano.Holes.Physical.ZeroCheck
+end
+namespace ZeroCheck
 open Finset Surplus Selective Selective.Five
 def hub (i:F0):F0:=if i.val<7 then 7 else 3
 def coHub (i:F0):F0:=if i.val<7 then 3 else 7
 def maskCut (i:F0)(z:F0):Bool:=((if i=0 then 8713 else if i=1 then 1290 else if i=11 then 2212 else 4304):Nat).testBit z.val
 set_option maxHeartbeats 0 in
-theorem corners : ∀i∈family false,aH i (hub i) ∧ maskCut i i=true ∧ maskCut i (coHub i)=true ∧
-  (∀u v:F0,aQ u v=true→maskCut i u=true→maskCut i v=false) ∧
-  ∀j∈family false,j≠i→∃u:F0,aQ j u=true ∧ maskCut i u=true:=by decide +kernel
+theorem corners: ∀i∈family false,aH i (hub i)∧maskCut i i=true∧maskCut i (coHub i)=true ∧
+ (∀u v:F0,aQ u v=true→maskCut i u=true→maskCut i v=false) ∧
+ ∀j∈family false,j≠i→∃u:F0,aQ j u=true∧maskCut i u=true:=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem atMostTwoEmpty {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)(pos:Ticket D b≃Fin 4)(ord:Ordering pos)
   (id:aN 14 D=family false)(V:Valid (family false) (bu 14 D) (compile h hb pos)):bu 14 D≤2:=by
@@ -7258,7 +7256,7 @@ theorem atMostTwoEmpty {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)(pos:
  have budget:H.card+B.card=4:=by simpa [H] using card_sdiff_add_card_eq_card (show B⊆univ from subset_univ _)
  have member {f:Fin 4}{z:F0}(on:s f z=true):f∈H:=by
   apply mem_sdiff.mpr;refine ⟨mem_univ _,?_⟩
-  intro inc;have no:=(mem_filter.mp inc).2 z;rw [on] at no;contradiction
+  intro inc;have no:=(mem_filter.mp inc).2 z;rw [on] at no;cases no
  have mk (i j n:F0)(a:i∈family false)(b:j∈family false)(ij:i≠j)(inn:aH i n)(jnn:aH j n):active s n:=
   (pair_profiles h hD hb pos ord (id ▸ a) (id ▸ b) ij inn jnn).1
  have o3:active s 3:=mk 11 12 3 (by decide) (by decide) (by decide) (by decide) (by decide)
@@ -7271,12 +7269,12 @@ theorem atMostTwoEmpty {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)(pos:
   obtain ⟨g,gm⟩:=(on i).2
   have eq:f=g:=card_le_one.mp small f (member fn) g (member gm)
   have contradiction':=rest _ (corners i iv).2.2.1
-  rw [eq,gm] at contradiction';contradiction
+  rw [eq,gm] at contradiction';cases contradiction'
  let O (i:F0):Fin 5:=T.host (Fin.castAdd 4 i,0)
  have crit {i:F0}(iv:i∈family false):¬eA (maskCut i):=by
   rintro yes;obtain ⟨u,v,edge,cu,cv⟩:=(f5 _).mp yes
   have bad:=(corners i iv).2.2.2.1 u v ((aK ..).mpr edge) cu
-  rw [cv] at bad;contradiction
+  rw [cv] at bad;cases bad
  have inn (i:F0)(iv:i∈family false):(O i).val<4:=by
   have cap:=(O i).isLt
   by_contra ne
@@ -7306,14 +7304,15 @@ theorem atMostTwoEmpty {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)(pos:
  have posCard:H.Nonempty:=⟨f,member yes⟩
  have positive:=card_pos.mpr posCard
  omega
-end Fano.Holes.Physical.ZeroCheck
-namespace Fano.Holes.Physical.Positive22
+end ZeroCheck
+namespace Positive22
+section
 open Finset Selective Selective.Five ZeroCheck
 abbrev Seat:=F0→Fin 5
 def centers:List F0:=[0,1,11,12]
 def seat (a b c d:Fin 5)(z:F0):Fin 5:=if z=0 then a else if z=1 then b else if z=11 then c else d
 def occupied (o:Seat):Nat:=((centers.map o).toFinset.erase 4).card
-def safe (o:Seat)(v:F0):Bool := o v==4 || centers.any (fun j=>j != v && shore j==shore v && o j==o v)
+def safe (o:Seat)(v:F0):Bool:=o v==4 || centers.any (fun j=>j != v && shore j==shore v && o j==o v)
 def seatKey (o:Seat):Nat:=
  let mark (v:F0):=if o v=4 then 0 else 1+centers.findIdx (fun i=>o i==o v)
  mark 0+5*mark 1+25*mark 11+125*mark 12
@@ -7355,41 +7354,41 @@ def allowed (o:Seat)(r:Rq×Nat):Bool:=
  if r.1.kind=0 then true else if r.1.kind=1 then safe o r.1.i && safe o (Fin.ofNat 14 r.1.a)
  else o r.1.i==4 || (List.finRange 4).any (fun j=>r.2.testBit j.val && o r.1.i==o (centers.getD j.val 0))
 def sound (r:Rq×Nat):Prop:=valid false r.1 ∧ ∀j:Fin 4,r.2.testBit j.val=true→
-  hitBy (centers.getD j.val 0) (fun z=>r.1.a.testBit z.val)
+ hitBy (centers.getD j.val 0) (fun z=>r.1.a.testBit z.val)
 local instance (i j:F0):Decidable (aH i j):=decidable_of_iff _ (aK i j)
 local instance (r:Rq×Nat):Decidable (sound r):=by unfold sound hitBy;infer_instance
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem records : ∀j:Fin 64,sound (recAt j.val):=by decide +kernel
-theorem chosenSound (o:Seat)(t:Fin 28)(e j:Nat):sound (selected o t e j):=records ⟨_,Nat.mod_lt _ (by decide : 0<64)⟩
-def check (o:Seat)(t:Fin 28)(e:Nat):Bool:= (List.range (count e t)).all (fun j=>
+theorem records: ∀j:Fin 64,sound (recAt j.val):=by decide +kernel
+theorem chosenSound (o:Seat)(t:Fin 28)(e j:Nat):sound (selected o t e j):=records ⟨_,Nat.mod_lt _ (by decide:0<64)⟩
+def check (o:Seat)(t:Fin 28)(e:Nat):Bool:=(List.range (count e t)).all (fun j=>
  let a:=selected o t e j
  (liveMask t).testBit (vertex false a.1.k).val && allowed o a && other t a.1 &&
  (List.range j).all (fun k=>let b:=selected o t e k
-   no false a.1 (vertex false b.1.k) || no false b.1 (vertex false a.1.k)))
+  no false a.1 (vertex false b.1.k) || no false b.1 (vertex false a.1.k)))
 def normal (code:Nat):Seat:=
  let digit (q:Nat):Fin 5:=Fin.ofNat 5 (((code/q)%5+4)%5)
  seat (digit 1) (digit 5) (digit 25) (digit 125)
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem lookup_ok : ∀a b c d:Fin 5,∀e:Fin 3,occupied (seat a b c d)≤e.val→
+theorem lookup_ok: ∀a b c d:Fin 5,∀e:Fin 3,occupied (seat a b c d)≤e.val→
  (e.val,seatKey (seat a b c d))∈positions:=by decide +kernel
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem state_ok : ∀a b c d:Fin 5,let o:=seat a b c d;let q:=normal (seatKey o)
- centers.all (fun i=>decide (o i=4 ↔ q i=4) && centers.all (fun j=>decide (o i=o j ↔ q i=q j)))=true:=by decide +kernel
+theorem state_ok: ∀a b c d:Fin 5,let o:=seat a b c d;let q:=normal (seatKey o)
+ centers.all (fun i=>decide (o i=4↔q i=4) && centers.all (fun j=>decide (o i=o j↔q i=q j)))=true:=by decide +kernel
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem catalog : positions.all (fun p=>(List.finRange 28).all (fun t=>check (normal p.2) t p.1))=true:=by decide +kernel
+theorem catalog:positions.all (fun p=>(List.finRange 28).all (fun t=>check (normal p.2) t p.1))=true:=by decide +kernel
 def dominated (u m:Nat):Bool:=(List.finRange 10).all (fun k=> !u.testBit k.val || m.testBit (vertex false k).val)
 def containsSeed (u:Nat)(t:Fin 28):Bool:=(List.finRange 10).all (fun k=>
  !(forbidden[t.val]?.getD 0).testBit (vertex false k).val || u.testBit k.val)
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
-theorem domains_check : ∀a b:Fin 32,let u:=32*a.val+b.val
+theorem domains_check: ∀a b:Fin 32,let u:=32*a.val+b.val
  (domains.any (dominated u) || (List.finRange 28).any (fun t=>decide (t.val<24) && containsSeed u t))=true:=by decide +kernel
-end Fano.Holes.Physical.Positive22
-namespace Fano.Holes.Physical.Positive22
+end
+section
 open Finset Selective Selective.Five ZeroCheck
 local instance (i j:F0):Decidable (aH i j):=decidable_of_iff _ (aK i j)
 def activeHosts (s:Sign):Finset (Fin 4):=univ.filter (fun f=>∃z,s f z=true)
@@ -7474,8 +7473,8 @@ theorem profileModel {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)(pos:Ti
    exact shared_comparison_profile h hD hb pos ord (inc ii) (inc (ctr j)) ni (same ii (ctr j) (beq_iff_eq.mp eq)) cut negative ci (hits j hit') act
   obtain ⟨f,on,off⟩:=witness
   exact ⟨f,on,by simpa [no,one,kind,cut] using off⟩
-end Fano.Holes.Physical.Positive22
-namespace Fano.Holes.Physical.Positive22
+end
+section
 open Finset Selective Selective.Five ZeroCheck
 theorem obligations {s:Sign}{o:Seat}{e:Fin 3}(M:Model s e.val o)(t:Fin 28)
   (on:∀k:Fin 10,(liveMask t).testBit (vertex false k).val=true→active s (vertex false k)):
@@ -7523,7 +7522,7 @@ theorem raw_domains {s:Sign}{o:Seat}{e:Fin 3}(M:Model s e.val o):
   rcases on with y|y
   ·have z:=List.all_eq_true.mp contains k (List.mem_finRange _)
    exact (total_on ..).mp (by simpa [y] using z)
-  ·have hubs:∀k:Fin 10,(136:Nat).testBit (vertex false k).val=true→vertex false k=3 ∨ vertex false k=7:=by decide +kernel
+  ·have hubs:∀k:Fin 10,(136:Nat).testBit (vertex false k).val=true→vertex false k=3∨vertex false k=7:=by decide +kernel
    rcases hubs k y with eq|eq
    ·exact eq ▸ M.hubs.1
    ·exact eq ▸ M.hubs.2
@@ -7554,8 +7553,10 @@ theorem anchor_host {s:Sign}{o:Seat}{e:Fin 3}(M:Model s e.val o)(t:Fin 28)(big:2
  have diff:4-e.val≤X.card:=by simpa [count,show ¬t.val<24 by omega] using ct
  have size:X.card+1=(activeHosts s).card:=card_erase_add_one gm
  have budget:=M.budget;have lim:=e.isLt;omega
-end Fano.Holes.Physical.Positive22
-namespace Fano.Holes
+end
+end Positive22
+end Physical
+section
 open Finset
 structure Relabel where
  v:F0→F0
@@ -7575,7 +7576,7 @@ namespace Relabel
 def label {q:Nat}(v:F0→F0)(z:Fin (14+q)):Fin (14+q):=Fin.addCases (fun n=>Fin.castAdd q (v n)) (Fin.natAdd 14) z
 def port {q:Nat}(v:F0→F0)(p:Port q):Port q:=(label v p.1,p.2)
 theorem inverse {q:Nat}{v u:F0→F0}(inv:∀x,u (v x)=x)(p:Port q):port u (port v p)=p:=by
-  rcases p with ⟨z,b⟩;induction z using Fin.addCases <;> simp [port,label,inv]
+ rcases p with ⟨z,b⟩;induction z using Fin.addCases <;> simp [port,label,inv]
 def pull {q:Nat}(M:Relabel)(T:Tables q):Tables q where
  value g a:=T.value g (M.c a)
  host p:=T.host (port M.v p)
@@ -7583,8 +7584,8 @@ def pull {q:Nat}(M:Relabel)(T:Tables q):Tables q where
  row p a:=T.row (port M.v p) (M.r a)
  col p a:=T.col (port M.v p) (M.c a)
 theorem lit {q:Nat}(M:Relabel)(T:Tables q)(p:Fin (14+q))(a:Fin 56):
-    (M.pull T).literal p a=T.literal (label M.v p) (M.c a):=by
-  induction p using Fin.addCases <;> simp [Tables.literal,pull,label,M.tests]
+  (M.pull T).literal p a=T.literal (label M.v p) (M.c a):=by
+ induction p using Fin.addCases <;> simp [Tables.literal,pull,label,M.tests]
 set_option maxHeartbeats 0 in
 theorem valid_pull {q E:Nat}{I J:S0}{T:Tables q}(M:Relabel)(sets:∀i∈J,M.v i∈I)
    (V:Valid I E T):Valid J E (M.pull T):=by
@@ -7599,7 +7600,7 @@ theorem valid_pull {q E:Nat}{I J:S0}{T:Tables q}(M:Relabel)(sets:∀i∈J,M.v i�
  ·intro a;exact (V.output (M.c a)).trans (M.outs a)
  ·intro j a d imp yes;apply V.monotone j (M.c a) (M.c d) _ yes
   intro x;rw[←forth x,M.tests,M.tests];exact imp _
- ·rw[←V.emptyCount];congr 1;ext j
+ ·rw[←V.emptyCount];apply congrArg Finset.card;ext j
   simp only [mem_filter,mem_univ,true_and,pull,M.singles]
   exact ⟨fun h x=>forth x ▸ h (inv x),fun h x=>h _⟩
  ·intro x hx j;change T.value _ (M.c (singletonTest x))=false
@@ -7637,33 +7638,34 @@ theorem valid_pull {q E:Nat}{I J:S0}{T:Tables q}(M:Relabel)(sets:∀i∈J,M.v i�
    rw[←forth u,M.tests,M.tests];exact imp _ different
   ·intro a;rw[M.singles];exact off _
 end Relabel
-end Fano.Holes
-namespace Fano.Holes.Physical.Positive22.Flip
+end
+namespace Physical.Positive22
+namespace Flip
 open Finset ZeroCheck
 def v (g:Fin 9)(i:Fin 14):Fin 14:=Fin.ofNat 14 (((#[0x2106543a987dcb,0x8cb9ad74563201,0x9bcad872453610,0x9cb8da74263510,0xacbd8976243501,0x51042638da79cb,0xdbc89a75623410,0xdcba9876543210,0x6015423da978bc]:Array Nat)[g.val]?.getD 0 >>> (4*i.val))%16)
 def e (g:Fin 9)(i:Fin 21):Fin 21:=Fin.ofNat 21 (((#[0x28309379832181282b8f15d1aa,0xd63a2f84a935a9263a022010a3,0x7419ac73e3052d33a488518820,0xd730e644e925a92f8c08518440,0x1494ce8331ae5a9308bc4101483,0x1348ae4404c1812f24e275b68a,0x117c2929a0e652d2e6b0a418440,0x149ca307b9ac5a928398a418820,0x57205064c8f00d3209a8d544eb]:Array Nat)[g.val]?.getD 0 >>> (5*i.val))%32)
 def r (k:Fin 9)(a:Fin 35):Fin 35:=if h:a.val<21 then flagRow (e k ⟨a.val,h⟩) else
-  ⟨21+(v k ⟨a.val-21,by have:=a.isLt;omega⟩).val,by have:=(v k ⟨a.val-21,by have:=a.isLt;omega⟩).isLt;omega⟩
+ ⟨21+(v k ⟨a.val-21,by have:=a.isLt;omega⟩).val,by have:=(v k ⟨a.val-21,by have:=a.isLt;omega⟩).isLt;omega⟩
 def c (k:Fin 9)(a:Fin 56):Fin 56:=if h:a.val<21 then criticalTest (e k ⟨a.val,h⟩) else
-  if h2:a.val<35 then singletonTest (v k ⟨a.val-21,by omega⟩) else flagTest (e k ⟨a.val-35,by have:=a.isLt;omega⟩)
+ if h2:a.val<35 then singletonTest (v k ⟨a.val-21,by omega⟩) else flagTest (e k ⟨a.val-35,by have:=a.isLt;omega⟩)
 set_option maxHeartbeats 0 in
-theorem vv : ∀g:Fin 9,∀i,v g (v g i)=i:=by decide +kernel
+theorem vv: ∀g:Fin 9,∀i,v g (v g i)=i:=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem vI : ∀g:Fin 9,∀i,i∈family false → v g i∈family false:=by decide +kernel
+theorem vI: ∀g:Fin 9,∀i,i∈family false→v g i∈family false:=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem tc : ∀g:Fin 9,∀i x,testInput (c g i) (v g x)=testInput i x:=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem singles : ∀g:Fin 9,∀x,c g (singletonTest x)=singletonTest (v g x):=by decide +kernel
+theorem singles: ∀g:Fin 9,∀x,c g (singletonTest x)=singletonTest (v g x):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem rows : ∀g:Fin 9,∀a,c g (rowTest a)=rowTest (r g a):=by decide +kernel
+theorem rows: ∀g:Fin 9,∀a,c g (rowTest a)=rowTest (r g a):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem outs : ∀g:Fin 9,∀a,decide (35≤(c g a).val)=decide (35≤a.val):=by decide +kernel
+theorem outs: ∀g:Fin 9,∀a,decide (35≤(c g a).val)=decide (35≤a.val):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem flags : ∀g:Fin 9,∀a,r g (flagRow a)=flagRow (e g a):=by decide +kernel
+theorem flags: ∀g:Fin 9,∀a,r g (flagRow a)=flagRow (e g a):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem crits : ∀g:Fin 9,∀a,c g (criticalTest a)=criticalTest (e g a):=by decide +kernel
+theorem crits: ∀g:Fin 9,∀a,c g (criticalTest a)=criticalTest (e g a):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem edgeMap : ∀g:Fin 9,∀a x,((ends a).1=x ∨ (ends a).2=x)→(ends (e g a)).1=v g x ∨ (ends (e g a)).2=v g x:=by decide +kernel
+theorem edgeMap: ∀g:Fin 9,∀a x,((ends a).1=x∨(ends a).2=x)→(ends (e g a)).1=v g x∨(ends (e g a)).2=v g x:=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem adjMap : ∀g:Fin 9,∀x y:F0,aQ x y=true→aQ (v g x) (v g y)=true:=by decide +kernel
 def map (g:Fin 9):Relabel where
@@ -7682,32 +7684,32 @@ def map (g:Fin 9):Relabel where
  adj:=adjMap g
 def dual (g:Fin 9)(T:Tables 4):Tables 4:=(map g).pull T
 theorem valid_dual (g:Fin 9){E:Nat}{T:Tables 4}(V:Valid (family false) E T):Valid (family false) E (dual g T):=(map g).valid_pull (vI g) V
-end Fano.Holes.Physical.Positive22.Flip
-namespace Fano.Holes.Physical.Positive22
+end Flip
+section
 open Finset Surplus Selective Selective.Five ZeroCheck
 def MissingRule:Prop:=∀{E:Nat}{T:Tables 4},Valid (family false) E T→
-  (∀z∈([4,13]:List F0),∀f:Fin 4,singletonAt T f z=false)→False
+ (∀z∈([4,13]:List F0),∀f:Fin 4,singletonAt T f z=false)→False
 def FullRule:Prop:=∀{E:Nat}{T:Tables 4},Valid (family false) E T→
-  (∀z∈([2,3,4,5,6,7]:List F0),active (singletonAt T) z)→
-  (∀z∈([8,9]:List F0),∀f:Fin 4,singletonAt T f z=false)→
-  (∀(f:Fin 4)(z:F0),z∈([5,6]:List F0)→singletonAt T f z=true→∃y∈([2,4,7]:List F0),singletonAt T f y=true)→False
+ (∀z∈([2,3,4,5,6,7]:List F0),active (singletonAt T) z)→
+ (∀z∈([8,9]:List F0),∀f:Fin 4,singletonAt T f z=false)→
+ (∀(f:Fin 4)(z:F0),z∈([5,6]:List F0)→singletonAt T f z=true→∃y∈([2,4,7]:List F0),singletonAt T f y=true)→False
 def octagon (u:Nat):Bool:=(List.finRange 8).all (fun g=>rawUnion false u (Flip.v g.castSucc 4) || rawUnion false u (Flip.v g.castSucc 13))
 set_option maxHeartbeats 0 in
-theorem cut_check : ∀a b:Fin 32,let u:=32*a.val+b.val
- u.testBit 1=true→u.testBit 5=true→(domains.any (dominated u) && octagon u)=true→u=63 ∨ u=994:=by dsimp only;decide +kernel
+theorem cut_check: ∀a b:Fin 32,let u:=32*a.val+b.val
+ u.testBit 1=true→u.testBit 5=true→(domains.any (dominated u) && octagon u)=true→u=63∨u=994:=by dsimp only;decide +kernel
 def mirror (d:Bool)(z:F0):F0:=if d then Flip.v 8 z else z
 def shape (d:Bool):Nat:=if d then 994 else 63
 def witnessIndex (d:Bool)(z:F0):Fin 28:=if d then (if z=5 then 26 else 27) else (if z=5 then 24 else 25)
 set_option maxHeartbeats 0 in
 theorem inputs : ∀d, (∀z∈([2,3,4,5,6,7]:List F0),rawUnion false (shape d) (mirror d z)=true) ∧
-  (∀z∈([8,9]:List F0),rawUnion false (shape d) (mirror d z)=false):=by decide +kernel
+ (∀z∈([8,9]:List F0),rawUnion false (shape d) (mirror d z)=false):=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem anchors_ok : ∀d,∀z∈([5,6]:List F0),let t:=witnessIndex d z
-  (24≤t.val ∧ badVertex t=mirror d z ∧ (∀k:Fin 10,(liveMask t).testBit (vertex false k).val=true→(shape d).testBit k.val=true) ∧
-  ∀x∈anchors t,∃y∈([2,4,7]:List F0),x=mirror d y):=by dsimp only;decide +kernel
+theorem anchors_ok: ∀d,∀z∈([5,6]:List F0),let t:=witnessIndex d z
+ (24≤t.val∧badVertex t=mirror d z∧(∀k:Fin 10,(liveMask t).testBit (vertex false k).val=true→(shape d).testBit k.val=true) ∧
+ ∀x∈anchors t,∃y∈([2,4,7]:List F0),x=mirror d y):=by dsimp only;decide +kernel
 set_option maxHeartbeats 0 in
 theorem active_union {s:Sign}(mark:∀z∈family false,¬active s z)(z:F0):
-  rawUnion false (ZeroCheck.total false s) z=true ↔ active s z:=by
+  rawUnion false (ZeroCheck.total false s) z=true↔active s z:=by
  constructor
  ·intro yes;obtain ⟨k,_,ok⟩:=List.any_eq_true.mp yes
   obtain ⟨same,on⟩:=Bool.and_eq_true_iff.mp ok
@@ -7779,36 +7781,38 @@ theorem mixedAt (absent:MissingRule)(full:FullRule){D:aJ}(h:a9 14 D)(hD:be D){b:
   obtain ⟨x,inc,fx⟩:=anchor_host (e:=e) M (witnessIndex d z) big act f on
   obtain ⟨y,yi,rfl⟩:=labels x inc
   exact ⟨y,yi,(value ..).trans fx⟩
-end Fano.Holes.Physical.Positive22
+end
+end Physical.Positive22
+end Fano.Holes
 end
 section
 namespace Fano.Holes.Slots
-def negativeSingletons {q} (off : List F0) : List (List (Literal q)) :=
-  off.flatMap (fun z => (List.finRange q).map (fun f => [neg (.value f.castSucc (singletonTest z))]))
-def supportedLines {q} (triggers on : List F0) : List (List (Literal q)) :=
-  (List.finRange q).flatMap (fun f => triggers.map (fun z =>
-    neg (.value f.castSucc (singletonTest z)) :: on.map (fun x => pos (.value f.castSucc (singletonTest x)))))
-def valueRules {q} (off triggers on : List F0) (F : List (List (Literal q))) :=
-  F ++ (negativeSingletons off ++ supportedLines triggers on)
-theorem valueRules_sat {q} {w : Atom q→Bool} (off triggers on : List F0) (F : List (List (Literal q)))
-  (valid : ∀l∈F,∃p∈l,w p.2=p.1)
-  (banned : ∀z∈off,∀f:Fin q,w (.value f.castSucc (singletonTest z))=false)
-  (support : ∀(f:Fin q)(z:F0),z∈triggers →w (.value f.castSucc (singletonTest z))=true →
+def negativeSingletons {q}(off:List F0):List (List (Literal q)):=
+ off.flatMap (fun z=>(List.finRange q).map (fun f=>[neg (.value f.castSucc (singletonTest z))]))
+def supportedLines {q}(triggers on:List F0):List (List (Literal q)):=
+ (List.finRange q).flatMap (fun f=>triggers.map (fun z =>
+  neg (.value f.castSucc (singletonTest z))::on.map (fun x=>pos (.value f.castSucc (singletonTest x)))))
+def valueRules {q}(off triggers on:List F0)(F:List (List (Literal q))):=
+ F++(negativeSingletons off++supportedLines triggers on)
+theorem valueRules_sat {q}{w:Atom q→Bool}(off triggers on:List F0)(F:List (List (Literal q)))
+  (valid: ∀l∈F,∃p∈l,w p.2=p.1)
+  (banned: ∀z∈off,∀f:Fin q,w (.value f.castSucc (singletonTest z))=false)
+  (support: ∀(f:Fin q)(z:F0),z∈triggers →w (.value f.castSucc (singletonTest z))=true →
    ∃x∈on,w (.value f.castSucc (singletonTest x))=true)
-  : ∀l∈valueRules off triggers on F,∃p∈l,w p.2=p.1 := by
+  : ∀l∈valueRules off triggers on F,∃p∈l,w p.2=p.1:=by
  intro l hl
  rcases List.mem_append.mp hl with orig|rest
  ·exact valid l orig
  rcases List.mem_append.mp rest with negs|rest
- ·obtain ⟨z,hz,part⟩ := List.mem_flatMap.mp negs
-  obtain ⟨f,_,rfl⟩ := List.mem_map.mp part
+ ·obtain ⟨z,hz,part⟩:=List.mem_flatMap.mp negs
+  obtain ⟨f,_,rfl⟩:=List.mem_map.mp part
   exact ⟨_,List.mem_cons_self,banned z hz f⟩
- ·obtain ⟨f,_,part⟩ := List.mem_flatMap.mp rest
-  obtain ⟨z,hz,rfl⟩ := List.mem_map.mp part
-  cases h : w (.value f.castSucc (singletonTest z)) with
-  | false => exact ⟨_,List.mem_cons_self,h⟩
+ ·obtain ⟨f,_,part⟩:=List.mem_flatMap.mp rest
+  obtain ⟨z,hz,rfl⟩:=List.mem_map.mp part
+  cases h:w (.value f.castSucc (singletonTest z)) with
+  | false=>exact ⟨_,List.mem_cons_self,h⟩
   | true =>
-   obtain ⟨x,hx,posx⟩ := support f z hz h
+   obtain ⟨x,hx,posx⟩:=support f z hz h
    exact ⟨pos (.value f.castSucc (singletonTest x)),List.mem_cons_of_mem _ (List.mem_map.mpr ⟨x,hx,rfl⟩),posx⟩
 end Fano.Holes.Slots
 end
@@ -7817,33 +7821,33 @@ namespace SchemaMixedMissing
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
 def schemaData : List Nat :=
-  Packing.accumulate (Packing.decode [0,65,0,0,0,0,69,28,0,0,16,40,0,0,56,14,26,0,1025,0,20,0,2881,1537,0,0,0,0,32,0,34,42,0,0,52,46,0,0,4,10,0,50,62,0,18,577,0,0,24,1153,0,0,1473,30,22] [0x6edc18dce6d0166b6ee0fef273880b35b7707f7eba7df70f3b3f6514f733e755bf58766f927ecfd98daaab9fcfb3f650b0b4bd9fb46581258d67d9ccdf92559,
+ Packing.accumulate (Packing.decode [0,65,0,0,0,0,69,28,0,0,16,40,0,0,56,14,26,0,1025,0,20,0,2881,1537,0,0,0,0,32,0,34,42,0,0,52,46,0,0,4,10,0,50,62,0,18,577,0,0,24,1153,0,0,1473,30,22] [0x6edc18dce6d0166b6ee0fef273880b35b7707f7eba7df70f3b3f6514f733e755bf58766f927ecfd98daaab9fcfb3f650b0b4bd9fb46581258d67d9ccdf92559,
 0x109013ef3f781be9f460643f8603d3488c2169d085a742169d085a320c6856907f42b483fa15a41fd0adcdf03e44c1bd387ef4e1fbd387ef4a151f87ebbabb83f,
 0x27ff81a41fc881a61f818878f7781321fc0de1dfe0690fe06f050b053b7cc00795c027551bdac173001e57009d56009d555eccdb64fee1bfe210718f410dcc1bc3879b87ee04efef758c,
 0x43ffc0d20fe440d30fc0c431fed024c]) 0
 def saltData : List Nat :=
-  Packing.decode [0,4,0,0,0,10,8,6,2] [0x728fefbe5bba856b44e7f8511041d48066a13f17c52fd6af,
+ Packing.decode [0,4,0,0,0,10,8,6,2] [0x728fefbe5bba856b44e7f8511041d48066a13f17c52fd6af,
 0x3fdca60a5494a57b641495d16d2a6d]
 def actions : List Nat :=
-  Packing.decode [0,0,0,0,0,4,10,8,0,6,16,0,18,0,14,0,22,12,0,20,2] [0xf5b7095f5ad7e76b65d7f78f09da90d44e9d32eb6e5b7eb5afced6905d72eaa63b3adbcddffe98395d6de6ee5b75f9dad07bcce5756b,
+ Packing.decode [0,0,0,0,0,4,10,8,0,6,16,0,18,0,14,0,22,12,0,20,2] [0xf5b7095f5ad7e76b65d7f78f09da90d44e9d32eb6e5b7eb5afced6905d72eaa63b3adbcddffe98395d6de6ee5b75f9dad07bcce5756b,
 0xe76b4f6676a730ebf5ad7e7d97a1537adbcdd87bfee8294ce4f5778dbcb8cf6cddc6f4f31bbccd83d79dd5d2fa36c76d356d743ea7b9da31ecce,
 0x12fb875ff8ed670ca56e371ba22aee769c75b3b2ea639b9c079494d9a26a4b2fb96d935ee5f4662dbacddc6e37765826f35b8dc6ecc339310ab5a8a,
 0x171b8dd8faf6c8d8a76937295b8dc6ee5d74bb97dcb6f937a8b4339513ab9d638d923ca4e366a8d49676956d5ca8d8d24dbc258ed9ddf1ae975a6,
 0xd4d93261b0925b7333866d44d3de9ce77b05830cdeced28eb6741c6cd3ca526cd53525a5dcbee5b64d7b1f25de9ee52b]
-def banned : List F0 := [4,13]
-def triggers : List F0 := []
-def anchors : List F0 := []
-def S : Finset F0 := {0,1,11,12}
+def banned:List F0:=[4,13]
+def triggers:List F0:=[]
+def anchors:List F0:=[]
+def S:Finset F0:={0,1,11,12}
 def F := RectangleCompile.compile (slotHash (q:=4) 512 99 (saltTree saltData)) (valueRules banned triggers anchors (addDefinitions S (parseTheory S schemaData)))
-def instructions : Plan := readPlans 140 actions []
+def instructions:Plan:=readPlans 140 actions []
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem unsat : ¬ FormulaSat F := checkPlan_sound (p:=instructions) (by decide +kernel)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem excludes {E : Nat} {T : Tables 4} (V : Valid S E T)
-  (no : ∀z∈banned,∀f:Fin 4,T.value f.castSucc (singletonTest z)=false)
-  : False := by
+theorem excludes {E:Nat}{T:Tables 4}(V:Valid S E T)
+  (no: ∀z∈banned,∀f:Fin 4,T.value f.castSucc (singletonTest z)=false)
+  :False:=by
  have hs:=tableSchema V (Or.inr (by decide +kernel))
  exact unsat (RectangleCompile.compile_sat (eval S (ordered T)) _ _
   (valueRules_sat _ _ _ _ (addDefinitions_sat _ (parseTheory_sat schemaData hs) hs) no (by simp [triggers])))
@@ -7854,52 +7858,47 @@ section
 namespace SchemaMixedFullAnchor
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def schemaData : List Nat := SchemaCatalog1.atCase 1
-def saltData : List Nat :=
-  Packing.decode [0,2,0,0,8,6,4] [0x239b29f3ead73029875dc6d4d9b6dafbcff7576f9a,
-0x16d9cb02e3e5645e3b6dac2b37db3f0a5fdb047ce7e,
-0x2c67db77d2987d63ab1aa86d357b741c04cc5765,
-0x13780f9456d9acd29bc61b1415a35b634ac60d8,
-0x9adc5e3032996d956d8356da836e51ca68c8e1da,
-0x5f]
-def actions : List Nat :=
-  Packing.replayData (Packing.decode [0,0,21,0,0,0,0,1,5,29,13,11,3] [0x1fd623b7d0d7f3effef1dfe9dc2,
-0xf207e7b7b67bfef7effd206b,
-0x7b86aee9ffbb27fbf7fe845bb9,
-0x766f3b4fe50f0d4832bbb034bdcfb,
-0xf7d3aea41b78656f606aef1ebc767b,
-0x1cfbbfc4a7df37824033af8377c,
-0x1fbfe900afc1aef3eb77fdf0d5b,
-0x1090204cfeb8deff514bf7eff5]) (Packing.decode [0,0,0,0,0,2753,3099,0,3127,3059,0,0,3167,0,1285,37,0,3611,0,3229,4019,22,0,0,0,0,0,1467,935,0,1887,1135,0,0,2225,16,0,961,1237,0,0,0,147,3085,3239,0,14,0,0,8,3045,165,0,0,18,0,0,12,2113,1933,20] [0x1860ba8e02bbf7af9bbc6c2f89d7e78c2f55fc53b3f68cfb89614305d4701585edabbe895c1ed3ff44818bfca119c9b81c24c86be5203b3c70d8cd8cdb0dbf0d6a894965dacfd898db9fbada55,
-0x65a9b93f1e8be6635973deab7bf5cc62d6ab7fc1f2ff81c940962c53b38f2c2e83d90f82ea03a79f34483d90ec2f14e86f57ece575ffcde95d19b61b071b43ff31b928b3175f37ee69f317aaed19f712c2,
-0xa0f6439c9cace4c47757e0e6baeb2ed0de15c5f9fa7e77fcae57e75df98a8853d67b18bf9fbb9825ef0694a79f9b06f0bccdec0972f9bdb966b5799c25c3b35a2c24231c2cfc62ec,
-0x359af5b56fcdd04cb4c212f1e8bcc3e6ffcc8e989fdc2f4ae825c43b2e5d7f6fdc94a8eeb7fd76ee2b00261df9d67df9d8f564dff0130c10fac038802a915b41ec87393617,
-0x27fc8c70bc8efef40e2d336fec7fd2c35f2ef9ba0d68b0c9969e67ee6bb8ac05dff35e35e8c341eac9f05dff043e985d07b00e36fec49ff4b57f0d7cdd08efccfdcc2d66bce2f8,
-0x28273b437823ba31c53d6caff31b93f1fb7fdb294b3f1317e2b8a676fc43930423bc1b853b37fbd557013a8bd30698d65c46da829f6fec7fd2c2cf313bcdcd690c7d3e67ee6edf88735a,
-0x382ea03a79f3458dc530ecfe1b06c9fc8933f69834c6b2e6d0586cac2f763a242c2294c1bfcdedf887b9245dc5679302c3f7a2c30a7678821302c3045672276fc43a3babf063c,
-0x23cda362d955dfb9a7eabb4c1a635972ebd1b6a0a7dfdb4bba7777379f34a53cc1b90b0bb7e21d76b0502084c36587bc64ad9c8ecd427203b3f595fe63727e3f6ffb9]) (Packing.decode [0,0,0,8,10,18,0,16,0,0,12,0,6,4,14] [0x27568e248cba2d9033bbea4c63a4380044057f7db89c2c7c22a50acefcd2652ccfdf3db60540a876e692af5c3b9fbbdbd7e323edf63a7caf23eea74381dc56b0a7000b,
-0x10697412876e76ceb268aa16b4896738e543564be0465440c244ef0559d689865eb5f060b33b]) (Packing.decode [0,0,6,0,16,0,18,14,0,0,12,8,0,10,4] [0x3453553733c2763151fc5860e6cdf0fb62f83f8b1f58a8cb0062cd00f36a8e48757d141d444498394001e764e07f5cb4ff,
-0x364d50c6d0941764a890f326abd441f68b88ce1b4ca49d342ce91eca])
-def banned : List F0 := [8,9]
-def triggers : List F0 := [5,6]
-def anchors : List F0 := [2,4,7]
-def needed : List F0 := [2,3,4,5,6,7]
-def S : Finset F0 := {0,1,11,12}
-def F := RectangleCompile.compile (slotHash (q:=4) 2048 322 (saltTree saltData)) (valueRules banned triggers anchors (requireSupports needed (addDefinitions S (parseTheory S schemaData))))
-def instructions : Plan := readPlans 509 actions []
+def schemaData:List Nat:=SchemaCatalog1.atCase 1
+def indexed := StaticSorted.pieceData 0x814066cceeb46ef260cd97dd20d9e1005b2bba4483ae03b64771038752066c76dda6ee8200d8cdbb641b502db12b49a7b6904360962b38584896beac0e68ab60cd7a5790dd5001dae4aa71d241c0b5c554a34480476b529de6e80210d65529ce10011dabca261b9c020356d42438340406ac27f8706011cd544ff0c0c001da9e9da1c169c37517312392c00069fa5047840080d3d49b4dc74819a7291a9c0e00034cf1c73b1800769461ea742a60cd1ec0dce854819a2c7db9c0a180b450fb790140006861e42741240cd02b9b4e820001a0071e9e029c4b3ece19340528e67b9c32600a410cf23744e0112059e16e49a0208433a6d6138040006739aab260380eadd32f4e006c195a66129c009832b14b173a0120655b947e7000912ab3288cd000d1f55049e05801335a848c7090024144b504e100031c88c9e3ce000421501349058007021f266137000d413b4c6a680014087117bcdc002644dc2f01980046c992598140008012d8a1010000da25112a494001704821d8840001a08a821c090002020b41d810000282108300d000038c190601800000080000008 0x1f3e3e7c03ef80baba7c7c3e3e00f9f1f3e01b0db6182c315824afcc00fda5a424242423d3d24241f1f004444444407cf8f9f00bd2f4adab69e2788ea3a7f1fc1f07c0f83e00323468d1a34674e860c183007c7c5d5d3e3e1f1f00468d1a3468ce9d0c18306008a7c4c3e0d8a7c4c3e0ef8f87a7a4a4a3e3e00f77bb61b0c26130984bb5da91489d4e9f8fc0201241e41e3e0c20be0b28ae892c8f08347f80fe63e1b7574f8f87c7c01c177c9071f22243d84b0960f806ddd77561584e5394691a3ecfb16c5b11044110440f83e07c1f0017bddf5cd633dce739c7d1b46d00bf05d1743e0f81f07c007afaf9dc5c5b3dbdbcbc9f9f9e9e8181e05815e762d8b5b511444f325c971e41d073ff7adeb789e4791685a11044110440f43d0982607c1f00121f21f20007f111111101f1f17574f8f87c7c01ffe9e9cb6f6f50f4f4d67a7a5c0100181818181818169690d0d0d0cf4f494947c7c01858585858585696911111110f4f498987c7c01735cd54551354d516458f73dc8220882208822087e1f87c17c5d1003e0841f07c007d7d7d7d7d7d787877775a5a595942423d3d3c3c1f1f1e1e01010044444405e2ae71ee3a46d8cd17e2c3f35049ed3aa754de9bd34a694c698cff1edf9fb14a9e4ba4112823d9d05a260479f6737370706d6d6a6a6767646438b5322eaaa779797979797972d334342d95958f01010101007f1fd5f8bede64cbb95b27e08c037eefddf5beb77aebd88af300dfe2053fc01e448762c58a03111088880014e9c9912088d1a2c5c920ffddcccbbbaa886644beb7b0a28b847d7672706c6a635c0d0d0600ffbbc9ca30398c6318c520c3d3c5a97b7b6f6f63635757514f4f474335271708faec9e92928478782a1c0febf2777ad93c9e371b87c3e07036fa8cf2773b9bcda6d30984aa552792c863f1a8cc5226cb63b198cbf5cae4f453261147c0ff4f2eeece8e6e2e0dcd5cec7bdb6afa89a85847f7e797979747474706e6a68615a120e0d0501d99995540009982827c7c767670706d6c6c686767605b5a524b443d0f00 55 10 13 4 4 59 825
+
+def schemaKeys:=schemaData ++ StaticSorted.gateSchemas ((List.range 825).map indexed.1) 0x124924924925124924924924894924948925224924924924924924924924924913b6db2d224a24924925b6db2d2249124924924edb2496c94892892d248b48b2c4924924924a4492924928492492494b2c924924a451250924924925451450924924924924a4912492492492512565a4916936589296db6db45b6db6db6db2cb124924924924929249249489252252489249689252252586596db2a49244930c324892491a64b6256db6db6ca9249084992492db52492312492b124acb65
+def actions : List Nat := Packing.replayData (Packing.decode [0,0,0,0,0,0,1,5,29,21,11,13,3] [0x1fdfa5f2f9bfd0533af99fde40,
+0x7ef2a657e5f67d3cd97c97f9b,
+0x19dc9b7ecf2d10dfefe72fa7e5,
+0x1e5afb97159de5913ba11275fb3cb,
+0x1c72b97143b29a113f85df4cabb267b,
+0x1ddff37cfe6db67fcbc54cfb,
+0xec32ff9af7cfb365973fa72d910,
+0x1b6e66d7f237fbcffcb29bf]) (Packing.decode [0,0,18,0,12,14,0,16,0,0,0,203,20,0,293,0,0,6,8,217,0,0,121,0,71,841,0,0,325,263,10] [0x560e0c9085fb6de5102041a38814cc3775695fcbd9a17eb8afe9349a102435723daecf5dfcdce150dd19188a944fa75de4a320c0a85922df1ea4a6185082e0cf07ca418aa3041,
+0x3b4695de4a3173e95f6681fbbf93e93ae462e3d77f375de4a32bc3cc82a7dbccafe6e156fa30ff0763923c120864f0a8d64627246ba55400cd0763c9745e3c9623,
+0xd5815054c7289b218b8f042a32daef2518fe6e7a7cfa752a742801aa65bae9f83e4b11ac1c19210bf6dbca2040834710299bfc1c8c3fc1d69171ebf94e95e2ee9f1f7252b71,
+0x364ba3110b919c697a81d4a10caf0b5f7fa5fc176d17d187faf7daa3259ff8e92a3194fde82a63944d92c5c6524163ca27d38d3a9423c9466f4729f6f8f88c169037a3,
+0xf6b1b1dfe0e3995e16beff4bf9b6ecbebdfbba5a875d2f6c650e0b039d4071d85f8e27fb4944e34bd41647fbfcb7edab89c69d4a136aff4fa4f4f82a6fe0e513c9,
+0x77abfaedd6d2e4ea33fa246bc32e5ba87d32f07ca1920918799712843f9fcbc9636435465a5127baf4f1775df757eed36c85b8a24d235c9fbf2f27d30d792bc44ae77,
+0x7b59dbe1922874921d228180a038322fc18081ea6daa6ca5b060669868397e38a256324215d4af142058da4aad295e4dc6043fed37d7fe0026019c7e4a5216176da427fb23c7c7,
+0x1930215196ca8c82c5ac4da0c2a65bae950748abd8fbf84f9c1969bf15247710204b8f6b231d1737e4d19338166fc981a6fd9d069355b0db6ba5446b4d117e2a48ee2040971]) (Packing.decode [0,0,16,0,14,6,0,0,18,8,0,0,12,10,4] [0x1862afc3362b5e9ab43e281b5eb23b14803cb5dac1016edd7fbe4bafcd22bf4d3b29846a8ac5a351a220bb5dccecd3b1cf577ab8b36dedae7,
+0x232e9ebf60512affb8a11594566033697e9e60b149f99c4a04a327381a12d5f7ef15062f3fa28faeecd5c15ee88447602dbe5d3cef074530aedff,
+0x21214de87c890cd91f3141b9d9a7d1cba817628c41ba2ad81ee1ced487fde007e589868bc51873ef0b2666ed5f659acb21]) (Packing.decode [0,0,18,4,0,0,14,10,16] [0x1db101a06652f1e8feb97435f53bd72b1])
+def banned:List F0:=[8,9]
+def triggers:List F0:=[5,6]
+def anchors:List F0:=[2,4,7]
+def needed:List F0:=[2,3,4,5,6,7]
+def S:Finset F0:={0,1,11,12}
+def F := StaticSorted.formula (q:=4) indexed.1 indexed.2 (valueRules banned triggers anchors (requireSupports needed (parseTheory S schemaKeys)))
+def instructions:Plan:=readPlans 509 actions []
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem unsat : ¬ FormulaSat F := checkPlan_sound (p:=instructions) (by decide +kernel)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem excludes {E : Nat} {T : Tables 4} (V : Valid S E T)
-  (support : ∀ x ∈ needed, ∃ f : Fin 4, T.value f.castSucc (singletonTest x) = true)
-  (no : ∀z∈banned,∀f:Fin 4,T.value f.castSucc (singletonTest z)=false)
-  (anchor : ∀(f:Fin 4)(z:F0),z∈triggers → T.value f.castSucc (singletonTest z)=true → ∃x∈anchors,T.value f.castSucc (singletonTest x)=true)
-  : False := by
+theorem excludes {E:Nat}{T:Tables 4}(V:Valid S E T)
+  (support: ∀ x∈needed,∃ f:Fin 4,T.value f.castSucc (singletonTest x)=true)
+  (no: ∀z∈banned,∀f:Fin 4,T.value f.castSucc (singletonTest z)=false)
+  (anchor: ∀(f:Fin 4)(z:F0),z∈triggers→T.value f.castSucc (singletonTest z)=true → ∃x∈anchors,T.value f.castSucc (singletonTest x)=true)
+  :False:=by
  have hs:=tableSchema V (Or.inr (by decide +kernel))
- exact unsat (RectangleCompile.compile_sat (eval S (ordered T)) _ _
-  (valueRules_sat _ _ _ _ (requireSupports_sat _ (addDefinitions_sat _ (parseTheory_sat schemaData hs) hs) support) no anchor))
+ exact unsat (StaticSorted.formula_sat (by decide) (eval S (ordered T)) _ _ _
+  (valueRules_sat _ _ _ _ (requireSupports_sat _ (parseTheory_sat schemaKeys hs) support) no anchor))
 end
 end SchemaMixedFullAnchor
 end
@@ -7920,60 +7919,61 @@ end Fano.Holes.Physical.Positive22
 end
 section
 namespace Fano.Holes.Physical.Short3
+section
 open Finset Selective Selective.Five ZeroCheck
 structure Entry where
-  d : Rq
-  hit : Nat
-  deriving Inhabited
+ d:Rq
+ hit:Nat
+ deriving Inhabited
 structure Group where
-  e : Nat
-  p : F0
-  ids : List Nat
-  deriving Inhabited
-def pool : Array Entry := #[⟨⟨4,2,0,8713⟩,14⟩,⟨⟨4,2,0,12353⟩,14⟩,⟨⟨5,2,0,12353⟩,14⟩,⟨⟨4,2,1,1290⟩,13⟩,⟨⟨4,2,1,5186⟩,13⟩,⟨⟨9,2,1,1290⟩,13⟩,⟨⟨9,2,1,5186⟩,13⟩,⟨⟨5,2,2,1220⟩,11⟩,⟨⟨9,2,2,1220⟩,11⟩,⟨⟨3,2,11,2212⟩,3⟩,⟨⟨3,2,11,2338⟩,5⟩,⟨⟨3,2,11,10273⟩,6⟩,⟨⟨3,2,11,10656⟩,7⟩,⟨⟨4,1,0,1⟩,0⟩,⟨⟨5,1,0,2⟩,0⟩,⟨⟨9,1,1,2⟩,0⟩,⟨⟨3,0,0,0⟩,0⟩,⟨⟨4,0,0,0⟩,0⟩,⟨⟨5,0,0,0⟩,0⟩,⟨⟨9,0,0,0⟩,0⟩,⟨⟨6,3,0,8576⟩,0⟩]
-def groups : List Group := [⟨1,6,[2,3,8,9]⟩,⟨1,6,[1,5,7,11]⟩,⟨1,6,[2,6,9,13]⟩,⟨1,6,[1,8,10,14]⟩,⟨1,6,[4,7,11,15]⟩,⟨2,6,[1,7,16]⟩,⟨2,6,[2,3,9]⟩,⟨2,6,[4,7,16]⟩,⟨2,6,[1,6,16]⟩,⟨2,6,[1,11,19]⟩,⟨2,6,[3,12,18]⟩,⟨2,6,[7,9,17]⟩,⟨1,6,[4,7,8,14,15,16]⟩,⟨1,9,[7,15,17,20]⟩,⟨1,9,[0,5,7,20]⟩,⟨1,9,[8,14,17,20]⟩,⟨1,9,[5,13,18,20]⟩,⟨2,9,[7,17,20]⟩,⟨2,9,[3,18,20]⟩,⟨2,9,[0,19,20]⟩,⟨3,6,[1,16]⟩,⟨3,6,[4,16]⟩,⟨3,6,[7,16]⟩,⟨3,6,[9,17]⟩,⟨3,6,[12,17]⟩,⟨3,9,[17,20]⟩]
-end Fano.Holes.Physical.Short3
-namespace Fano.Holes.Physical.Short3
+ e:Nat
+ p:F0
+ ids:List Nat
+ deriving Inhabited
+def pool:Array Entry:=#[⟨⟨4,2,0,8713⟩,14⟩,⟨⟨4,2,0,12353⟩,14⟩,⟨⟨5,2,0,12353⟩,14⟩,⟨⟨4,2,1,1290⟩,13⟩,⟨⟨4,2,1,5186⟩,13⟩,⟨⟨9,2,1,1290⟩,13⟩,⟨⟨9,2,1,5186⟩,13⟩,⟨⟨5,2,2,1220⟩,11⟩,⟨⟨9,2,2,1220⟩,11⟩,⟨⟨3,2,11,2212⟩,3⟩,⟨⟨3,2,11,2338⟩,5⟩,⟨⟨3,2,11,10273⟩,6⟩,⟨⟨3,2,11,10656⟩,7⟩,⟨⟨4,1,0,1⟩,0⟩,⟨⟨5,1,0,2⟩,0⟩,⟨⟨9,1,1,2⟩,0⟩,⟨⟨3,0,0,0⟩,0⟩,⟨⟨4,0,0,0⟩,0⟩,⟨⟨5,0,0,0⟩,0⟩,⟨⟨9,0,0,0⟩,0⟩,⟨⟨6,3,0,8576⟩,0⟩]
+def groups:List Group:=[⟨1,6,[2,3,8,9]⟩,⟨1,6,[1,5,7,11]⟩,⟨1,6,[2,6,9,13]⟩,⟨1,6,[1,8,10,14]⟩,⟨1,6,[4,7,11,15]⟩,⟨2,6,[1,7,16]⟩,⟨2,6,[2,3,9]⟩,⟨2,6,[4,7,16]⟩,⟨2,6,[1,6,16]⟩,⟨2,6,[1,11,19]⟩,⟨2,6,[3,12,18]⟩,⟨2,6,[7,9,17]⟩,⟨1,6,[4,7,8,14,15,16]⟩,⟨1,9,[7,15,17,20]⟩,⟨1,9,[0,5,7,20]⟩,⟨1,9,[8,14,17,20]⟩,⟨1,9,[5,13,18,20]⟩,⟨2,9,[7,17,20]⟩,⟨2,9,[3,18,20]⟩,⟨2,9,[0,19,20]⟩,⟨3,6,[1,16]⟩,⟨3,6,[4,16]⟩,⟨3,6,[7,16]⟩,⟨3,6,[9,17]⟩,⟨3,6,[12,17]⟩,⟨3,9,[17,20]⟩]
+end
+section
 open Finset Selective Selective.Five ZeroCheck
-abbrev Seat := F0 → Fin 5
-def centers : List F0 := [0,1,2,11]
-def pts : List F0 := [0,1,2]
-def ent (n : Nat) : Entry := pool[n]?.getD default
-def want (n : Nat) := vertex true (ent n).d.k
-def allow (n : Nat) (z : F0) := no true (ent n).d z
-def seat (a b c d : Fin 5) (z : F0) := if z=0 then a else if z=1 then b else if z=2 then c else d
-def occupied (o : Seat) := ((centers.map o).toFinset.erase 4).card
-def safe (o : Seat) (i : F0) : Bool := o i == 4 || (pts.contains i && pts.any (fun j => j != i && o i == o j))
-def ready (o : Seat) (r : Entry) : Bool :=
-  if r.d.kind=0 ∨ r.d.kind=3 then true else if r.d.kind=1 then safe o r.d.i && safe o (Fin.ofNat 14 r.d.a)
-  else o r.d.i == 4 || (List.finRange 4).any (fun j => r.hit.testBit j.val && o r.d.i == o (centers.getD j.val 0))
-def allowed (o : Seat) (p : F0) (e : Nat) (g : Group) : Bool :=
-  g.e==e && g.p==p && g.ids.all (fun n => ([p,7,8,13] : List F0).contains (want n) && ready o (ent n))
-def probePoint (t : Bool) : F0 := if t then 9 else 6
-def clash (x y : Nat) := allow x (want y) || allow y (want x)
+abbrev Seat:=F0→Fin 5
+def centers:List F0:=[0,1,2,11]
+def pts:List F0:=[0,1,2]
+def ent (n:Nat):Entry:=pool[n]?.getD default
+def want (n:Nat):=vertex true (ent n).d.k
+def allow (n:Nat)(z:F0):=no true (ent n).d z
+def seat (a b c d:Fin 5)(z:F0):=if z=0 then a else if z=1 then b else if z=2 then c else d
+def occupied (o:Seat):=((centers.map o).toFinset.erase 4).card
+def safe (o:Seat)(i:F0):Bool:=o i == 4 || (pts.contains i && pts.any (fun j=>j != i && o i == o j))
+def ready (o:Seat)(r:Entry):Bool:=
+ if r.d.kind=0∨r.d.kind=3 then true else if r.d.kind=1 then safe o r.d.i && safe o (Fin.ofNat 14 r.d.a)
+ else o r.d.i == 4 || (List.finRange 4).any (fun j=>r.hit.testBit j.val && o r.d.i == o (centers.getD j.val 0))
+def allowed (o:Seat)(p:F0)(e:Nat)(g:Group):Bool:=
+ g.e==e && g.p==p && g.ids.all (fun n=>([p,7,8,13]:List F0).contains (want n) && ready o (ent n))
+def probePoint (t:Bool):F0:=if t then 9 else 6
+def clash (x y:Nat):=allow x (want y) || allow y (want x)
 def Colorable (g : Group) : Prop := ∃ k : Fin g.ids.length → Fin (4-g.e),
   ∀ i j, k i = k j → clash (g.ids.get i) (g.ids.get j) = false
-instance (g : Group) : Decidable (Colorable g) := by unfold Colorable;infer_instance
+instance (g:Group):Decidable (Colorable g):=by unfold Colorable;infer_instance
 def validEnt (n : Nat) : Prop := valid true (ent n).d ∧ ∀ j : Fin 4, (ent n).hit.testBit j.val=true →
   hitBy (centers.getD j.val 0) (fun z => (ent n).d.a.testBit z.val)
-local instance (i : F0) (c : Input) : Decidable (hitBy i c) := by unfold hitBy;infer_instance
-instance (n : Nat) : Decidable (validEnt n) := by unfold validEnt;infer_instance
-def guardEntry (n : Nat) : Prop := if (ent n).d.kind=3 then want n=9 ∧ ∀z:F0,allow n z=true → z∈([7,8,13]:List F0) else validEnt n
-instance (n : Nat) : Decidable (guardEntry n) := by unfold guardEntry; split <;> infer_instance
+local instance (i:F0)(c:Input):Decidable (hitBy i c):=by unfold hitBy;infer_instance
+instance (n:Nat):Decidable (validEnt n):=by unfold validEnt;infer_instance
+def guardEntry (n:Nat):Prop:=if (ent n).d.kind=3 then want n=9 ∧ ∀z:F0,allow n z=true→z∈([7,8,13]:List F0) else validEnt n
+instance (n:Nat):Decidable (guardEntry n):=by unfold guardEntry; split <;> infer_instance
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
-theorem entries_ok : groups.all (fun g => g.ids.all (fun n => decide (guardEntry n)))=true := by decide +kernel
+theorem entries_ok:groups.all (fun g=>g.ids.all (fun n=>decide (guardEntry n)))=true:=by decide +kernel
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
-theorem onlyAnchor : groups.all (fun g => g.ids.all (fun n => decide ((ent n).d.kind=3 → g.p=9)))=true := by decide +kernel
+theorem onlyAnchor:groups.all (fun g => g.ids.all (fun n => decide ((ent n).d.kind=3 → g.p=9)))=true:=by decide +kernel
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
-theorem none_colorable : groups.all (fun g => decide (¬ Colorable g))=true := by decide +kernel
+theorem none_colorable:groups.all (fun g=>decide (¬ Colorable g))=true:=by decide +kernel
 set_option maxRecDepth 200000 in
 set_option maxHeartbeats 0 in
 theorem covers : ∀a b c d : Fin 5, ∀ t : Bool, ∀ e : Fin 4,
-    e.val≠0 → occupied (seat a b c d)≤e.val → groups.any (allowed (seat a b c d) (probePoint t) e.val)=true := by decide +kernel
-def nonblank (s : Sign) : Finset (Fin 4) := univ.filter (fun f => ∃z:F0, s f z=true)
+  e.val≠0 → occupied (seat a b c d)≤e.val → groups.any (allowed (seat a b c d) (probePoint t) e.val)=true := by decide +kernel
+def nonblank (s:Sign):Finset (Fin 4):=univ.filter (fun f => ∃z:F0,s f z=true)
 set_option maxHeartbeats 0 in
 theorem exclusion (o : Seat) (s : Sign) {e : Fin 4} (nonzero : e.val≠0)
   (budget : (nonblank s).card≤4-e.val) (seats : occupied o≤e.val)
@@ -8027,13 +8027,13 @@ theorem exclusion (o : Seat) (s : Sign) {e : Fin 4} (nonzero : e.val≠0)
  apply Bool.eq_false_iff.mpr
  intro hit
  exact disjoint_meets (hf i) (hf j) hit eq
-end Fano.Holes.Physical.Short3
-namespace Fano.Holes.Physical.Short3
+end
+section
 open Finset Selective Selective.Five ZeroCheck
-local instance (i j:F0) : Decidable (aH i j) := decidable_of_iff _ (aK i j)
+local instance (i j:F0):Decidable (aH i j):=decidable_of_iff _ (aK i j)
 set_option maxHeartbeats 0 in
-theorem pointCommon : ∀i j:F0, i∈pts → j∈pts → i≠j → ∃n:F0,aH i n ∧ aH j n := by decide +kernel
-variable {D:aJ} (h:a9 14 D) (hD:be D) {b:F0→Nat} (hb:dz 14 D b)
+theorem pointCommon: ∀i j:F0,i∈pts→j∈pts→i≠j → ∃n:F0,aH i n∧aH j n:=by decide +kernel
+variable {D:aJ}(h:a9 14 D)(hD:be D){b:F0→Nat}(hb:dz 14 D b)
 variable (pos:Ticket D b≃Fin 4) (ord:Ordering pos)
 structure ProfileModel (s : Sign) (E : Nat) (o : Seat) : Prop where
  budget : (nonblank s).card≤4-E
@@ -8130,14 +8130,14 @@ theorem profileModel {E:Nat} (V:Valid (family true) E (compile h hb pos))
      exact shared_comparison_profile h hD hb pos ord (inc ii) (inc (ctr j)) ni (same _ _ ii (ctr j) (beq_iff_eq.mp eq)) c negative ci (hits j hit) act
    obtain ⟨f,yes,off⟩:=witness
    exact ⟨f,yes,by simpa [no,show (ent n).d.kind≠0 from h0,show (ent n).d.kind≠1 from h1,c] using off⟩
-end Fano.Holes.Physical.Short3
-namespace Fano.Holes.Physical.Short3
+end
+section
 open Finset Selective Selective.Five ZeroCheck
-def ThreeOneEndpoint : Prop := ∀ {E : Nat} {T : Tables 4}, Valid (family true) E T →
+def ThreeOneEndpoint:Prop:=∀ {E:Nat}{T:Tables 4},Valid (family true) E T →
  (∀ z∈([7,8,13]:List F0),∃ f:Fin 4,singletonAt T f z=true) →
  (∀ z∈([6]:List F0),∀ f:Fin 4,singletonAt T f z=false) →
- (∀ (f:Fin 4) (z:F0),z∈([9]:List F0) → singletonAt T f z=true →
-  ∃ n∈([7,8,13]:List F0),singletonAt T f n=true) → False
+ (∀ (f:Fin 4)(z:F0),z∈([9]:List F0)→singletonAt T f z=true →
+  ∃ n∈([7,8,13]:List F0),singletonAt T f n=true)→False
 theorem closedThreeOnePositive (endpoint : ThreeOneEndpoint) {D:aJ} (h:a9 14 D) (hD:be D)
   (size:D.length=27) (id:aN 14 D=family true) (positive:0<bu 14 D) : False := by
  obtain ⟨b,hb⟩:=dB bn h.1 (bl hD)
@@ -8165,13 +8165,14 @@ theorem closedThreeOnePositive (endpoint : ThreeOneEndpoint) {D:aJ} (h:a9 14 D) 
   by_contra missing
   apply exclusion o _ (e:=⟨bu 14 D,by omega⟩) (Nat.ne_of_gt positive) M.budget M.seats M.canonical M.base M.available true
   exact ⟨j,on,fun x hx=>Bool.eq_false_iff.mpr (fun yes=>missing ⟨x,hx,yes⟩)⟩
+end
 end Fano.Holes.Physical.Short3
 end
 section
 namespace SchemaQ4PlusDenseShared
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keys : List Nat := SchemaCatalog1.atCase 2
+def keys:List Nat:=SchemaCatalog1.atCase 2
 def masks : List Nat :=
   Packing.decode [0,0,0,16,8,12,0,0,0,0,129,95,65,10,0,0,14,0,3,511,0,0,127,17,0,5,6] [0x793e10ce100012c17d04fe5e7951e772f07dfb55f276db4fab4d23f0486188af802f817df6e95dd6ce1885dce97df7f9bba3aa,
 0x6331cccddd96b7eb67dfd9b56d7a3bfb0efa0d10545509cfd88cf1a4e834415509fd88dc7e718e7fa45fb8fc73f25a45fee8e97bd5,
@@ -8224,24 +8225,43 @@ def actions : List Nat :=
 0x2377d1ea7ccbf09f402174588454236f245c4baee8bbee7b80b5ccd4554b3276d651a907e762a6865b77abae9390c2a,
 0x153ce11e5f4af17bbe0085e4ba2520e2196ac309e74e46d539603e54ba326c1f6087880bb9143d5a15c432a8fbd6ccdfa56,
 0x55472593162])
-def S : Finset F0 := {0,1,2,11}
-def schemaAt (n : Nat) := Packing.selectMasks n keys masks
-def formula (n : Nat) (us : List (Fano.Holes.Slots.Literal 4)) := internFormula ((valueRules [6] [9] [7,8,13] (requireSupports [7,8,13] (parseTheory S (schemaAt n)))) ++ us.map (fun p => [p])) ((valueRules [6] [9] [7,8,13] (requireSupports [7,8,13] (addDefinitions S (parseTheory S (schemaAt n))))) ++ us.map (fun p => [p]))
+def S:Finset F0:={0,1,2,11}
+def schemaAt (n:Nat):=Packing.selectMasks n keys masks
+def packedDirections : List Nat :=
+  Packing.decode [0,0,0,24,22,0,0,0,0,0,521,2089,0,4133,2373,4421,0,4161,0,147,293,0,0,2345,0,2597,0,2337,2369,2081,0,0,0,0,261,0,0,4389,5445,517,0,0,1155,2729,0,0,0,0,2,12,4437,4677,0,1169,6501,1171,0,2341,0,0,0,1043,16,0,0,2629,20,0,4131,2309,0,0,0,18,0,0,6,10,14,0,2085,4137,2601] [0x5569fffc32d4c36db59b0f5dddcd6efd32edb7dc3d12509cfa38f6db47b6db6b568f6db68f5a,
+0x5913593592e654a12ce1a7ee14c135904c7644da120b0104214b3c569f49a217190306040b114a1475e64d8cc9b1622c32aa37fe428406b2198942019892217c930654e37f,
+0x16fbb97f30f5896116189518ba10a0f5cdb6da4db6db6d1edb6db49231e5e64d88a70abaf32234259d1ce1670b3859d528b2b1c,
+0x5cdad13214d34d34a451258c4c16b194b02b045a22d11688948b27055004429f986238168b7720a3130204def56f22a37a251bab7b76ede53010610e0463c00832cdb7f,
+0x1fa651218a486222c6243061830c0663cc910bfff0a21118dbe49d7788acff6db7dc21473ca420c07a72948210b1c91c7b5cdb5cd26d,
+0x5ab6db68f6d1eb4463d039d20b3aef163e529239f12060418c71373ec973592edbb9ba9befa95ddf66522eca06429a6aa885c12c,
+0xbedbe954e16d1258bac5d62c30738a94637d311e7cb8621fffc88c4462e32e4db645b6e5efb9790508b8d7b6df7363935ab5ab6d,
+0x2d5248c7b570d58a3468b0304146220c638ab9ff49635304a3c4b89260c494095044c96714a034e558194b8108634fdc2653d731e1978c9c25e428f4b3a0700b8142148821053fcb282ac8425c68b4579,
+0x34d34a970210a39e5220a3160a0ac79030c0c3031a7af2e3d978cbc61e758a445b0b6c2dacdb7dc3d772f66fffeb362546a936936d,
+0x159b6cbfbbb9f76d9b16fb87a6e49736d736db6da4e7936db6da4d69279ab06ac4a8d16461258254112ec768ab4,
+0x157375357770a50528ab42ac0c8bb295bfe994a691467376a575550a0223cf9571551bc08849d764e1570975dbc5294a445b6db74259b66,
+0x5b8a501281aca2c2aa8fffff59b6db6fb97b6db22a5b47b6d247a48f6da93e523162545918b25cd64b9253ba2a8a621b,
+0x7a10530cdfffffdcdbefffff14a125044c36db72f6db32132b2abdb6b56db569fffa653eb37db7ffe994facdf6,
+0x234fee]
+def exactMask (i:Nat):Nat:=
+  let ranges:List (Nat×Nat):=[(0,145),(145,107),(252,117),(369,140),(509,81),(590,133),(723,63),(786,49)]
+  let (start,count):=ranges[i]?.getD (0,0)
+  ((packedDirections.drop start).take count).foldr (fun d x=>d+(x<<<12)) 0
+def formula (n : Nat) (us : List (Fano.Holes.Slots.Literal 4)) := internFormula ((valueRules [6] [9] [7,8,13] (requireSupports [7,8,13] (parseTheory S (schemaAt n)))) ++ us.map (fun p => [p])) ((valueRules [6] [9] [7,8,13] (requireSupports [7,8,13] (exactDefinitions S (exactMask n) (parseTheory S (schemaAt n))))) ++ us.map (fun p => [p]))
 def plan (k lo cnt : Nat) := readPlans k ((actions.drop lo).take cnt) []
-theorem finish (n : Nat) (us : List (Fano.Holes.Slots.Literal 4)) (p : Plan) (ok : checkPlan (formula n us) p=true) (w : Atom 4→Bool) (hv : ∀ s : Schema 4,schemaOK S s=true → ∃p∈schemaClause S s,w p.2=p.1) (sup : ∀x∈([7,8,13] : List F0),∃f:Fin 4,w (.value f.castSucc (singletonTest x))=true) (no : ∀z∈([6]:List F0),∀f:Fin 4,w (.value f.castSucc (singletonTest z))=false) (anch : ∀(f:Fin 4)(z:F0),z∈([9]:List F0) → w (.value f.castSucc (singletonTest z))=true → ∃x∈([7,8,13]:List F0),w (.value f.castSucc (singletonTest x))=true) (hu : ∀p∈us,w p.2=p.1) : False := by
+theorem finish (n:Nat)(us:List (Fano.Holes.Slots.Literal 4))(p:Plan)(ok:checkPlan (formula n us) p=true)(w:Atom 4→Bool)(hv: ∀ s:Schema 4,schemaOK S s=true → ∃p∈schemaClause S s,w p.2=p.1)(sup: ∀x∈([7,8,13]:List F0),∃f:Fin 4,w (.value f.castSucc (singletonTest x))=true)(no: ∀z∈([6]:List F0),∀f:Fin 4,w (.value f.castSucc (singletonTest z))=false)(anch: ∀(f:Fin 4)(z:F0),z∈([9]:List F0)→w (.value f.castSucc (singletonTest z))=true → ∃x∈([7,8,13]:List F0),w (.value f.castSucc (singletonTest x))=true)(hu: ∀p∈us,w p.2=p.1):False:=by
  apply checkPlan_sound ok (internFormula_sat w _ _ ?_)
  intro l hl
  rcases List.mem_append.mp hl with h|h
- ·exact valueRules_sat _ _ _ _ (requireSupports_sat _ (addDefinitions_sat _ (parseTheory_sat (schemaAt n) hv) hv) sup) no anch _ h
- ·obtain ⟨p,hp,rfl⟩ := List.mem_map.mp h
+ ·exact valueRules_sat _ _ _ _ (requireSupports_sat _ (exactDefinitions_sat (exactMask n) _ (parseTheory_sat (schemaAt n) hv) hv) sup) no anch _ h
+ ·obtain ⟨p,hp,rfl⟩:=List.mem_map.mp h
   exact ⟨_,List.mem_cons_self,hu _ hp⟩
 end
 end SchemaQ4PlusDenseShared
 namespace SchemaQ4PlusDense
 open Fano Fano.Holes Fano.Holes.Slots
 noncomputable section
-def S : Finset F0 := {0,1,2,11}
-def A (k : Nat) : Atom 4 := (parseAtomKey 4 k).getD .truth
+def S:Finset F0:={0,1,2,11}
+def A (k:Nat):Atom 4:=(parseAtomKey 4 k).getD .truth
 open SchemaQ4PlusDenseShared
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
@@ -8263,18 +8283,18 @@ theorem impossible (w : Atom 4 → Bool) (hv : ∀ s : Schema 4, schemaOK S s = 
   (finish 6 _ (plan 35 1980 72) (by decide +kernel) w hv support no anch))
   (finish 7 _ (plan 9 2052 19) (by decide +kernel) w hv support no anch))
   exact blocked (by simp [PathSat])
-theorem excludes {E} {T : Tables 4} (V : Valid S E T) (sup : ∀x∈([7,8,13] : List F0),∃ f : Fin 4,T.value f.castSucc (singletonTest x)=true) (no : ∀z∈([6]:List F0),∀f:Fin 4,T.value f.castSucc (singletonTest z)=false) (anch : ∀(f:Fin 4)(z:F0),z∈([9]:List F0) → T.value f.castSucc (singletonTest z)=true → ∃x∈([7,8,13]:List F0),T.value f.castSucc (singletonTest x)=true) : False :=
-  impossible _ (tableSchema V (Or.inr (by decide +kernel))) sup no anch
+theorem excludes {E}{T:Tables 4}(V:Valid S E T)(sup: ∀x∈([7,8,13]:List F0),∃ f:Fin 4,T.value f.castSucc (singletonTest x)=true)(no: ∀z∈([6]:List F0),∀f:Fin 4,T.value f.castSucc (singletonTest z)=false)(anch: ∀(f:Fin 4)(z:F0),z∈([9]:List F0)→T.value f.castSucc (singletonTest z)=true → ∃x∈([7,8,13]:List F0),T.value f.castSucc (singletonTest x)=true):False:=
+ impossible _ (tableSchema V (Or.inr (by decide +kernel))) sup no anch
 end
 end SchemaQ4PlusDense
 end
 section
 namespace Fano.Holes.Physical.Short3
 open ZeroCheck
-theorem threeOneClosed {D:aJ} (h:a9 14 D) (hD:be D) (size:D.length=27) (id:aN 14 D=family true) : False := by
- by_cases zero : bu 14 D=0
+theorem threeOneClosed {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)(id:aN 14 D=family true):False:=by
+ by_cases zero:bu 14 D=0
  ·exact closedThreeOneZero h hD size id zero
- ·apply closedThreeOnePositive (fun V sup no anchor => SchemaQ4PlusDense.excludes V sup no anchor) h hD size id (Nat.pos_of_ne_zero zero)
+ ·apply closedThreeOnePositive (fun V sup no anchor=>SchemaQ4PlusDense.excludes V sup no anchor) h hD size id (Nat.pos_of_ne_zero zero)
 end Fano.Holes.Physical.Short3
 end
 section
@@ -8293,8 +8313,8 @@ theorem ivInv:∀k x,iv k (iv k x)=x:=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem keepAdj:∀k x y,aQ (iv k x) (iv k y)=aQ x y:=by decide +kernel
 set_option maxHeartbeats 0 in
-theorem edge_laws:∀k a,(ends (ie k a)).1=iv k (ends a).1 ∧ (ends (ie k a)).2=iv k (ends a).2 ∧
-  ic k (flagTest a)=flagTest (ie k a):=by decide +kernel
+theorem edge_laws:∀k a,(ends (ie k a)).1=iv k (ends a).1∧(ends (ie k a)).2=iv k (ends a).2 ∧
+ ic k (flagTest a)=flagTest (ie k a):=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem toCrit:∀k a,ic k (criticalTest a)=criticalTest (ie k a):=by decide +kernel
 set_option maxHeartbeats 0 in
@@ -8329,47 +8349,48 @@ def perm (k:Fin 4):Relabel where
  adj:=by intro x y h;rw[keepAdj];exact h
 def I:S0:={0,1,3}
 set_option maxHeartbeats 0 in
-theorem preserves:∀k x,x∈I → iv k x∈I:=by decide +kernel
+theorem preserves:∀k x,x∈I→iv k x∈I:=by decide +kernel
 set_option maxHeartbeats 0 in
 theorem fixed:∀k,iv k 7=7:=by decide +kernel
 end Fano.Holes.PencilSym
 end
 section
 namespace Fano.Holes.Physical.PencilShape
+section
 open Finset Selective Five
-abbrev Three := Fin 3
-def center : Three→F0 := ![0,1,3]
-abbrev line (point:Bool)(i:Three):Prop:=point=false ∨ i≠2
+abbrev Three:=Fin 3
+def center:Three→F0:=![0,1,3]
+abbrev line (point:Bool)(i:Three):Prop:=point=false∨i≠2
 def cut (v:F0)(z:F0):Bool:=z==v || (decide (7≤z.val) && !(aQ v z))
 def points (z:F0):Bool:=decide (z.val<7)
-abbrev usable (n:F0)(i:Three):Prop:=aQ (center i) n=true ∧ n≠7
+abbrev usable (n:F0)(i:Three):Prop:=aQ (center i) n=true∧n≠7
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 theorem geom : (∀i:Three,cut (center i) (center i)=true ∧ points (center i)=true) ∧
-  (∀i j:Three,i≠j→∃u:F0,aQ (center j) u=true ∧ cut (center i) u=true) ∧
-  (∀i j:Three,i≠j→∀u:F0,usable u j→cut (center i) u=true) ∧
-  (∀i:Three,∀a b:F0,aQ a b=true→cut (center i) a=true→cut (center i) b=false) ∧
-  (∀a b:F0,aQ a b=true→points a=true→points b=false):=by decide +kernel
+ (∀i j:Three,i≠j→∃u:F0,aQ (center j) u=true ∧ cut (center i) u=true) ∧
+ (∀i j:Three,i≠j→∀u:F0,usable u j→cut (center i) u=true) ∧
+ (∀i:Three,∀a b:F0,aQ a b=true→cut (center i) a=true→cut (center i) b=false) ∧
+ (∀a b:F0,aQ a b=true→points a=true→points b=false):=by decide +kernel
 def pick {α:Type}(x y z:α)(i:Three):α:=if i=0 then x else if i=1 then y else z
 theorem picked {α:Type}(g:Three→α):pick (g 0) (g 1) (g 2)=g:=by funext i;fin_cases i <;> rfl
-def bits (s:Three→Bool):Fin 8:=⟨(s 0).toNat + 2*(s 1).toNat + 4*(s 2).toNat,by
-  cases s 0 <;> cases s 1 <;> cases s 2 <;> decide⟩
+def bits (s:Three→Bool):Fin 8:=⟨(s 0).toNat+2*(s 1).toNat+4*(s 2).toNat,by
+ cases s 0 <;> cases s 1 <;> cases s 2 <;> decide⟩
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 theorem bitOk (s:Three→Bool)(f:Three):(bits s).val.testBit f.val=s f:=by
-  have law:∀(a b c:Bool)(f:Three),(bits (pick a b c)).val.testBit f.val=pick a b c f:=by decide +kernel
-  simpa only [picked] using law (s 0) (s 1) (s 2) f
+ have law:∀(a b c:Bool)(f:Three),(bits (pick a b c)).val.testBit f.val=pick a b c f:=by decide +kernel
+ simpa only [picked] using law (s 0) (s 1) (s 2) f
 set_option maxHeartbeats 0 in
 set_option maxRecDepth 100000 in
 set_option synthInstance.maxSize 4096 in
-theorem numImpossible : ∀(point:Bool)(hub:Three)(x y z:Fin 8),
- let m (f i:Three):= (pick x y z i).val.testBit f.val
- (∀k,m hub k=false) → (∀k,∃f,m f k=true) →
+theorem numImpossible: ∀(point:Bool)(hub:Three)(x y z:Fin 8),
+ let m (f i:Three):=(pick x y z i).val.testBit f.val
+ (∀k,m hub k=false)→(∀k,∃f,m f k=true) →
  ∀a b c:Fin 4,let o:=pick a b c
  (∀i f,o i=f.castSucc→f≠hub ∧ ∀k,m f k=false) →
- (∀i,line point i→(o i=3 ∨ ∃j,j≠i ∧ o i=o j) →
+ (∀i,line point i→(o i=3 ∨ ∃j,j≠i∧o i=o j) →
   ∃f,m f i=true ∧ ∀j,j≠i→line point j→m f j=false) →
- (∀i,i≠2→point=true→ o i=3→∃f,m f i=true ∧ m f 2=false) → False:=by dsimp only;decide +kernel
+ (∀i,i≠2→point=true→ o i=3→∃f,m f i=true∧m f 2=false)→False:=by dsimp only;decide +kernel
 theorem impossible (point:Bool)(hub:Three)(m:Three→Three→Bool)
  (p:∀k,m hub k=false)(q:∀k,∃f,m f k=true)(o:Three→Fin 4):
  (∀i f,o i=f.castSucc→f≠hub ∧ ∀k,m f k=false) →
@@ -8424,11 +8445,11 @@ theorem noThree {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   obtain ⟨f,yes,off⟩:=root_comparison_profile h hd hb pos ord (inc (iv i)) edge (congrArg Fin.val root)
    points (neg geom.2.2.2.2) (geom.1 (c i)).2 (on i)
   exact ⟨f,yes,off _ (pnt pt)⟩
-end Fano.Holes.Physical.PencilShape
-namespace Fano.Holes.Physical.PencilShape
+end
+section
 open Finset Selective
 abbrev Any (T:Tables 3)(z:F0):Prop:=∃f,singletonAt T f z=true
-abbrev Group (T:Tables 3)(i:Three):Prop:=∃z,usable z i ∧ Any T z
+abbrev Group (T:Tables 3)(i:Three):Prop:=∃z,usable z i∧Any T z
 set_option maxHeartbeats 0 in
 set_option synthInstance.maxSize 4096 in
 theorem domainOr {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
@@ -8476,17 +8497,17 @@ theorem domainOr {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   ·exact ax
   ·exact ay
   ·exact active
-end Fano.Holes.Physical.PencilShape
-namespace Fano.Holes.Physical.PencilShape.Tight
+end
+namespace Tight
 open Finset PencilSym
 def banned (b:Bool):List F0:=if b then [2,4,5,6,9,13] else [9,11,12]
 def moved (a b c:Fin 4)(x:F0):F0:=PencilSym.iv a (PencilSym.iv b (PencilSym.iv c x))
-theorem normalizeA : ∀(i:Three)(y:F0),points y=true→y∉I→∃a b c:Fin 4,moved a b c 2=y ∧
-  ∀z∈banned false,∃j:Three,j≠i ∧ usable (moved a b c z) j:=by
-  set_option synthInstance.maxSize 1024 in decide +kernel
-theorem normalizeB : ∀i:Three,∃a b c:Fin 4,∀z∈banned true,
-  points (moved a b c z)=true ∨ usable (moved a b c z) i:=by
-  set_option synthInstance.maxSize 1024 in decide +kernel
+theorem normalizeA: ∀(i:Three)(y:F0),points y=true→y∉I→∃a b c:Fin 4,moved a b c 2=y ∧
+ ∀z∈banned false,∃j:Three,j≠i∧usable (moved a b c z) j:=by
+ set_option synthInstance.maxSize 1024 in decide +kernel
+theorem normalizeB: ∀i:Three,∃a b c:Fin 4,∀z∈banned true,
+ points (moved a b c z)=true∨usable (moved a b c z) i:=by
+ set_option synthInstance.maxSize 1024 in decide +kernel
 theorem close {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   (pos:Ticket D b≃Three)(ord:Ordering pos){E:Nat}(V:Valid I E (compile h hb pos))
   (inc:I⊆aN 14 D)(hub:Three)(hot:singletonAt (compile h hb pos) hub 7=true)
@@ -8523,7 +8544,8 @@ theorem close {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   intro z bz on;rcases others z bz with point|line
   ·exact pts ⟨_,point,on⟩
   ·exact no ⟨_,line,on⟩
-end Fano.Holes.Physical.PencilShape.Tight
+end Tight
+end Fano.Holes.Physical.PencilShape
 end
 section
 namespace PencilGround
@@ -8533,8 +8555,8 @@ def S:Finset F0:={0,1,3}
 def inputs (xs off:List F0)(base:List (List (Fano.Holes.Slots.Literal 3))) :=
   valueRules off [] [] (requireSupports xs base)
 def clauses (xs off:List F0)(keys:List Nat)(dirs:Nat):=
-  let base:=parseTheory S keys
-  internFormula (inputs xs off base) (inputs xs off (exactDefinitions S dirs base))
+ let base:=parseTheory S keys
+ internFormula (inputs xs off base) (inputs xs off (exactDefinitions S dirs base))
 theorem prove (xs off:List F0)(keys:List Nat)(dirs:Nat)(p:Plan)
   (check:checkPlan (clauses xs off keys dirs) p=true){E:Nat}{T:Tables 3}(V:Valid S E T)
   (support:∀x∈xs,∃f:Fin 3,T.value f.castSucc (singletonTest x)=true)
@@ -8551,7 +8573,7 @@ end PencilGround
 namespace PencilDomainBAll
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keys : List Nat := SchemaCatalog1.atCase 3
+def keys:List Nat:=SchemaCatalog1.atCase 3
 def actions : List Nat :=
   Packing.decode [0,1,0,0,20,0,0,6,0,0,24,4,8,22,0,16,0,14,0,0,10,217,0,18,12] [0x78b1bbe60932c8774fcb1e1b9624bf26c940c99e23e2b935ec2cc127a93ab766ed3da773049d65eb9ab4dc8774fc85755da9496,
 0x346f92e4413afeb648525e93d4ad4eb695a4cb28b39af43653d82d3561ef5bfcd67ed05a4b8a9ccad26593966093acccb35f40caf29fa,
@@ -8562,9 +8584,9 @@ def actions : List Nat :=
 0x260b459325cee951f8aea97ed24bf754b952d5a72a274ae4cad27dddefa373bb87eb8ff2b5aaaadb43fe8cb975edde8cb4e75b45f9ead4d657755715dba78b2d,
 0x2eb68bfa3f9f25cb95a4bdbd5a9f935672c0776cfda0b496079a9f1a996d72e2c9396a6d4d2c2c7b0b91365f916739af02cb4f98d25fd5,
 0x1c4ca9c065cc27227b5215a3d7f29ead3f692c8dce6bc493bdb649cb5572669de9ee779ddea]
-def needed : List F0 := [7,8,10,11,12]
-def banned : List F0 := [6,9]
-abbrev S := PencilGround.S
+def needed:List F0:=[7,8,10,11,12]
+def banned:List F0:=[6,9]
+abbrev S:=PencilGround.S
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 3}(V:Valid S E T)
@@ -8576,7 +8598,7 @@ end PencilDomainBAll
 namespace PencilDomainBMissing
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keys : List Nat := SchemaCatalog1.atCase 0
+def keys:List Nat:=SchemaCatalog1.atCase 0
 def actions : List Nat :=
   Packing.decode [0,0,16,0,18,0,8,0,4,6,0,0,0,10,0,12,0,0,22,20,1715,14,1] [0x1d2966c70db3abec31f7391ec545797635fb842a3d6ababd75ab357aad62bbe6acdfa7beadd820ecd1a53bb5a2ecebde9be77,
 0x486bd67ad477549357ac3564dc497ae02b375eb2dab58acf4d3dd52eb579d5279b86ac9a7be73d62b380a397980a124899134a64df3bbf7,
@@ -8588,9 +8610,9 @@ def actions : List Nat :=
 0xbc3b9e3cd6877adec31c8f63fb3bed601b7b96583791d7bdf680fd2d82336efd3b34021d9cfa4d47718e48f23a537ee8e8a52,
 0x7e796d7acfcdc194c6e7400526dc97991969421f9f4a558d1e33c8f63af2017de47b1084ba3da322af54bee4c147e6ddf3be2bd65d9dc,
 0x1fa695ce7957e675307751a648dee383271aeacdfb43f5636087d9a3edcef4f2ebd0d4be]
-def needed : List F0 := [7]
-def banned : List F0 := [6,8,9]
-abbrev S := PencilGround.S
+def needed:List F0:=[7]
+def banned:List F0:=[6,8,9]
+abbrev S:=PencilGround.S
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 3}(V:Valid S E T)
@@ -8602,7 +8624,7 @@ end PencilDomainBMissing
 namespace PencilDomainAPoint
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def keys : List Nat := SchemaCatalog1.atCase 4
+def keys:List Nat:=SchemaCatalog1.atCase 4
 def actions : List Nat :=
   Packing.replayData (Packing.decode [0,3,0,21,0,0,0,0,1,5,29,13,11] [0x87b5703afc9141ddc49c1c7003,
 0x8bf41dff7f283f1b39c46d51ce1c,
@@ -8619,9 +8641,9 @@ def actions : List Nat :=
 0x1f6]) (Packing.decode [0,0,0,4,8,16,0,0,18,0,10,6,0,14,12] [0x2bb08372b7011a93ba04fa2710b46ead685c0ecf12b0866c8d2f5d592a8489c0db61b01b95fd36f5fd095cb1c7c4cd6db0cd851d84f7c0d7f675ff2c05873d,
 0x48cbb96e30585148645e781d35e905fddd9d7dcce2ef1f872c01c2a201661d356a70c19f4e8c41a5469b]) (Packing.decode [0,0,8,0,16,4,0,0,10,0,18,14,0,12,6] [0x346a7b9716270c1b92e58034ae3975bbaf3a1e12f87c663331c87a34b2bc210bd49925d1f6079bec89411bd9dc37c47e07,
 0x55d4a540af358e9ac03bfadeb1a8666f534fb1253b319ffa791dffd639be759952f755c5c7e65b6d2a4a8a])
-def needed : List F0 := [2,7]
-def banned : List F0 := [9,11,12]
-abbrev S := PencilGround.S
+def needed:List F0:=[2,7]
+def banned:List F0:=[9,11,12]
+abbrev S:=PencilGround.S
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
 theorem excludes {E:Nat}{T:Tables 3}(V:Valid S E T)
@@ -8671,7 +8693,7 @@ theorem pureClose {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   (pure:∀z:F0,z≠7→singletonAt (compile h hb pos) hub z=false):False:=by
  apply close h hd hb pos ord V inc hub hot pure
  intro d U v support on absent
- have hn : ∀z∈banned d,∀f:Three,singletonAt U f z=false:=fun z mem f=>Bool.eq_false_iff.mpr (fun yes=>absent z mem ⟨f,yes⟩)
+ have hn: ∀z∈banned d,∀f:Three,singletonAt U f z=false:=fun z mem f=>Bool.eq_false_iff.mpr (fun yes=>absent z mem ⟨f,yes⟩)
  cases d
  ·apply PencilDomainAPoint.excludes v _ hn
   intro z mem;simp [PencilDomainAPoint.needed] at mem
@@ -8753,11 +8775,11 @@ end
 section
 namespace Fano.Holes.Physical.PencilShape
 open Finset Selective
-def threeInput (i z k : F0) (v : F0) : Bool := decide (v=i ∨ v=z ∨ v=k)
-theorem apart (a b : F0) (off : aQ a b=false) : ¬ aH a b := by
-  intro hit
-  rw [(aK ..).mpr hit] at off
-  contradiction
+def threeInput (i z k:F0)(v:F0):Bool:=decide (v=i∨v=z∨v=k)
+theorem apart (a b:F0)(off:aQ a b=false): ¬ aH a b:=by
+ intro hit
+ rw [(aK ..).mpr hit] at off
+ contradiction
 theorem threeNegative {i z k : F0} (iz : aQ i z=false) (ik : aQ i k=false) (zk : aQ z k=false) :
    ¬ eA (threeInput i z k) := by
  intro yes
@@ -8769,10 +8791,10 @@ theorem threeNegative {i z k : F0} (iz : aQ i z=false) (ik : aQ i k=false) (zk :
  rcases aa with rfl|rfl|rfl <;> rcases bb with rfl|rfl|rfl <;>
    first | exact bW _ ab | exact (apart _ _ iz) ab | exact (apart _ _ ik) ab | exact (apart _ _ zk) ab
          | exact (apart _ _ iz) (bh ab) | exact (apart _ _ ik) (bh ab) | exact (apart _ _ zk) (bh ab)
-def canSeparate (i j z : F0) : Prop := ∃k:F0,aQ j k=true ∧ aQ i z=false ∧ aQ i k=false ∧ aQ z k=false
-instance (i j z : F0) : Decidable (canSeparate i j z) := by unfold canSeparate;infer_instance
+def canSeparate (i j z:F0):Prop:=∃k:F0,aQ j k=true∧aQ i z=false∧aQ i k=false∧aQ z k=false
+instance (i j z:F0):Decidable (canSeparate i j z):=by unfold canSeparate;infer_instance
 theorem pairSeparates : ∀a b:Three, a≠b → ∀z:F0,z≠7 → canSeparate (center a) (center b) z ∨ canSeparate (center b) (center a) z := by decide +kernel
-theorem center_on : ∀ i : Three,aQ (center i) 7=true := by decide +kernel
+theorem center_on: ∀ i:Three,aQ (center i) 7=true:=by decide +kernel
 theorem coownerPure {D:aJ}(h:a9 14 D)(hd:be D){b:F0→Nat}(hb:dz 14 D b)
   {q:Nat}(pos:Ticket D b≃Fin q)(ord:Ordering pos)
   (inc:∀i : Three,center i∈aN 14 D) {f : Fin q}
@@ -8818,35 +8840,35 @@ end Fano.Holes.Physical.PencilShape
 end
 section
 namespace Fano.Holes.Slots
-def signAt {q} (h : Fin q) (m : F0) : Atom q := .value h.castSucc (singletonTest m)
+def signAt {q}(h:Fin q)(m:F0):Atom q:=.value h.castSucc (singletonTest m)
 end Fano.Holes.Slots
 end
 section
 namespace PencilCases
 open Fano Fano.Holes Fano.Holes.Slots
-def S : Finset F0 := {0,1,3}
-def units (mask : Nat) : List (Literal 3) :=
-  (List.finRange 3).map (fun j => (mask.testBit j.val,signAt j 7))
-theorem units_sat (w : Atom 3 → Bool) (mask : Nat)
-  (pattern : ∀ j : Fin 3, w (signAt j 7) = mask.testBit j.val) :
-  ∀ c ∈ (units mask).map (fun p => [p]), ∃ p ∈ c, w p.2 = p.1 := by
+def S:Finset F0:={0,1,3}
+def units (mask:Nat):List (Literal 3):=
+ (List.finRange 3).map (fun j=>(mask.testBit j.val,signAt j 7))
+theorem units_sat (w:Atom 3→Bool)(mask:Nat)
+  (pattern: ∀ j:Fin 3,w (signAt j 7)=mask.testBit j.val):
+  ∀ c∈(units mask).map (fun p=>[p]),∃ p∈c,w p.2=p.1:=by
  intro c hc
- obtain ⟨p,hp,rfl⟩ := List.mem_map.mp hc
- obtain ⟨j,_,rfl⟩ := List.mem_map.mp hp
+ obtain ⟨p,hp,rfl⟩:=List.mem_map.mp hc
+ obtain ⟨j,_,rfl⟩:=List.mem_map.mp hp
  exact ⟨_,List.mem_cons_self,pattern j⟩
 end PencilCases
 end
 section
 namespace PencilDistinct
 open Fano Fano.Holes Fano.Holes.Slots
-def Denies (m : Nat) : Prop := ∀ w : Atom 3 → Bool,
-  (∀ s : Schema 3,schemaOK PencilCases.S s=true → ∃p∈schemaClause PencilCases.S s,w p.2=p.1) →
-  (∀ x∈([7]:List F0),∃ j:Fin 3,w (.value j.castSucc (singletonTest x))=true) →
-  (∀j:Fin 3,w (signAt j 7)=m.testBit j.val) → False
-theorem masks : ∀ b : Fin 3 → Bool,(∃i,b i=true) →
-  (∃i,b i=true ∧ ∀j,b j=true → j=i) ∨
-  (∀i,b i=(3:Nat).testBit i.val) ∨ (∀i,b i=(5:Nat).testBit i.val) ∨
-  (∀i,b i=(6:Nat).testBit i.val) ∨ (∀i,b i=(7:Nat).testBit i.val) := by decide +kernel
+def Denies (m:Nat):Prop:=∀ w:Atom 3→Bool,
+ (∀ s:Schema 3,schemaOK PencilCases.S s=true → ∃p∈schemaClause PencilCases.S s,w p.2=p.1) →
+ (∀ x∈([7]:List F0),∃ j:Fin 3,w (.value j.castSucc (singletonTest x))=true) →
+ (∀j:Fin 3,w (signAt j 7)=m.testBit j.val)→False
+theorem masks: ∀ b:Fin 3→Bool,(∃i,b i=true) →
+  (∃i,b i=true ∧ ∀j,b j=true→j=i) ∨
+  (∀i,b i=(3:Nat).testBit i.val)∨(∀i,b i=(5:Nat).testBit i.val) ∨
+  (∀i,b i=(6:Nat).testBit i.val)∨(∀i,b i=(7:Nat).testBit i.val):=by decide +kernel
 theorem uniqueSeven (three : Denies 3) (five : Denies 5) (six : Denies 6) (seven : Denies 7)
   {E : Nat} {T : Tables 3} (V : Valid PencilCases.S E T)
   (hot : ∃ h : Fin 3,T.value h.castSucc (singletonTest 7)=true) :
@@ -8872,18 +8894,18 @@ section
 namespace PencilDistinct
 open Fano Fano.Holes Fano.Holes.Slots LRAT Replay
 noncomputable section
-def dataFormula (m cap bins:Nat)(codes salts:List Nat) :=
-  RectangleCompile.compile (slotHash (q:=3) cap bins (saltTree salts))
-    (requireSupports [7] (addDefinitions PencilCases.S (parseTheory PencilCases.S codes)) ++ (PencilCases.units m).map (fun p=>[p]))
-theorem maskLaw (m cap bins:Nat)(cs ss:List Nat)(plan:Plan)
-  (proved:checkPlan (dataFormula m cap bins cs ss) plan=true):Denies m := by
+def dataFormula (m dirs:Nat)(cs:List Nat):=
+ let raw:=parseTheory PencilCases.S cs
+ let extra:=fun F=>requireSupports [7] F ++ (PencilCases.units m).map (fun p=>[p])
+ internFormula (extra raw) (extra (exactDefinitions PencilCases.S dirs raw))
+theorem maskLaw (m dirs:Nat)(cs:List Nat)(p:Plan)(h:checkPlan (dataFormula m dirs cs) p=true):Denies m:=by
  intro w hv hot pattern
- apply checkPlan_sound proved (RectangleCompile.compile_sat w _ _ ?_)
+ apply checkPlan_sound h (internFormula_sat w _ _ ?_)
  intro c hc
  rcases List.mem_append.mp hc with orig|unit
- ·exact requireSupports_sat _ (addDefinitions_sat _ (parseTheory_sat cs hv) hv) hot _ orig
+ ·exact requireSupports_sat _ (exactDefinitions_sat dirs _ (parseTheory_sat cs hv) hv) hot _ orig
  ·exact PencilCases.units_sat w m pattern _ unit
-def allKeys : List Nat := SchemaCatalog1.atCase 5
+def allKeys:List Nat:=SchemaCatalog1.atCase 5
 def useAt : List Nat :=
   Packing.decode [0,0,5,0,0,8,0,23,0,6,13,15,0,9,0,3,0,7,31] [0xaa69dcedd9a777ebdf3fa7a1fffffe7fcfbeb9fdfffcb3f9b767bcc7d,
 0x8d8d620aab6ee58bf962fe5b3cdecde60d836bbddfbaff529ffb,
@@ -8897,24 +8919,8 @@ def useAt : List Nat :=
 0x1cc779999999e6660dddf31f3333d9e399e24b33c7d892cc,
 0x73b39cedefbefbefbefb9f7df1f7d55557333cccc7777,
 0xaaaaaab9]
-def keysAt (i:Nat) := Packing.selectMasks i allKeys useAt
-def saltTab : List Nat :=
-  Packing.decode [0,0,6,4,0,2,0,0,0,14,12,10,8] [0x100dba1dc1619696878f97913c38dbe7c5a977e1535339a6db9546f2d2197ac422e2ec2ded7db19b3,
-0xe61c0ad61ffb96216b7fee8ee14534ea263ce3bba4e8a34c68dc90fff6614abc6d7fcc0ff2b,
-0x542d3cadf4ed366a75ad51507d97e73b7f24b48cc42b763ae92ae54afceb936e9e,
-0x1437f60008f7967ad207b4c9f55e9cecaa8f1a4b04617b61d396e2c3f3628d8da192,
-0xa07b8be8864e8bdbc6cfa87e1ea8f57754775676fa62d2280bf25cf19b7107b72e7,
-0xb1098833727035a8f0bbcf419601f0202ba27f754d85e41f5c95851f500a3b5b0,
-0x1c451d78eb70ae5f4b58606e8f8b0d928903e8db91ad740f9bff02fc8bf0b8da477d0b,
-0x1053d7c9da82ef982d6bb2dc3c02a3a25aa0f51e98a95127b0486f7dcaf2fdf932,
-0x1c8a23bb0ad3d1765f39daa4a444b5104b7c34f941ff871661090fb8965cf57e7df,
-0x2e9e5532d072a20c932a1dabca92568e4b6763c2a46d29d69c147d18b3510f,
-0x1525fc9506b5066866c040f4734894e2661d8264fba5606c470f952ce54,
-0x2a0d6a67f04821017e0e7a8102e4aa3fd0598316a7d3dc9c47d980f49d47e,
-0xaca4ad40ac82f90702a13b6490bc71d2c4912ebeb99b44e70664ba8,
-0x100ca529f939676fd0a52a9c711e977e0744365f29480ec6d]
-def actTab : List Nat :=
-  Packing.replayData (Packing.decode [0,0,21,0,0,13,0,29,0,1,5,11,3] [0x30a7bdd09bd03223aebadfd37f7ffda,
+def keysAt (i:Nat):=Packing.selectMasks i allKeys useAt
+def actTab : List Nat := Packing.replayData (Packing.decode [0,0,21,0,0,13,0,29,0,1,5,11,3] [0x30a7bdd09bd03223aebadfd37f7ffda,
 0x96e8313b978d15d2ffd249fdffb3,
 0xe07804bc544428388505e2fe005042e3431,
 0x3ff821fa1fbe27bd87efbefda,
@@ -8924,35 +8930,35 @@ def actTab : List Nat :=
 0x246dff903b8ec80fbf8d0ee3b203e,
 0x2ace915d55c62a67b7ccb6073c975b29,
 0x39ddd2804bac4ebadd7aeb40b96e55014810bdd4,
-0x19abada801207abb864575576434ee34e]) (Packing.decode [0,20,0,18,0,0,0,0,1145,1175,14,16,0,0,0,427,93,0,1693,1125,0,12,0,1041,0,0,6,0,10,0,8,4,481] [0x1286e8e664ebc9cb7acccf3dfacccfecff3541fccfb9f5999e7bf59e4cc3497b6b2d24a1ba3fa7f351b3c2cc8390e5321f237c456cffd250d4507d161e43e400f580c0a6d75fb5747d161e43e46f7d14,
-0x3fe901d876d1a6a29b46e1664e59c23d072ff487accce6a993963d3b9fe394d59eeb9bf591caeef3daf169b23b5646cbbbc12b27b5dde93ee9e0c318b71a1dcd4f8e39071ecd189a470bf00a631349,
-0x8156487937ffb31349284d0ba1ed3649dfe395e88a52132609593bbfeeee6a0b89dfe39521fe6a4ff3dd737eb2c12b9bf590ed9ff4226dedf766aac93f366b25f46ae6eee6a993963d3b9fe393bb,
-0xf156950b8b4139c68ee09460756ec5b2dbe8cb2c50febcf7820930eaceb80719e855b192a3eb07542446ba34596287f5e7b4441d50a8e345fb80719e855b192a3eb5cd946b3d85f04e687ca1fd79ec3a,
-0x12161f0e4f898e751d42be8e1afebaa382f6761dadd3405e8885f472609a07c392dcf9afdf73a1981196284bdcbbe30f0e306d893a33ecb5c00e899ae575ae575c571c6bf4c33d85e055fcbec3a02b82,
-0x184a051c3044b986eaca4ca7d87e4a57628960c60df62d2e7055d150980988e3bf9a5fefa850b63c5be49adccb1425eff58780509817ce3e33bf8d53073acea388f4c08f1325d9e0e742b67574a51c,
-0x39b7d286fc995131171380d5328e1f9ea8085e106c1a1325caff56f1cec0ebb5c70d98b8189a125e76075dae386973c7c3b54b8a0c7e670d066c0ce782fc4e79f793aa4bc3be2a011e26,
-0x3bfd422ef19d5913aab8e1a4e6805caa00acdd813fa845dc394a589bda0d36529626f6834d1fcf7f598c200a656ce0fc6354ca14e33ab220e529626f6834d94a589bda0d347f3eac7e70,
-0x18dc9e3f219c1ffab71167fa845dfe88dc9fa19c543215f8f5499c1f156f311ab679f79aef8a984e95d9c963156f311ab66f54b8f877fe4ebe1ac0863aa05c813fa845de3725502e550,
-0x33b03aed71c36529626f6834d1c35c3df156f0b9fa845de3727ea117784a77a63726129de93a7116f3152e5527c79c0b9549f1e70f3d522e47dd40f3f0de2bea1178fc86707f7,
-0x338c121e89f68e6fcd19c4a06d745d5f0eed6e3fcf54bfc1e70d76075daa01fc50aaeb5c3a18b9dfea11779e3726784b0d2e77fa845de76057194a589bda0d3633ab22]) (Packing.decode [0,0,0,0,18,6,10,14,0,0,8,12,0,4,16] [0x24635f4d19af624175857c6d30dc621b3c3f1fecc3b96e2388e1b8de2fd01f94fe5789c2d932a29a390cca7929c8e85b1c5ad04d578e7634a71,
+0x19abada801207abb864575576434ee34e]) (Packing.decode [0,0,18,12,0,16,0,0,10,0,729,0,0,6,8,149,0,20,14] [0x16e0a8e7bb3073a58d65058d366d2b9c0f5e2c6b282cc1deea5105fa96e0a8f695cb07e0ca4ecd66949f72c5765b94ded3a97a3f1743b560ee6e82cf677d3bf5dfeeaa7d0ed583b962b851c5,
+0x369d5d7f5e9b5941d3706527ce84df4acdb4ea2c696527cee96f5a59abca18f0a02f73bae51f80f07faf0bc1fbab7817a2baea716547f23c9fa4ac28ad69c4e5c41fad8f2db283c1fa9,
+0x329ddc95b00c1fa96e07ae547440ff6b4b3504e2ea293b7817dd6d3755d69dad2cdd5695aeca18f0a02f6f18f0a02febc644cbcb68b12c2f5c0f85ff936c7dd56527cee96f5a59b75,
+0xdf40c646d8e2550229cb6746dc8109f4889a0227dc0d800881c55e508e88745ba35f9020b67c9fc9ea889a0227dc13f6cfaa0d50af2847443a2dd1afc8106f66e7f700c3a5b08d0113ee0207,
+0x1ee850184274c76a06508ef92c9d4019eb4c3a96864fc3540ddf2850183a8525851da922b1134008e06762c258bf80f07e1446f2d9d35fc9d7f277de392b77700d299c106e20794a2,
+0x2d25d4824d637326a9b414d4f038680f4edd87666de9e8a4c1375d27786e8b0aa864867463ee959d444d0023889e94a5d218952437416ec745540856ea15d206784c759af5bd88ef,
+0xe05f4e3c4ce37932fb57b11049aa7921b39fdd06e027533cfd1b7b768b837b600fb58f2105c5eed27a1706f6c01f6b3cc3f832c2c13482616b37a378b849f4e2235cece2e16f5062c744822f7,
+0x7b36afb76910422983ed65f70be64a8fe408f36afb26b402adc45723402adc45721054fd42976e61206cb5a9db7b1090ed2208426b402adc45723402adc45721054f75355a,
+0x1769a9c3f9c2d6a36f6b170dabee54769a9e542c929c3d07e58b2410f1eb703988d73b3b602c2e75e8b2283c7adc0e65b8583f83b3173d35837934824bcc8f36afb769a9c97992,
+0x11706f6c01f6b1a0156e22b90824df44dec3c7af99b57dbb4d4e6d5f6d20b8887769a9da417110eeae07a879e65b5106d7996d441b4a796f320f7dd53dac160dab0fe70b5abb,
+0x24655049928a460246cfdb61b36e0f3f0fd4f2d66411709be86f6c09137b4f6fd7d136a3e7d9b57d8b8ed3538b8d2359e7d9b57d8b83783ed00ab7115c8ed22084]) (Packing.decode [0,0,0,0,18,6,10,14,0,0,8,12,0,4,16] [0x24635f4d19af624175857c6d30dc621b3c3f1fecc3b96e2388e1b8de2fd01f94fe5789c2d932a29a390cca7929c8e85b1c5ad04d578e7634a71,
 0x45f4de106c9cad2f4255530c450d88bebbadfac8fdcad1bde46c284c6c1e90c690a5c25c4425ba76da7a5a1a31672c5a6bed053ddb686fbc03c75c,
 0x4cbc2595f89c780d3f4bcedb769e174ee11]) (Packing.decode [0,0,6,0,10,12,0,4,0,8,0,0,18,16,14] [0x4941486e595b88adc14bc3e8cebb4e0bf0cb94b85705b81ba3706bfefdfeaa3038a381593a3a4ba644b2093080b685021,
 0x9342e9ee7c24ed38a945b82c2c62d6cb4836b741267bfbfd9f0be797a33ab1269da5b8a35a6e0865f91fed,
 0x40959c60e6ee0ae87e3531713fd69815778976cb34da69a2c0679ac0c0c8ab8f085b84bc7e048f87f3])
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem d3:Denies 3:=maskLaw 3 1024 285 (keysAt 0) ((saltTab.drop 0).take 285) (readPlans 193 ((actTab.drop 0).take 450) []) (by decide +kernel)
+theorem d3:Denies 3:=maskLaw 3 0x410414514511564551492492820494511514514514500c30820820d30820820410d74820820d75820820c30514820820575820820c305041040a29041041040a29041041b4922b8c922ca28a289228a0820a28a28aa8aa3041041040aa3041041040949225248a49248821249b25248aab248b29249225248841041025249aa9248a6b248924924924924924949224924912412492492492492492492412492492492492492492492492492492496c9049249249249241249249249 (keysAt 0) (readPlans 193 ((actTab.drop 0).take 450) []) (by decide +kernel)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem d5:Denies 5:=maskLaw 5 1024 261 (keysAt 1) ((saltTab.drop 285).take 261) (readPlans 182 ((actTab.drop 450).take 408) []) (by decide +kernel)
+theorem d5:Denies 5:=maskLaw 5 0x514555514451514554514451514555514555b75560835de0832ca0835d20815d60832ca0815520815d608124a0815960820820814520815460832ca08329369369145125145554a49244a44a4854820814854534820820820d75935de4da4514514514515d34924912912932915c644a44924924924929124a28945082412492492c924924924924d2c82412492492492492492492592492492492c8249049249249249049249249 (keysAt 1) (readPlans 182 ((actTab.drop 450).take 408) []) (by decide +kernel)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem d6:Denies 6:=maskLaw 6 1024 241 (keysAt 2) ((saltTab.drop 546).take 241) (readPlans 322 ((actTab.drop 858).take 751) []) (by decide +kernel)
+theorem d6:Denies 6:=maskLaw 6 0x224ad514820820820414514514421d34d34cb2820820d54d34cb2820820254534c124a08208154524a0820835514d76924492575820820820814514b54524924492514820820820494d76924492490512292ca4041209049249249249249249249049249249249249241249249249209049249249249249249249249248249249249249249249 (keysAt 2) (readPlans 322 ((actTab.drop 858).take 751) []) (by decide +kernel)
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 100000000 in
-theorem d7:Denies 7:=maskLaw 7 512 101 (keysAt 3) ((saltTab.drop 787).take 101) (readPlans 10 ((actTab.drop 1609).take 20) []) (by decide +kernel)
+theorem d7:Denies 7:=maskLaw 7 0xa28a28a288a2aa3041041040a6b0410410418212492290410410410228492484124924924924f248249249249269 (keysAt 3) (readPlans 10 ((actTab.drop 1609).take 20) []) (by decide +kernel)
 
-def onlySeven := @uniqueSeven d3 d5 d6 d7
+def onlySeven:=@uniqueSeven d3 d5 d6 d7
 end
 end PencilDistinct
 end
@@ -8968,16 +8974,16 @@ end Fano.Holes.Physical
 end
 namespace Fano.Holes.Physical
 theorem mixedSevenApply
-  (close : ∀ {E : Nat} {T : Tables 3}, Valid ({0,1,11} : S0) E T →
-   (∃ k : Fin 3, T.value k.castSucc (singletonTest 7) = true) → False)
-  {D : aJ} (h : a9 14 D) (hd : be D) (size : D.length = 27)
-  (eq : aN 14 D = ({0,1,11} : S0)) : False := by
- obtain ⟨b,hb⟩ := dB bn h.1 (bl hd)
- obtain ⟨pos,ord⟩ := ordered_features h size hb
- have count : (aN 14 D).card=3 := by rw [eq]; decide
- let f := pos.trans (finCongr count)
- have order : Ordering f := fun u v => ord u v
- have V := validFor h hd hb f order
+  (close: ∀ {E:Nat}{T:Tables 3},Valid ({0,1,11}:S0) E T →
+   (∃ k:Fin 3,T.value k.castSucc (singletonTest 7)=true)→False)
+  {D:aJ}(h:a9 14 D)(hd:be D)(size:D.length=27)
+  (eq:aN 14 D=({0,1,11}:S0)):False:=by
+ obtain ⟨b,hb⟩:=dB bn h.1 (bl hd)
+ obtain ⟨pos,ord⟩:=ordered_features h size hb
+ have count:(aN 14 D).card=3:=by rw [eq]; decide
+ let f:=pos.trans (finCongr count)
+ have order:Ordering f:=fun u v=>ord u v
+ have V:=validFor h hd hb f order
  rw [eq] at V
  exact close V (collinear7 h hd hb f order (by rw [eq]; decide))
 theorem mixedSevenClosed {D:aJ}(h:a9 14 D)(hd:be D)(size:D.length=27)(eq:aN 14 D=({0,1,11}:S0)):False:=by
@@ -8998,7 +9004,7 @@ theorem pencilClosed {D:aJ}(h:a9 14 D)(hd:be D)(size:D.length=27)(id:aN 14 D=({0
  have order:Ordering f:=fun u v=>ord u v
  have V:=validFor h hd hb f order
  rw [id] at V
- have inc:∀i : PencilShape.Three,PencilShape.center i∈aN 14 D:=by rw [id];decide +kernel
+ have inc:∀i:PencilShape.Three,PencilShape.center i∈aN 14 D:=by rw [id];decide +kernel
  have hot:=collinear7 h hd hb f order (by rw [id];decide)
  obtain ⟨g,yes,single⟩:=PencilDistinct.onlySeven V hot
  exact PencilShape.Tight.pureClose h hd hb f order V (by rw [id];exact fun _ x=>x) g yes
@@ -9007,6 +9013,7 @@ end Fano.Holes.Physical
 end
 section
 namespace Fano.Holes.Physical.QuadPorts
+section
 open Finset
 abbrev Vtx:=Fin 4
 abbrev Ln:=Fin 6
@@ -9015,10 +9022,10 @@ def label:Ln→F0:=![7,8,9,10,12,13]
 def star (i:Vtx):Finset Ln:=univ.filter (fun n=>aQ (vertex i) (label n)=true)
 def cut (i:Vtx)(z:F0):Bool:= z==vertex i || (decide (7≤z.val) && !(aQ (vertex i) z))
 set_option maxHeartbeats 0 in
-theorem geometry : (∀i:Vtx,(star i).Nonempty ∧ ∃n:Ln,n∉star i) ∧
- (∀i j:Vtx,i≠j→(∃n∈star j,n∉star i) ∧ ∃n:Ln,n∉star i ∧ n∉star j) ∧
- (∀i:Vtx,∀n:Ln,∃m:Ln,m≠n ∧ m∉star i):=by decide +kernel
-abbrev Safe {q:Nat}(o:Vtx→Fin (q+1))(i:Vtx):Prop:=o i=Fin.last q ∨ ∃j,j≠i ∧ o j=o i
+theorem geometry:(∀i:Vtx,(star i).Nonempty ∧ ∃n:Ln,n∉star i) ∧
+ (∀i j:Vtx,i≠j→(∃n∈star j,n∉star i) ∧ ∃n:Ln,n∉star i∧n∉star j) ∧
+ (∀i:Vtx,∀n:Ln,∃m:Ln,m≠n∧m∉star i):=by decide +kernel
+abbrev Safe {q:Nat}(o:Vtx→Fin (q+1))(i:Vtx):Prop:=o i=Fin.last q ∨ ∃j,j≠i∧o j=o i
 def carriers {q:Nat}(s:Fin q→Finset Ln):Finset (Fin q):=univ.filter (fun f=>(s f).Nonempty)
 structure Data (q:Nat) where
  s:Fin q→Finset Ln
@@ -9029,15 +9036,15 @@ structure Data (q:Nat) where
  cutWitness:∀i,Safe o i→∀n∈star i,∃f,n∈s f ∧ s f⊆star i
  usePort:∀i,∀n∈star i,∀f,n∈s f → (∀g,n∈s g → g=f) → (∃m∈s f,m≠n) → ∃b,port f b=o i
 theorem eitherCarrier {α:Type}[DecidableEq α]{S:Finset α}(cap:S.card≤2){f g:α}(hf:f∈S)(hg:g∈S)(ne:f≠g)
-   {k:α}(hk:k∈S):k=f ∨ k=g:=by
-  by_contra! bad
-  have three:2<S.card:=two_lt_card.mpr ⟨f,hf,g,hg,k,hk,ne,bad.1.symm,bad.2.symm⟩
-  omega
+  {k:α}(hk:k∈S):k=f∨k=g:=by
+ by_contra! bad
+ have three:2<S.card:=two_lt_card.mpr ⟨f,hf,g,hg,k,hk,ne,bad.1.symm,bad.2.symm⟩
+ omega
 set_option maxHeartbeats 0 in
 theorem repeatPort (b:Vtx→Fin 2)(i:Vtx):∃j k:Vtx,j≠i ∧ k≠i ∧ j≠k ∧ b j=b k:=by
-  have test:∀a b c d:Fin 2,∀i:Vtx,∃j k:Vtx,j≠i ∧ k≠i ∧ j≠k ∧ (![a,b,c,d]:Vtx→Fin 2) j=(![a,b,c,d]:Vtx→Fin 2) k:=by decide +kernel
-  have eq:(![b 0,b 1,b 2,b 3]:Vtx→Fin 2)=b:=by funext j;fin_cases j <;> rfl
-  simpa only [eq] using test (b 0) (b 1) (b 2) (b 3) i
+ have test:∀a b c d:Fin 2,∀i:Vtx,∃j k:Vtx,j≠i ∧ k≠i ∧ j≠k ∧ (![a,b,c,d]:Vtx→Fin 2) j=(![a,b,c,d]:Vtx→Fin 2) k:=by decide +kernel
+ have eq:(![b 0,b 1,b 2,b 3]:Vtx→Fin 2)=b:=by funext j;fin_cases j <;> rfl
+ simpa only [eq] using test (b 0) (b 1) (b 2) (b 3) i
 set_option maxHeartbeats 0 in
 set_option synthInstance.maxSize 4096 in
 theorem impossible {q:Nat}(X:Data q)(small:q≤5)(cap:(carriers X.s).card≤2):False:=by
@@ -9114,17 +9121,17 @@ theorem impossible {q:Nat}(X:Data q)(small:q≤5)(cap:(carriers X.s).card≤2):F
    obtain ⟨m,mn,_⟩:=geometry.2.2 j n
    exact X.usePort j n nj g (all n) (fun _=>only) ⟨m,all m,mn⟩)
   exact safe ⟨j,sj⟩
-end Fano.Holes.Physical.QuadPorts
-namespace Fano.Holes.Physical.QuadPorts
+end
+section
 open Finset Surplus Selective
 noncomputable section
 set_option maxHeartbeats 0 in
-theorem fano :
- (∀i:Vtx,vertex i∈({0,1,2,5}:S0) ∧ cut i (vertex i)=true) ∧
+theorem fano:
+ (∀i:Vtx,vertex i∈({0,1,2,5}:S0)∧cut i (vertex i)=true) ∧
  (∀i:Vtx,∀a b:F0,aQ a b=true→cut i a=true→cut i b=false) ∧
- (∀i j:Vtx,i≠j→∃k:F0,aQ (vertex j) k=true ∧ cut i k=true) ∧
- (∀n:Ln,∃i j:Vtx,vertex i≠vertex j ∧ n∈star i ∧ n∈star j) ∧
- (∀i:Vtx,∀n:Ln,n∉star i→cut i (label n)=true) ∧ Function.Injective label:=by
+ (∀i j:Vtx,i≠j→∃k:F0,aQ (vertex j) k=true∧cut i k=true) ∧
+ (∀n:Ln,∃i j:Vtx,vertex i≠vertex j∧n∈star i∧n∈star j) ∧
+ (∀i:Vtx,∀n:Ln,n∉star i→cut i (label n)=true)∧Function.Injective label:=by
  unfold Function.Injective;decide +kernel
 set_option maxHeartbeats 0 in
 set_option synthInstance.maxSize 4096 in
@@ -9187,6 +9194,7 @@ theorem positiveCount {D:aJ}(h:a9 14 D)(hd:be D)(size:D.length=27)
  change (carriers s).card≤2
  dsimp [q] at bound;omega
 end
+end
 end Fano.Holes.Physical.QuadPorts
 end
 section
@@ -9199,29 +9207,29 @@ theorem quadrangle {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)
  have z:bu 14 D+3≤(aN 14 D).card:=QuadPorts.positiveCount h hD size sub small
  exact quadrangle_impossible A ⟨A.empty.card,by omega⟩ (le_refl _) (by simpa using budget.le.trans small)
 theorem quadFour {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)
-    (ident:aN 14 D=({0,1,2,5}:S0)):False:=quadrangle h hD size (by rw[ident]) (by rw[ident];decide)
+  (ident:aN 14 D=({0,1,2,5}:S0)):False:=quadrangle h hD size (by rw[ident]) (by rw[ident];decide)
 theorem mixedFive {D:aJ}(h:a9 14 D)(hD:be D)(size:D.length=27)
-    (ident:aN 14 D=({0,1,2,5,11}:S0)):False:=quadrangle h hD size (by rw[ident];decide) (by rw[ident];decide)
+  (ident:aN 14 D=({0,1,2,5,11}:S0)):False:=quadrangle h hD size (by rw[ident];decide) (by rw[ident];decide)
 end Fano.Holes.Physical
 end
 namespace GateLowerBound
-theorem excludeCertified {D:Dag} {S:o} (hd:ai 14 D) (cd:_B.aq D) (len:D.length=27)
-  (eq:aa 14 D=S) (deny:∀ z (T:Fano.Holes.Tables S.card), ¬Fano.Holes.Valid S z T) : False := by
+theorem excludeCertified {D:Dag}{S:o}(hd:ai 14 D)(cd:_B.aq D)(len:D.length=27)
+  (eq:aa 14 D=S)(deny:∀ z (T:Fano.Holes.Tables S.card),¬Fano.Holes.Valid S z T):False:=by
  subst S
- obtain ⟨T,v⟩ := finiteWitnessOfDag hd cd len
+ obtain ⟨T,v⟩:=finiteWitnessOfDag hd cd len
  exact deny _ T v
-theorem integratedLowerBound :
-  ¬∃ C:PEqualNP.CircuitLowerBounds.Circuit, C.size≤27 ∧ layout C ∧ computes C ∧
-   ∀ s:Bool, ∃ w:ℕ→ℕ, w (zeroInput s)=0 ∧ w (oneInput s)≤1 ∧ 2≤w C.output ∧ weightRules C w := by
+theorem integratedLowerBound:
+  ¬∃ C:PEqualNP.CircuitLowerBounds.Circuit,C.size≤27∧layout C∧computes C ∧
+   ∀ s:Bool,∃ w:ℕ→ℕ,w (zeroInput s)=0∧w (oneInput s)≤1∧2≤w C.output∧weightRules C w:=by
  rintro ⟨C,small,shape,correct,weights⟩
- obtain ⟨D,hd,cd,len,mem⟩ := canonicalDagOfCircuit shape correct small weights
+ obtain ⟨D,hd,cd,len,mem⟩:=canonicalDagOfCircuit shape correct small weights
  simp only [finiteFamily,List.mem_cons,List.not_mem_nil,or_false] at mem
  rcases mem with eq|eq|eq|eq|eq|eq|eq|eq|eq|eq|eq|eq|eq
- ·exact excludeCertified hd cd len eq (fun _ _ => SchemaQ0Packed.excludes)
- ·exact excludeCertified hd cd len eq (fun _ _ => SchemaQ1Packed.excludes)
- ·exact excludeCertified hd cd len eq (fun _ _ => SchemaQ2SamePacked.excludes)
- ·exact excludeCertified hd cd len eq (fun _ _ => SchemaQ2MixedPacked.excludes)
- ·exact excludeCertified hd cd len eq (fun _ _ => SchemaQ3PurePacked.excludes)
+ ·exact excludeCertified hd cd len eq (fun _ _=>SchemaQ0Packed.excludes)
+ ·exact excludeCertified hd cd len eq (fun _ _=>SchemaQ1Packed.excludes)
+ ·exact excludeCertified hd cd len eq (fun _ _=>SchemaQ2SamePacked.excludes)
+ ·exact excludeCertified hd cd len eq (fun _ _=>SchemaQ2MixedPacked.excludes)
+ ·exact excludeCertified hd cd len eq (fun _ _=>SchemaQ3PurePacked.excludes)
  ·exact Fano.Holes.Physical.pencilClosed hd cd len eq
  ·exact Fano.Holes.Physical.mixedSevenClosed hd cd len eq
  ·exact Fano.Holes.Physical.ZeroCheck.linePlusOneClosed hd cd len eq
